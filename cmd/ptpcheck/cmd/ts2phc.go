@@ -17,8 +17,6 @@ limitations under the License.
 package cmd
 
 import (
-	"fmt"
-	"os"
 	"time"
 
 	"github.com/facebook/time/cmd/ptpcheck/metrics"
@@ -54,81 +52,22 @@ func init() {
 }
 
 func ts2phcRun(srcDevicePath string, dstDeviceName string, interval time.Duration, firstStepth time.Duration, stepth time.Duration, srcPinIndex uint, metricsHandler *metrics.Handler) error {
-	ppsSource, err := getPPSSourceFromPath(srcDevicePath, srcPinIndex)
-	if err != nil {
-		return fmt.Errorf("error opening source phc device: %w", err)
-	}
-	log.Debug("PPS Source enabled")
-	dstDevice, err := phcDeviceFromName(dstDeviceName)
-	if err != nil {
-		return fmt.Errorf("error opening target phc device: %w", err)
-	}
-	ppsSink, err := phc.PPSSinkFromDevice(dstDevice, dstPinTS2PHCFlag)
-	if err != nil {
-		return fmt.Errorf("error setting target device as PPS sink: %w", err)
-	}
-	log.Debug("PPS Sink enabled")
-	pi, err := phc.NewPiServo(interval, firstStepth, stepth, dstDevice, maxFreqTS2PHCFlag)
-	if err != nil {
-		return fmt.Errorf("error getting servo: %w", err)
-	}
-
-	lastTick := time.Now()
-	log.Debug("Starting sync loop")
-	for {
-		ppsEventTime, err := ppsSink.PollPPSSink()
-		if err != nil {
-			log.Errorf("Error polling PPS Sink: %v", err)
-			continue
-		}
-		log.Debugf("PPS event at %+v", ppsEventTime.UnixNano())
-		srcTimestamp, err := ppsSource.Timestamp()
-		if err != nil {
-			log.Errorf("Error getting source timestamp: %v", err)
-			continue
-		}
-		log.Debugf("PPS Src Timestamp: %+v", srcTimestamp.UnixNano())
-		now := time.Now()
-		log.Debugf("Tick took %vms sys time to call sync", now.Sub(lastTick).Milliseconds())
-		lastTick = now
-		if err = phc.PPSClockSync(pi, srcTimestamp, ppsEventTime, dstDevice); err != nil {
-			log.Errorf("Error syncing PHC: %v", err)
-		}
-		go func() {
-			offset := ppsEventTime.Sub(srcTimestamp)
-			metricsHandler.ObserveOffset(float64(offset))
-		}()
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func getPPSSourceFromPath(srcDevicePath string, pinIndex uint) (*phc.PPSSource, error) {
-	srcDeviceFile, err := os.OpenFile(srcDevicePath, os.O_RDWR, 0)
-	if err != nil {
-		return nil, fmt.Errorf("error opening source device: %w", err)
-	}
-	ppsSource, err := phc.ActivatePPSSource(phc.FromFile(srcDeviceFile), pinIndex)
-	if err != nil {
-		return nil, fmt.Errorf("error activating PPS Source for PHC: %w", err)
-	}
-
-	return ppsSource, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // phcDeviceFromName returns a PHC device from a device name, which can be either an interface name or a PHC device path
 func phcDeviceFromName(dstDeviceName string) (*phc.Device, error) {
-	devicePath, err := phc.IfaceToPHCDevice(dstDeviceName)
-	if err != nil {
-		log.Info("Provided device name is not an interface, assuming it is a PHC device path")
-		devicePath = dstDeviceName
-	}
-	// need RW permissions to issue CLOCK_ADJTIME on the device
-	dstFile, err := os.OpenFile(devicePath, os.O_RDWR, 0)
-	if err != nil {
-		return nil, fmt.Errorf("error opening destination device: %w", err)
-	}
-	dstDevice := phc.FromFile(dstFile)
-	return dstDevice, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
+
+// need RW permissions to issue CLOCK_ADJTIME on the device
 
 var ts2phcCmd = &cobra.Command{
 	Use:   "ts2phc",

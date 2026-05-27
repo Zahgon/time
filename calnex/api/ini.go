@@ -23,10 +23,4 @@ import (
 )
 
 // ToBuffer converts an INI file to a bytes.Buffer
-func ToBuffer(f *ini.File) (*bytes.Buffer, error) {
-	buf := &bytes.Buffer{}
-	ini.PrettyFormat = false
-	ini.PrettySection = false
-	_, err := f.WriteTo(buf)
-	return buf, err
-}
+func ToBuffer(f *ini.File) (*bytes.Buffer, error) { _ = "STUB: not implemented"; return nil, nil }

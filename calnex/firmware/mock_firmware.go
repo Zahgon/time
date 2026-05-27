@@ -28,18 +28,18 @@ type MockCalnexUpgrader struct {
 
 // Firmware mock
 func (m *MockCalnexUpgrader) Firmware(target string, insecureTLS bool, fw FW, apply bool, force bool) error {
-	args := m.Called(target, insecureTLS, fw, apply, force)
-	return args.Error(0)
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // InProgress mock
 func (m *MockCalnexUpgrader) InProgress(target string, api *api.API) (bool, error) {
-	args := m.Called(target, api)
-	return args.Bool(0), args.Error(1)
+	_ = "STUB: not implemented"
+	return false, nil
 }
 
 // ShouldUpgrade mock
 func (m *MockCalnexUpgrader) ShouldUpgrade(target string, api *api.API, fw FW, force bool) (bool, error) {
-	args := m.Called(target, api, fw, fw, force)
-	return args.Bool(0), args.Error(1)
+	_ = "STUB: not implemented"
+	return false, nil
 }

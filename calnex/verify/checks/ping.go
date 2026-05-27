@@ -18,12 +18,6 @@ package checks
 
 import (
 	"context"
-	"fmt"
-	"net"
-	"time"
-
-	"golang.org/x/net/icmp"
-	"golang.org/x/net/ipv6"
 )
 
 const ipv6ICMP = 58
@@ -35,71 +29,24 @@ type Ping struct {
 
 // Name returns the name of the check
 func (p *Ping) Name() string {
-	return "Ping"
+	_ = "STUB: not implemented"
+
+	// Run executes the check
+	return ""
 }
 
-// Run executes the check
-func (p *Ping) Run(target string, _ bool) error {
-	ip, err := net.ResolveIPAddr("ip", target)
-	if err != nil {
-		return err
-	}
-	dst := &net.UDPAddr{IP: ip.IP, Zone: ip.Zone}
+func (p *Ping) Run(target string, _ bool) error { _ = "STUB: not implemented"; return nil }
 
-	conn, err := icmp.ListenPacket("udp6", "::")
-	if err != nil {
-		return err
-	}
+// Write
 
-	response := make([]byte, 32)
-	request := make([]byte, 32)
+// Read
 
-	for i := 0; i < 3; i++ {
-		// Write
-		msg := &icmp.Message{
-			Type: ipv6.ICMPTypeEchoRequest,
-			Code: 0,
-			Body: &icmp.Echo{
-				ID:   i,
-				Seq:  i,
-				Data: request,
-			},
-		}
-		b, err := msg.Marshal(nil)
-		if err != nil {
-			return err
-		}
-
-		if _, err = conn.WriteTo(b, dst); err != nil {
-			return err
-		}
-
-		// Read
-		if err = conn.SetReadDeadline(time.Now().Add(time.Second)); err != nil {
-			return err
-		}
-		_, _, err = conn.ReadFrom(response)
-		if err != nil {
-			return err
-		}
-
-		r, err := icmp.ParseMessage(ipv6ICMP, response)
-		if err != nil {
-			return err
-		}
-
-		if r.Type != ipv6.ICMPTypeEchoReply {
-			// Not an echo response!
-			return fmt.Errorf("malformed response")
-		}
-	}
-
-	return nil
-}
+// Not an echo response!
 
 // Remediate the check
 func (p *Ping) Remediate(ctx context.Context) (string, error) {
-	return p.Remediation.Remediate(ctx)
+	_ = "STUB: not implemented"
+	return "", nil
 }
 
 // PingRemediation is an open source action for Ping check
@@ -107,5 +54,6 @@ type PingRemediation struct{}
 
 // Remediate remediates the Ping check failure
 func (a PingRemediation) Remediate(_ context.Context) (string, error) {
-	return "Restart the device", nil
+	_ = "STUB: not implemented"
+	return "", nil
 }

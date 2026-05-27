@@ -23,8 +23,6 @@ All references throughout the code relate to the https://github.com/Orolia2s/osc
 package oscillatord
 
 import (
-	"encoding/json"
-	"fmt"
 	"io"
 	"time"
 
@@ -56,13 +54,7 @@ var antennaStatusToString = map[AntennaStatus]string{
 	AntStatusUndefined: "UNDEFINED",
 }
 
-func (a AntennaStatus) String() string {
-	s, found := antennaStatusToString[a]
-	if !found {
-		return "UNSUPPORTED VALUE"
-	}
-	return s
-}
+func (a AntennaStatus) String() string { _ = "STUB: not implemented"; return "" }
 
 // AntennaPower is an enum describing antenna power status as reported by oscillatord
 type AntennaPower int
@@ -84,13 +76,7 @@ var antennaPowerToString = map[AntennaPower]string{
 	AntPowerUndefined: "UNDEFINED",
 }
 
-func (p AntennaPower) String() string {
-	s, found := antennaPowerToString[p]
-	if !found {
-		return "UNSUPPORTED VALUE"
-	}
-	return s
-}
+func (p AntennaPower) String() string { _ = "STUB: not implemented"; return "" }
 
 // GNSSFix is an enum describing GNSS fix status as reported by oscillatord
 type GNSSFix int
@@ -124,13 +110,7 @@ var gnssFixToString = map[GNSSFix]string{
 	FixFixedDr:  "RTK_FIXED_DR",
 }
 
-func (f GNSSFix) String() string {
-	s, found := gnssFixToString[f]
-	if !found {
-		return "UNSUPPORTED VALUE"
-	}
-	return s
-}
+func (f GNSSFix) String() string { _ = "STUB: not implemented"; return "" }
 
 // LeapSecondChange is enum that oscillatord uses to indicate leap second change
 type LeapSecondChange int
@@ -148,13 +128,7 @@ var leapSecondChangeToString = map[LeapSecondChange]string{
 	LeapDelSecond: "DEL SECOND",
 }
 
-func (c LeapSecondChange) String() string {
-	s, found := leapSecondChangeToString[c]
-	if !found {
-		return "UNSUPPORTED VALUE"
-	}
-	return s
-}
+func (c LeapSecondChange) String() string { _ = "STUB: not implemented"; return "" }
 
 // ClockClass is a oscillatord specific ClockClass
 type ClockClass ptp.ClockClass
@@ -171,22 +145,7 @@ const (
 )
 
 // UnmarshalText parses ClockClass from a config string
-func (c *ClockClass) UnmarshalText(text []byte) error {
-	switch string(text) {
-	case "Lock":
-		*c = ClockClassLock
-	case "Holdover":
-		*c = ClockClassHoldover
-	case "Calibrating":
-		*c = ClockClassCalibrating
-	case "Uncalibrated":
-		*c = ClockClassUncalibrated
-	default:
-		return fmt.Errorf("clock class %s not supported", string(text))
-	}
-
-	return nil
-}
+func (c *ClockClass) UnmarshalText(text []byte) error { _ = "STUB: not implemented"; return nil }
 
 var clockClassToString = map[ClockClass]string{
 	ClockClassLock:         "Lock",
@@ -196,13 +155,7 @@ var clockClassToString = map[ClockClass]string{
 }
 
 // String representation of the ClockClass
-func (c ClockClass) String() string {
-	s, found := clockClassToString[c]
-	if !found {
-		return "UNSUPPORTED VALUE"
-	}
-	return s
-}
+func (c ClockClass) String() string { _ = "STUB: not implemented"; return "" }
 
 // Oscillator describes structure that oscillatord returns for oscillator
 type Oscillator struct {
@@ -240,54 +193,15 @@ type Status struct {
 
 // MonitoringJSON returns a json representation of status
 func (s *Status) MonitoringJSON(prefix string) ([]byte, error) {
-	if prefix != "" {
-		prefix = fmt.Sprintf("%s.", prefix)
-	}
-
-	output := map[string]any{
-		fmt.Sprintf("%soscillator.temperature", prefix):  s.Oscillator.Temperature,
-		fmt.Sprintf("%soscillator.fine_ctrl", prefix):    int64(s.Oscillator.FineCtrl),
-		fmt.Sprintf("%soscillator.coarse_ctrl", prefix):  int64(s.Oscillator.CoarseCtrl),
-		fmt.Sprintf("%soscillator.lock", prefix):         bool2int(s.Oscillator.Lock),
-		fmt.Sprintf("%sgnss.fix_num", prefix):            int64(s.GNSS.Fix),
-		fmt.Sprintf("%sgnss.fix_ok", prefix):             bool2int(s.GNSS.FixOK),
-		fmt.Sprintf("%sgnss.antenna_power", prefix):      int64(s.GNSS.AntennaPower),
-		fmt.Sprintf("%sgnss.antenna_status", prefix):     int64(s.GNSS.AntennaStatus),
-		fmt.Sprintf("%sgnss.leap_second_change", prefix): int64(s.GNSS.LSChange),
-		fmt.Sprintf("%sgnss.leap_seconds", prefix):       int64(s.GNSS.LeapSeconds),
-		fmt.Sprintf("%sgnss.satellites_count", prefix):   int64(s.GNSS.SatellitesCount),
-		fmt.Sprintf("%sgnss.time_accuracy_ns", prefix):   int64(s.GNSS.TimeAccuracy),
-		fmt.Sprintf("%sclock.class", prefix):             int64(s.Clock.Class),
-		fmt.Sprintf("%sclock.offset_ns", prefix):         int64(s.Clock.Offset),
-	}
-	return json.Marshal(output)
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
-func bool2int(b bool) int64 {
-	if b {
-		return 1
-	}
-	return 0
-}
+func bool2int(b bool) int64 { _ = "STUB: not implemented"; return 0 }
 
 // ReadStatus talks to oscillatord via monitoring port connection and reads reported Status
 func ReadStatus(conn io.ReadWriter) (*Status, error) {
+	_ = "STUB: not implemented"
 	// send newline to make oscillatord send us data
-	_, err := conn.Write([]byte(`{}`))
-	if err != nil {
-		return nil, fmt.Errorf("writing to oscillatord conn: %w", err)
-	}
-	buf := make([]byte, 1000)
-	n, err := conn.Read(buf)
-	if err != nil {
-		return nil, fmt.Errorf("reading from oscillatord conn: %w", err)
-	}
-	if n == 0 {
-		return nil, fmt.Errorf("read 0 bytes from oscillatord")
-	}
-	var status Status
-	if err := json.Unmarshal(buf[:n], &status); err != nil {
-		return nil, fmt.Errorf("unmarshalling JSON: %w", err)
-	}
-	return &status, nil
+	return nil, nil
 }

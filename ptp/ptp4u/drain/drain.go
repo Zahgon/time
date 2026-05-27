@@ -16,10 +16,6 @@ limitations under the License.
 
 package drain
 
-import (
-	"os"
-)
-
 // Drain is a drain check interface
 type Drain interface {
 	// Check returns true if the service needs to be drained
@@ -27,10 +23,4 @@ type Drain interface {
 }
 
 // Undrain checks the existence of a undrain file
-func Undrain(filename string) bool {
-	if _, err := os.Stat(filename); err == nil {
-		return true
-	}
-
-	return false
-}
+func Undrain(filename string) bool { _ = "STUB: not implemented"; return false }

@@ -17,15 +17,7 @@ limitations under the License.
 package shm
 
 import (
-	"bytes"
-	"encoding/binary"
-	"fmt"
 	"time"
-	"unsafe"
-
-	"github.com/facebook/time/hostendian"
-
-	"golang.org/x/sys/unix"
 )
 
 // SHMKEY is a key of the first NTPD SHM segment
@@ -57,69 +49,33 @@ type NTPSHM struct {
 }
 
 // Create a segment in SHM and return the ID
-func Create() (uintptr, error) {
-	shmID, _, errno := unix.Syscall(unix.SYS_SHMGET, uintptr(SHMKEY), 0, uintptr(IPCCREAT|0600)) //nolint:staticcheck
-	if errno != 0 {
-		return 0, fmt.Errorf("failed get shm: %s", unix.ErrnoName(errno))
-	}
-	return shmID, nil
-}
+func Create() (uintptr, error) { _ = "STUB: not implemented"; return 0, nil }
+
+//nolint:staticcheck
 
 func ptrToBytes(shmptr uintptr) []byte {
+	_ = "STUB: not implemented"
 	// Runtime representation of a slice in Go
-	var sl = struct {
-		addr uintptr
-		len  int
-		cap  int
-	}{shmptr, NTPSHMSize, NTPSHMSize}
-
-	return *(*[]byte)(unsafe.Pointer(&sl))
+	return nil
 }
 
-func ptrToNTPSHM(shmptr uintptr) (*NTPSHM, error) {
-	b := ptrToBytes(shmptr)
-	s := &NTPSHM{}
-	r := bytes.NewReader(b)
-	err := binary.Read(r, hostendian.Order, s)
-	return s, err
-}
+func ptrToNTPSHM(shmptr uintptr) (*NTPSHM, error) { _ = "STUB: not implemented"; return nil, nil }
 
 // ReadID reads SHM segment by ID
-func ReadID(id uintptr) (*NTPSHM, error) {
-	shmptr, _, errno := unix.Syscall(unix.SYS_SHMAT, id, 0, 0) //nolint:staticcheck
-	if errno != 0 {
-		return nil, fmt.Errorf("failed to attach to shm: %s", unix.ErrnoName(errno))
-	}
+func ReadID(id uintptr) (*NTPSHM, error) { _ = "STUB: not implemented"; return nil, nil }
 
-	return ptrToNTPSHM(shmptr)
-}
+//nolint:staticcheck
 
 // Read SHM segment
-func Read() (*NTPSHM, error) {
-	shmID, _, errno := unix.Syscall(unix.SYS_SHMGET, uintptr(SHMKEY), 0, uintptr(0400)) //nolint:staticcheck
-	if errno != 0 {
-		return nil, fmt.Errorf("failed get shm: %s", unix.ErrnoName(errno))
-	}
+func Read() (*NTPSHM, error) { _ = "STUB: not implemented"; return nil, nil }
 
-	return ReadID(shmID)
-}
+//nolint:staticcheck
 
 // Time returns time from SHM
-func Time() (time.Time, error) {
-	shm, err := Read()
-	if err != nil {
-		return time.Time{}, err
-	}
-
-	return shm.ClockTimeStamp(), nil
-}
+func Time() (time.Time, error) { _ = "STUB: not implemented"; return *new(time.Time), nil }
 
 // ClockTimeStamp returns the clock time
-func (n *NTPSHM) ClockTimeStamp() time.Time {
-	return time.Unix(n.ClockTimeStampSec, int64(n.ClockTimeStampNSec))
-}
+func (n *NTPSHM) ClockTimeStamp() time.Time { _ = "STUB: not implemented"; return *new(time.Time) }
 
 // ReceiveTimeStamp returns the receive time
-func (n *NTPSHM) ReceiveTimeStamp() time.Time {
-	return time.Unix(n.ReceiveTimeStampSec, int64(n.ReceiveTimeStampNSec))
-}
+func (n *NTPSHM) ReceiveTimeStamp() time.Time { _ = "STUB: not implemented"; return *new(time.Time) }

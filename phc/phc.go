@@ -17,8 +17,6 @@ limitations under the License.
 package phc
 
 import (
-	"fmt"
-	"os"
 	"time"
 
 	"github.com/facebook/time/phc/unix" // a temporary shim for "golang.org/x/sys/unix" until v0.27.0 is cut
@@ -52,63 +50,10 @@ type (
 )
 
 // IfaceToPHCDevice returns path to PHC device associated with given network card iface
-func IfaceToPHCDevice(iface string) (string, error) {
-	fd, err := unix.Socket(unix.AF_INET, unix.SOCK_DGRAM, 0)
-	if err != nil {
-		return "", fmt.Errorf("failed to create socket for ioctl: %w", err)
-	}
-	defer unix.Close(fd)
-	info, err := unix.IoctlGetEthtoolTsInfo(fd, iface)
-	if err != nil {
-		return "", fmt.Errorf("getting interface %s info: %w", iface, err)
-	}
-	if info.Phc_index < 0 {
-		return "", fmt.Errorf("%s: no PHC support", iface)
-	}
-	return fmt.Sprintf("/dev/ptp%d", info.Phc_index), nil
-}
+func IfaceToPHCDevice(iface string) (string, error) { _ = "STUB: not implemented"; return "", nil }
 
 // Time returns time we got from network card
 func Time(iface string, method TimeMethod) (time.Time, error) {
-	device, err := IfaceToPHCDevice(iface)
-	if err != nil {
-		return time.Time{}, err
-	}
-
-	f, err := os.Open(device)
-	if err != nil {
-		return time.Time{}, err
-	}
-	defer f.Close()
-	dev := FromFile(f)
-
-	switch method {
-	case MethodSyscallClockGettime:
-		return dev.Time()
-	case MethodIoctlSysOffsetExtended:
-		extended, err := dev.ReadSysoffExtended1()
-		if err != nil {
-			return time.Time{}, err
-		}
-		latest := extended.Ts[extended.Samples-1]
-		tp := latest[1]
-		return time.Unix(tp.Sec, int64(tp.Nsec)), nil
-	case MethodIoctlSysOffsetExtendedRealTimeClock:
-		extended, err := dev.ReadSysoffExtendedRealTimeClock1()
-		if err != nil {
-			return time.Time{}, err
-		}
-		latest := extended.Ts[extended.Samples-1]
-		tp := latest[1]
-		return time.Unix(tp.Sec, int64(tp.Nsec)), nil
-	case MethodIoctlSysOffsetPrecise:
-		precise, err := dev.ReadSysoffPrecise()
-		if err != nil {
-			return time.Time{}, err
-		}
-		tp := precise.Device
-		return time.Unix(tp.Sec, int64(tp.Nsec)), nil
-	default:
-		return time.Time{}, fmt.Errorf("unknown method to get PHC time %q", method)
-	}
+	_ = "STUB: not implemented"
+	return *new(time.Time), nil
 }

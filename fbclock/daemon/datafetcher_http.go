@@ -16,14 +16,6 @@ limitations under the License.
 
 package daemon
 
-import (
-	"fmt"
-
-	"github.com/facebook/time/ptp/sptp/stats"
-
-	log "github.com/sirupsen/logrus"
-)
-
 // HTTPFetcher provides data fetcher implementation using http
 type HTTPFetcher struct {
 	DataFetcher
@@ -31,46 +23,16 @@ type HTTPFetcher struct {
 
 // FetchGMs fetches GMs via http
 func (hf *HTTPFetcher) FetchGMs(cfg *Config) (targets []string, err error) {
-	url := fmt.Sprintf("http://%s/", cfg.PTPClientAddress)
-	sm, err := stats.FetchStats(url)
-	if err != nil {
-		return nil, err
-	}
-
-	for _, entry := range sm {
-		// skip the current best master
-		if entry.Selected {
-			continue
-		}
-		// skip GMs we didn't get announce from
-		if entry.Error != "" {
-			continue
-		}
-		targets = append(targets, entry.GMAddress)
-	}
-	return
+	_ = "STUB: not implemented"
+	return nil, nil
 }
+
+// skip the current best master
+
+// skip GMs we didn't get announce from
 
 // FetchStats fetches GMs via http
 func (hf *HTTPFetcher) FetchStats(cfg *Config) (*DataPoint, error) {
-	url := fmt.Sprintf("http://%s/", cfg.PTPClientAddress)
-	sm, err := stats.FetchStats(url)
-	if err != nil {
-		return nil, err
-	}
-	log.Debugf("TIME_STATUS_NP: %+v", sm)
-
-	for _, s := range sm {
-		if s.Selected {
-			accuracyNS := s.ClockQuality.ClockAccuracy.Duration().Nanoseconds()
-			return &DataPoint{
-				IngressTimeNS:   s.IngressTime,
-				MasterOffsetNS:  s.Offset,
-				PathDelayNS:     s.MeanPathDelay,
-				ClockAccuracyNS: float64(int64(s.GMPresent) * accuracyNS),
-				ServoState:      s.ServoState,
-			}, nil
-		}
-	}
-	return nil, fmt.Errorf("no selected grandmaster")
+	_ = "STUB: not implemented"
+	return nil, nil
 }

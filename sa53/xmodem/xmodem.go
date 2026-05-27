@@ -17,8 +17,6 @@ limitations under the License.
 package xmodem
 
 import (
-	"encoding/binary"
-	"fmt"
 	"io"
 )
 
@@ -36,84 +34,13 @@ const (
 )
 
 // CRC16 calculates CRC16 for data frame
-func CRC16(data []byte) uint16 {
-	var u16CRC uint16
-
-	for _, character := range data {
-		part := uint16(character)
-
-		u16CRC = u16CRC ^ (part << 8)
-		for range 8 {
-			if u16CRC&0x8000 > 0 {
-				u16CRC = u16CRC<<1 ^ 0x1021
-			} else {
-				u16CRC = u16CRC << 1
-			}
-		}
-	}
-
-	return u16CRC
-}
+func CRC16(data []byte) uint16 { _ = "STUB: not implemented"; return 0 }
 
 // SendBlock1K is used to send 1K data block over XModem
 func SendBlock1K(p io.ReadWriter, block uint8, data []byte, size uint16) error {
-	try := 10
-	if len(data) != int(XModem1KBlockSsize) {
-		return fmt.Errorf("data block should be = 1024 bytes")
-	}
-
-	for ; size < XModem1KBlockSsize; size++ {
-		data[size] = cCPMEOF
-	}
-
-	for ; try > 0; try-- {
-		if _, err := p.Write([]byte{cSTX}); err != nil {
-			return err
-		}
-		if _, err := p.Write([]byte{block}); err != nil {
-			return err
-		}
-		if _, err := p.Write([]byte{255 - block}); err != nil {
-			return err
-		}
-		if _, err := p.Write(data); err != nil {
-			return err
-		}
-		uCRC16 := CRC16(data)
-		b := make([]byte, 2)
-		binary.BigEndian.PutUint16(b, uCRC16)
-		if _, err := p.Write(b); err != nil {
-			return err
-		}
-
-		_, err := p.Read(b)
-		if err != nil {
-			return err
-		}
-		if b[0] == cACK {
-			break
-		}
-	}
-
-	if try == 0 {
-		return fmt.Errorf("block NACKed")
-	}
+	_ = "STUB: not implemented"
 	return nil
 }
 
 // SendEOT is used to finish the transmission of the data
-func SendEOT(p io.ReadWriter) error {
-	_, err := p.Write([]byte{cEOT})
-	if err != nil {
-		return err
-	}
-	b := make([]byte, 1)
-	_, err = p.Read(b)
-	if err != nil {
-		return err
-	}
-	if b[0] == cNAK {
-		return fmt.Errorf("EOT was NACKed")
-	}
-	return nil
-}
+func SendEOT(p io.ReadWriter) error { _ = "STUB: not implemented"; return nil }

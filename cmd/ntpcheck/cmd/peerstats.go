@@ -17,24 +17,13 @@ limitations under the License.
 package cmd
 
 import (
-	"encoding/json"
-	"fmt"
-
 	"github.com/facebook/time/cmd/ntpcheck/checker"
 	log "github.com/sirupsen/logrus"
 	"github.com/spf13/cobra"
 )
 
 func printPeerStats(r *checker.NTPCheckResult, noDNS bool) error {
-	output, err := checker.NewNTPPeerStats(r, noDNS)
-	if err != nil {
-		return err
-	}
-	toPrint, err := json.Marshal(output)
-	if err != nil {
-		return err
-	}
-	fmt.Println(string(toPrint))
+	_ = "STUB: not implemented"
 	return nil
 }
 

@@ -21,7 +21,6 @@ import (
 	"math"
 
 	"github.com/Knetic/govaluate"
-	"github.com/eclesh/welford"
 )
 
 // MathHelp is a help message used by flags in main
@@ -63,72 +62,18 @@ type Math struct {
 }
 
 // Prepare will prepare all math expressions
-func (m *Math) Prepare() error {
-	var err error
-	m.mExpr, err = prepareExpression(m.M)
-	if err != nil {
-		return fmt.Errorf("evaluating M: %w", err)
-	}
-	m.wExpr, err = prepareExpression(m.W)
-	if err != nil {
-		return fmt.Errorf("evaluating W: %w", err)
-	}
-	m.driftExpr, err = prepareExpression(m.Drift)
-	if err != nil {
-		return fmt.Errorf("evaluating Drift: %w", err)
-	}
-	return nil
-}
+func (m *Math) Prepare() error { _ = "STUB: not implemented"; return nil }
 
-func mean(input []float64) float64 {
-	s := welford.New()
-	for _, v := range input {
-		s.Add(v)
-	}
-	return s.Mean()
-}
+func mean(input []float64) float64 { _ = "STUB: not implemented"; return 0 }
 
-func variance(input []float64) float64 {
-	s := welford.New()
-	for _, v := range input {
-		s.Add(v)
-	}
-	return s.Variance()
-}
+func variance(input []float64) float64 { _ = "STUB: not implemented"; return 0 }
 
-func stddev(input []float64) float64 {
-	s := welford.New()
-	for _, v := range input {
-		s.Add(v)
-	}
-	return s.Stddev()
-}
+func stddev(input []float64) float64 { _ = "STUB: not implemented"; return 0 }
 
 // convolve mixes two signals together
 func convolve(input, coeffs []float64) ([]float64, error) {
-	if len(input) < len(coeffs) {
-		return nil, fmt.Errorf("not enough values")
-	}
-
-	output := make([]float64, len(input))
-	for i := range len(coeffs) {
-		var sum float64
-
-		for j := range i + 1 {
-			sum += (input[j] * coeffs[len(coeffs)-(1+i-j)])
-		}
-		output[i] = sum
-	}
-
-	for i := len(coeffs); i < len(input); i++ {
-		var sum float64
-		for j := range len(coeffs) {
-			sum += (input[i-j] * coeffs[j])
-		}
-		output[i] = sum
-	}
-
-	return output, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 var supportedVariables = []string{
@@ -141,14 +86,7 @@ var supportedVariables = []string{
 	"freqchangeabs",
 }
 
-func isSupportedVar(varName string) bool {
-	for _, v := range supportedVariables {
-		if v == varName {
-			return true
-		}
-	}
-	return false
-}
+func isSupportedVar(varName string) bool { _ = "STUB: not implemented"; return false }
 
 // all the functions we support in expressions
 var functions = map[string]govaluate.ExpressionFunction{
@@ -195,58 +133,16 @@ var functions = map[string]govaluate.ExpressionFunction{
 }
 
 func prepareExpression(exprStr string) (expr *govaluate.EvaluableExpression, err error) {
-	defer func() {
-		if r := recover(); r != nil {
-			expr = nil
-			err = fmt.Errorf("invalid expression %q: %v", exprStr, r)
-		}
-	}()
-	expr, err = govaluate.NewEvaluableExpressionWithFunctions(exprStr, functions)
-	if err != nil {
-		return nil, err
-	}
-	for _, v := range expr.Vars() {
-		if !isSupportedVar(v) {
-			return nil, fmt.Errorf("unsupported variable %q", v)
-		}
-	}
-	return expr, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 func prepareMathParameters(lastN []*DataPoint) map[string][]float64 {
-	size := len(lastN)
-	offsets := make([]float64, size)
-	delays := make([]float64, size)
-	freqs := make([]float64, size)
-	clockAccuracies := make([]float64, size)
-	freqChanges := make([]float64, size-1)
-	freqChangesAbs := make([]float64, size-1)
-	prev := lastN[0]
-	for i := range size {
-		offsets[i] = lastN[i].MasterOffsetNS
-		delays[i] = lastN[i].PathDelayNS
-		freqs[i] = lastN[i].FreqAdjustmentPPB
-		clockAccuracies[i] = lastN[i].ClockAccuracyNS
-		if i != 0 {
-			freqChanges[i-1] = lastN[i].FreqAdjustmentPPB - prev.FreqAdjustmentPPB
-			freqChangesAbs[i-1] = math.Abs(lastN[i].FreqAdjustmentPPB - prev.FreqAdjustmentPPB)
-		}
-		prev = lastN[i]
-	}
-	return map[string][]float64{
-		"offset":        offsets,
-		"delay":         delays,
-		"freq":          freqs,
-		"clockaccuracy": clockAccuracies,
-		"freqchange":    freqChanges,
-		"freqchangeabs": freqChangesAbs,
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func mapOfInterface(m map[string][]float64) map[string]interface{} {
-	mm := make(map[string]interface{}, len(m))
-	for k, v := range m {
-		mm[k] = v
-	}
-	return mm
+	_ = "STUB: not implemented"
+	return nil
 }

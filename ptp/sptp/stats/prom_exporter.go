@@ -17,15 +17,9 @@ limitations under the License.
 package stats
 
 import (
-	"errors"
-	"fmt"
-	"net/http"
-	"strings"
 	"time"
 
 	"github.com/prometheus/client_golang/prometheus"
-	"github.com/prometheus/client_golang/prometheus/promhttp"
-	log "github.com/sirupsen/logrus"
 )
 
 // PrometheusExporter holds the exporter details
@@ -38,56 +32,15 @@ type PrometheusExporter struct {
 
 // NewPrometheusExporter creates a new instance of PrometheusExporter
 func NewPrometheusExporter(listenPort int, sptpPort int, scrapeInterval time.Duration) *PrometheusExporter {
-	return &PrometheusExporter{registry: prometheus.NewRegistry(), interval: scrapeInterval, listenPort: listenPort, sptpPort: sptpPort}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // Start starts the exporter
-func (e *PrometheusExporter) Start() {
-	go func() {
-		e.scrapeMetrics()
+func (e *PrometheusExporter) Start() { _ = "STUB: not implemented"; return }
 
-		time.Sleep(e.interval)
-	}()
+// Opt into OpenMetrics to support exemplars.
 
-	http.Handle("/metrics", promhttp.HandlerFor(
-		e.registry,
-		promhttp.HandlerOpts{
-			// Opt into OpenMetrics to support exemplars.
-			EnableOpenMetrics: true,
-		},
-	))
+func (e *PrometheusExporter) scrapeMetrics() { _ = "STUB: not implemented"; return }
 
-	log.Fatal(http.ListenAndServe(fmt.Sprintf(":%d", e.listenPort), nil))
-}
-
-func (e *PrometheusExporter) scrapeMetrics() {
-	counters, err := FetchCounters(fmt.Sprintf("http://localhost:%d", e.sptpPort))
-	if err != nil {
-		log.Fatalf("Failed to fetch sptp metrics :%v", err)
-	}
-	for mkey, mval := range counters {
-		promCollector := prometheus.NewGauge(prometheus.GaugeOpts{
-			Name: flattenKey(mkey),
-			Help: mkey,
-		})
-		if err := e.registry.Register(promCollector); err != nil {
-			are := &prometheus.AlreadyRegisteredError{}
-			if errors.As(err, are) {
-				promCollector = are.ExistingCollector.(prometheus.Gauge)
-			} else {
-				log.Errorf("failed to register metric %s %v", mkey, err)
-				continue
-			}
-		}
-		promCollector.Set(float64(mval))
-	}
-}
-
-func flattenKey(key string) string {
-	key = strings.ReplaceAll(key, " ", "_")
-	key = strings.ReplaceAll(key, ".", "_")
-	key = strings.ReplaceAll(key, "-", "_")
-	key = strings.ReplaceAll(key, "=", "_")
-	key = strings.ReplaceAll(key, "/", "_")
-	return key
-}
+func flattenKey(key string) string { _ = "STUB: not implemented"; return "" }

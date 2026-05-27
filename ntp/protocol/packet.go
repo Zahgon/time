@@ -17,8 +17,6 @@ limitations under the License.
 package protocol
 
 import (
-	"bytes"
-	"encoding/binary"
 	"net"
 )
 
@@ -103,48 +101,22 @@ const (
 // LN:must be 0 or 3
 // VN:must be 1,2,3 or 4
 // Mode:must be 3
-func (p *Packet) ValidSettingsFormat() bool {
-	settings := p.Settings
-	var l = settings >> 6
-	var v = (settings << 2) >> 5
-	var m = (settings << 5) >> 5
-	if (l == liNoWarning) || (l == liAlarmCondition) {
-		if (v >= vnFirst) && (v <= vnLast) {
-			if m == modeClient {
-				return true
-			}
-		}
-	}
-	return false
-}
+func (p *Packet) ValidSettingsFormat() bool { _ = "STUB: not implemented"; return false }
 
 // Bytes converts Packet to []bytes
-func (p *Packet) Bytes() ([]byte, error) {
-	var bytes bytes.Buffer
-	err := binary.Write(&bytes, binary.BigEndian, p)
-	return bytes.Bytes(), err
-}
+func (p *Packet) Bytes() ([]byte, error) { _ = "STUB: not implemented"; return nil, nil }
 
 // UnmarshalBinary fills the Packet from []bytes
-func (p *Packet) UnmarshalBinary(b []byte) error {
-	reader := bytes.NewReader(b)
-	return binary.Read(reader, binary.BigEndian, p)
-}
+func (p *Packet) UnmarshalBinary(b []byte) error { _ = "STUB: not implemented"; return nil }
 
 // BytesToPacket converts []bytes to Packet
 func BytesToPacket(ntpPacketBytes []byte) (*Packet, error) {
-	packet := &Packet{}
-	return packet, packet.UnmarshalBinary(ntpPacketBytes)
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // ReadNTPPacket reads incoming NTP packet
 func ReadNTPPacket(conn *net.UDPConn) (ntp *Packet, remAddr net.Addr, err error) {
-	buf := make([]byte, PacketSizeBytes)
-	_, remAddr, err = conn.ReadFromUDP(buf)
-	if err != nil {
-		return nil, nil, err
-	}
-	ntp, err = BytesToPacket(buf)
-
-	return ntp, remAddr, err
+	_ = "STUB: not implemented"
+	return nil, *new(net.Addr), nil
 }

@@ -17,11 +17,7 @@ limitations under the License.
 package protocol
 
 import (
-	"bytes"
-	"encoding"
-	"encoding/binary"
 	"errors"
-	"fmt"
 	"io"
 	"os"
 )
@@ -68,86 +64,41 @@ type ManagementMsgHead struct {
 
 // Action returns ActionField
 func (p *ManagementMsgHead) Action() Action {
-	return p.ActionField
+	_ = "STUB: not implemented"
+	return *
+
+	// MgmtID returns ManagementID
+	new(Action)
 }
 
-// MgmtID returns ManagementID
 func (p *ManagementTLVHead) MgmtID() ManagementID {
-	return p.ManagementID
+	_ = "STUB: not implemented"
+	return *
+
+	// Management packet, see '15. PTP management messages'
+	new(ManagementID)
 }
 
-// Management packet, see '15. PTP management messages'
 type Management struct {
 	ManagementMsgHead
 	TLV ManagementTLV
 }
 
 // UnmarshalBinary parses []byte and populates struct fields
-func (p *Management) UnmarshalBinary(rawBytes []byte) error {
-	var err error
-	head := ManagementMsgHead{}
-	tlvHead := ManagementTLVHead{}
-	r := bytes.NewReader(rawBytes)
-	if err = binary.Read(r, binary.BigEndian, &head); err != nil {
-		return err
-	}
-	if err = binary.Read(r, binary.BigEndian, &tlvHead.TLVHead); err != nil {
-		return err
-	}
-	if tlvHead.TLVType == TLVManagementErrorStatus {
-		return ErrManagementMsgErrorStatus
-	}
-	if tlvHead.TLVType != TLVManagement {
-		return fmt.Errorf("got TLV type %q (0x%02X) instead of %q (0x%02X)", tlvHead.TLVType.String(), int(tlvHead.TLVType), TLVManagement.String(), int(TLVManagement))
-	}
+func (p *Management) UnmarshalBinary(rawBytes []byte) error { _ = "STUB: not implemented"; return nil }
 
-	if err = binary.Read(r, binary.BigEndian, &tlvHead.ManagementID); err != nil {
-		return err
-	}
-	headSize := binary.Size(tlvHead)
-	// seek back so we can read whole TLV
-	if _, err := r.Seek(-int64(headSize), io.SeekCurrent); err != nil {
-		return err
-	}
-	decoder, found := mgmtTLVDecoder[tlvHead.ManagementID]
-	if !found {
-		return fmt.Errorf("unsupported management TLV 0x%x", tlvHead.ManagementID)
-	}
-	tlvData, err := io.ReadAll(r)
-	if err != nil {
-		return err
-	}
-	tlv, err := decoder(tlvData)
-	if err != nil {
-		return err
-	}
-	p.ManagementMsgHead = head
-	p.TLV = tlv
-	return nil
-}
+// seek back so we can read whole TLV
 
 // MarshalBinaryToBuf converts packet to bytes and writes those into provided buffer
 func (p *Management) MarshalBinaryToBuf(bytes io.Writer) error {
-	if err := binary.Write(bytes, binary.BigEndian, p.ManagementMsgHead); err != nil {
-		return err
-	}
-	// interface smuggling
-	if pp, ok := p.TLV.(encoding.BinaryMarshaler); ok {
-		b, err := pp.MarshalBinary()
-		if err != nil {
-			return err
-		}
-		return binary.Write(bytes, binary.BigEndian, b)
-	}
-	return binary.Write(bytes, binary.BigEndian, p.TLV)
+	_ = "STUB: not implemented"
+	return nil
 }
 
+// interface smuggling
+
 // MarshalBinary converts packet to []bytes
-func (p *Management) MarshalBinary() ([]byte, error) {
-	var bytes bytes.Buffer
-	err := p.MarshalBinaryToBuf(&bytes)
-	return bytes.Bytes(), err
-}
+func (p *Management) MarshalBinary() ([]byte, error) { _ = "STUB: not implemented"; return nil, nil }
 
 // ManagementErrorStatusTLV spec Table 108 MANAGEMENT_ERROR_STATUS TLV format
 type ManagementErrorStatusTLV struct {
@@ -167,80 +118,24 @@ type ManagementMsgErrorStatus struct {
 
 // UnmarshalBinary parses []byte and populates struct fields
 func (p *ManagementMsgErrorStatus) UnmarshalBinary(rawBytes []byte) error {
-	reader := bytes.NewReader(rawBytes)
-	be := binary.BigEndian
-	if err := binary.Read(reader, be, &p.ManagementMsgHead); err != nil {
-		return fmt.Errorf("reading ManagementMsgErrorStatus ManagementMsgHead: %w", err)
-	}
-	if err := binary.Read(reader, be, &p.TLVHead); err != nil {
-		return fmt.Errorf("reading ManagementMsgErrorStatus TLVHead: %w", err)
-	}
-	if err := binary.Read(reader, be, &p.ManagementErrorID); err != nil {
-		return fmt.Errorf("reading ManagementMsgErrorStatus ManagementErrorID: %w", err)
-	}
-	if err := binary.Read(reader, be, &p.ManagementID); err != nil {
-		return fmt.Errorf("reading ManagementMsgErrorStatus ManagementID: %w", err)
-	}
-	if err := binary.Read(reader, be, &p.ManagementErrorStatusTLV.Reserved); err != nil {
-		return fmt.Errorf("reading ManagementMsgErrorStatus Reserved: %w", err)
-	}
-	// packet can have trailing bytes, let's make sure we don't try to read past given length
-	toRead := int(p.MessageLength)
-	toRead -= binary.Size(p.ManagementMsgHead)
-	toRead -= binary.Size(p.TLVHead)
-	toRead -= binary.Size(p.ManagementErrorID)
-	toRead -= binary.Size(p.ManagementID)
-	toRead -= binary.Size(p.ManagementErrorStatusTLV.Reserved)
-
-	if reader.Len() == 0 || toRead <= 0 {
-		// DisplayData is completely optional
-		return nil
-	}
-	data := make([]byte, reader.Len())
-	if _, err := io.ReadFull(reader, data); err != nil {
-		return err
-	}
-	if err := p.DisplayData.UnmarshalBinary(data); err != nil {
-		return fmt.Errorf("reading ManagementMsgErrorStatus DisplayData: %w", err)
-	}
+	_ = "STUB: not implemented"
 	return nil
 }
 
+// packet can have trailing bytes, let's make sure we don't try to read past given length
+
+// DisplayData is completely optional
+
 // MarshalBinaryToBuf converts packet to bytes and writes those into provided buffer
 func (p *ManagementMsgErrorStatus) MarshalBinaryToBuf(bytes io.Writer) error {
-	be := binary.BigEndian
-	if err := binary.Write(bytes, be, &p.ManagementMsgHead); err != nil {
-		return fmt.Errorf("writing ManagementMsgErrorStatus ManagementMsgHead: %w", err)
-	}
-	if err := binary.Write(bytes, be, &p.TLVHead); err != nil {
-		return fmt.Errorf("writing ManagementMsgErrorStatus TLVHead: %w", err)
-	}
-	if err := binary.Write(bytes, be, &p.ManagementErrorID); err != nil {
-		return fmt.Errorf("writing ManagementMsgErrorStatus ManagementErrorID: %w", err)
-	}
-	if err := binary.Write(bytes, be, &p.ManagementID); err != nil {
-		return fmt.Errorf("writing ManagementMsgErrorStatus ManagementID: %w", err)
-	}
-	if err := binary.Write(bytes, be, &p.ManagementErrorStatusTLV.Reserved); err != nil {
-		return fmt.Errorf("writing ManagementMsgErrorStatus Reserved: %w", err)
-	}
-	if p.DisplayData != "" {
-		dd, err := p.DisplayData.MarshalBinary()
-		if err != nil {
-			return fmt.Errorf("writing ManagementMsgErrorStatus DisplayData: %w", err)
-		}
-		if _, err := bytes.Write(dd); err != nil {
-			return err
-		}
-	}
+	_ = "STUB: not implemented"
 	return nil
 }
 
 // MarshalBinary converts packet to []bytes
 func (p *ManagementMsgErrorStatus) MarshalBinary() ([]byte, error) {
-	var bytes bytes.Buffer
-	err := p.MarshalBinaryToBuf(&bytes)
-	return bytes.Bytes(), err
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // ManagementErrorID is an enum for possible management errors
@@ -271,30 +166,11 @@ var ManagementErrorIDToString = map[ManagementErrorID]string{
 	ErrorGeneralError:   "GENERAL_ERROR",
 }
 
-func (t ManagementErrorID) String() string {
-	s := ManagementErrorIDToString[t]
-	if s == "" {
-		return fmt.Sprintf("UNKNOWN_ERROR_ID=%d", t)
-	}
-	return s
-}
+func (t ManagementErrorID) String() string { _ = "STUB: not implemented"; return "" }
 
-func (t ManagementErrorID) Error() string {
-	return t.String()
-}
+func (t ManagementErrorID) Error() string { _ = "STUB: not implemented"; return "" }
 
 func decodeMgmtPacket(data []byte) (Packet, error) {
-	packet := &Management{}
-	err := packet.UnmarshalBinary(data)
-	if errors.Is(err, ErrManagementMsgErrorStatus) {
-		errorPacket := new(ManagementMsgErrorStatus)
-		if err := errorPacket.UnmarshalBinary(data); err != nil {
-			return nil, fmt.Errorf("got Management Error in response but failed to decode it: %w", err)
-		}
-		return errorPacket, nil
-	}
-	if err != nil {
-		return nil, err
-	}
-	return packet, nil
+	_ = "STUB: not implemented"
+	return *new(Packet), nil
 }

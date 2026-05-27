@@ -17,14 +17,8 @@ limitations under the License.
 package phc
 
 import (
-	"encoding/binary"
-	"errors"
-	"fmt"
-	"log"
 	"os"
-	"syscall"
 	"time"
-	"unsafe"
 
 	"github.com/facebook/time/phc/unix" // a temporary shim for "golang.org/x/sys/unix" until v0.27.0 is cut
 	"github.com/facebook/time/servo"
@@ -111,239 +105,79 @@ type PPSSink struct {
 
 // ActivatePPSSource configures the PHC device to be a PPS timestamp source
 func ActivatePPSSource(dev DeviceController, pinIndex uint) (*PPSSource, error) {
-	err := dev.setPinFunc(pinIndex, unix.PTP_PF_PEROUT, defaultTs2PhcChannel)
-	if err != nil {
-		log.Printf("Failed to set PPS Perout on pin index %d, channel %d, PHC %s. Error: %s. Continuing bravely on...",
-			pinIndex, defaultTs2PhcChannel, dev.File().Name(), err)
-	}
-
-	ts, err := dev.Time()
-	if err != nil {
-		return nil, fmt.Errorf("failed (clock_gettime) on %s", dev.File().Name())
-	}
-
-	// Initialize the PTPPeroutRequest struct
-	peroutRequest := &PtpPeroutRequest{}
-	peroutRequest.Index = uint32(defaultTs2PhcChannel) // nolint:gosec
-	peroutRequest.Period = PtpClockTime{Sec: 1, Nsec: 0}
-
-	// Set flags and pulse width
-	pulsewidth := defaultPulseWidth
-
-	// TODO: skip this block if pulsewidth unset once pulsewidth is configurable
-	peroutRequest.Flags |= ptpPeroutDutyCycle
-	peroutRequest.On = PtpClockTime{
-		Sec:  int64(pulsewidth / 1e9),
-		Nsec: pulsewidth % 1e9,
-	}
-
-	// Set phase or start time
-	// TODO: reintroduce peroutPhase != -1 condition once peroutPhase is configurable
-	peroutRequest.StartOrPhase = PtpClockTime{
-		Sec:  ts.Unix() + ppsStartDelay,
-		Nsec: 0,
-	}
-
-	err = dev.setPTPPerout(peroutRequest)
-
-	if err != nil {
-		peroutRequest.Flags &^= ptpPeroutDutyCycle
-		peroutRequest.On = PtpClockTime{}
-		err = dev.setPTPPerout(peroutRequest)
-
-		if err != nil {
-			return nil, fmt.Errorf("error retrying PTP_PEROUT_REQUEST2 with DUTY_CYCLE flag unset for backwards compatibility, %w", err)
-		}
-	}
-
-	return &PPSSource{PHCDevice: dev, state: PPSSet, PPSPinIndex: pinIndex}, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
+
+// Initialize the PTPPeroutRequest struct
+
+// nolint:gosec
+
+// Set flags and pulse width
+
+// TODO: skip this block if pulsewidth unset once pulsewidth is configurable
+
+// Set phase or start time
+// TODO: reintroduce peroutPhase != -1 condition once peroutPhase is configurable
 
 // Timestamp returns the timestamp of the last PPS output edge from the given PPS source
 func (ppsSource *PPSSource) Timestamp() (time.Time, error) {
-	if ppsSource.state != PPSSet {
-		return time.Time{}, fmt.Errorf("PPS source not set")
-	}
-
-	currTime, err := ppsSource.PHCDevice.Time()
-	if err != nil {
-		return time.Time{}, fmt.Errorf("error getting time (clock_gettime) on %s", ppsSource.PHCDevice.File().Name())
-	}
-
-	// subtract device perout phase from current time to get the time of the last perout output edge
-	// TODO: optimize section below using binary operations instead of type conversions
-	currTime = currTime.Add(-time.Duration(ppsSource.peroutPhase))
-	sourceTs, err := unix.TimeToTimespec(currTime)
-	if err != nil {
-		return time.Time{}, err
-	}
-
-	sourceTs.Nsec = 0
-	//nolint:unconvert
-	currTime = time.Unix(int64(sourceTs.Sec), int64(sourceTs.Nsec))
-	currTime = currTime.Add(time.Duration(ppsSource.peroutPhase))
-
-	return currTime, nil
+	_ = "STUB: not implemented"
+	return *new(time.Time), nil
 }
+
+// subtract device perout phase from current time to get the time of the last perout output edge
+// TODO: optimize section below using binary operations instead of type conversions
+
+//nolint:unconvert
 
 // NewPiServo returns a servo.PiServo object configure for synchronizing the given device. maxFreq 0 is equivalent to no maxFreq
 func NewPiServo(interval time.Duration, firstStepth time.Duration, stepth time.Duration, device FrequencyGetter, maxFreq float64) (*servo.PiServo, error) {
-	servoCfg := servo.DefaultServoConfig()
-	if firstStepth != 0 {
-		// allow stepping clock on first update
-		servoCfg.FirstUpdate = true
-		servoCfg.FirstStepThreshold = int64(firstStepth)
-	}
-	servoCfg.StepThreshold = int64(stepth)
-	freq, err := device.FreqPPB()
-	if err != nil {
-		return nil, err
-	}
-
-	pi := servo.NewPiServo(servoCfg, servo.DefaultPiServoCfg(), -freq)
-	pi.SyncInterval(interval.Seconds())
-
-	if maxFreq == 0 {
-		maxFreq, err = device.MaxFreqAdjPPB()
-		if err != nil {
-			log.Printf("unable to get max frequency adjustment from device, using default: %f", defaultMaxFreqAdj)
-			maxFreq = defaultMaxFreqAdj
-		}
-	}
-
-	pi.SetMaxFreq(maxFreq)
-
-	return pi, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
+// allow stepping clock on first update
+
 func validatePPSEvent(eventTimestamp time.Time, dstDevice DeviceController) error {
-	dstTs, err := dstDevice.Time()
-	if err != nil {
-		return fmt.Errorf("error getting dst timestamp")
-	}
-	if dstTs.Sub(eventTimestamp).Abs().Seconds() > 1 {
-		return fmt.Errorf("stale (over 1s) event: PPS event was %+v before current time on dst %+v", dstTs.Sub(eventTimestamp), dstTs.UnixNano())
-	}
+	_ = "STUB: not implemented"
 	return nil
 }
 
 // PPSClockSync adjusts the frequency of the destination device based on the PPS from the ppsSource
 func PPSClockSync(pi ServoController, srcTimestamp time.Time, dstEventTimestamp time.Time, dstDevice DeviceController) error {
-	phcOffset := dstEventTimestamp.Sub(srcTimestamp)
-
-	err := validatePPSEvent(dstEventTimestamp, dstDevice)
-	if err != nil {
-		return fmt.Errorf("error validating event: %w", err)
-	}
-	freqAdj, servoState := pi.Sample(int64(phcOffset), uint64(dstEventTimestamp.UnixNano())) // unix nano is never negative
-
-	log.Printf("%s offset %10d servo %s freq %+7.0f", dstDevice.File().Name(), int64(phcOffset), servoState.String(), freqAdj)
-
-	switch servoState {
-	case servo.StateJump:
-		if err := dstDevice.AdjFreq(-freqAdj); err != nil {
-			return fmt.Errorf("failed to adjust freq to %v: %w", -freqAdj, err)
-		}
-		if err := dstDevice.Step(-phcOffset); err != nil {
-			pi.Unlock()
-			return fmt.Errorf("failed to step clock by %v: %w", -phcOffset, err)
-		}
-	case servo.StateLocked:
-		if err := dstDevice.AdjFreq(-freqAdj); err != nil {
-			pi.Unlock()
-			return fmt.Errorf("failed to adjust freq to %v: %w", -freqAdj, err)
-		}
-	case servo.StateInit:
-		return nil
-	default:
-		return fmt.Errorf("skipping clock update: servo state is %v", servoState)
-	}
+	_ = "STUB: not implemented"
 	return nil
 }
 
+// unix nano is never negative
+
 // PPSSinkFromDevice configures the targetDevice to be a PPS sink and report PPS timestamp events
 func PPSSinkFromDevice(targetDevice DeviceController, pinIndex uint) (*PPSSink, error) {
-	pfd := unix.PollFd{
-		Events: unix.POLLIN | unix.POLLPRI,
-		Fd:     int32(targetDevice.Fd()),
-	}
-	ppsSink := PPSSink{
-		InputPin:       pinIndex,
-		Polarity:       unix.PTP_RISING_EDGE,
-		PulseWidth:     defaultPulseWidth,
-		Device:         targetDevice,
-		pollDescriptor: pfd,
-	}
-
-	req := &PtpExttsRequest{
-		Flags: unix.PTP_ENABLE_FEATURE | ppsSink.Polarity,
-		Index: uint32(ppsSink.InputPin), //nolint:gosec
-	}
-
-	err := targetDevice.setPinFunc(pinIndex, unix.PTP_PF_EXTTS, defaultTs2PhcChannel)
-	if err != nil {
-		return nil, fmt.Errorf("error setting extts input pin for device %s: %w", targetDevice.File().Name(), err)
-	}
-
-	err = targetDevice.extTTSRequest(req)
-	if err != nil {
-		return nil, fmt.Errorf("error during extts request for device %s: %w", targetDevice.File().Name(), err)
-	}
-
-	return &ppsSink, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
+
+//nolint:gosec
 
 // getPPSEventTimestamp reads the first PPS event from the sink file descriptor and returns the timestamp of the event
 func (ppsSink *PPSSink) getPPSEventTimestamp() (time.Time, error) {
-	var event PtpExttsEvent
-	buf := make([]byte, binary.Size(event))
-	_, err := ppsSink.Device.Read(buf)
-	if err != nil {
-		return time.Time{}, fmt.Errorf("error reading from sink %v: %w", ppsSink.Device.File().Name(), err)
-	}
-	event = *(*PtpExttsEvent)(unsafe.Pointer(&buf[0])) // urgh...
-	if uint(event.Index) != ppsSink.InputPin {
-		return time.Time{}, fmt.Errorf("extts on unexpected pin index %d, expected %d", event.Index, ppsSink.InputPin)
-	}
-
-	t := event.T
-	eventTime := time.Unix(t.Sec, int64(t.Nsec))
-
-	return eventTime, nil
+	_ = "STUB: not implemented"
+	return *new(time.Time), nil
 }
+
+// urgh...
 
 // pollFd polls the file descriptor for an event, and returns the number of events, the file descriptor, and error
 func pollFd(pfd unix.PollFd) (int, unix.PollFd, error) {
-	fdSlice := []unix.PollFd{pfd}
-	for {
-		eventCount, err := unix.Poll(fdSlice, int(defaultPollerInterval.Milliseconds()))
-		// swallow EINTR
-		if !errors.Is(err, syscall.EINTR) {
-			return eventCount, fdSlice[0], err
-		}
-	}
+	_ = "STUB: not implemented"
+	return 0, *new(unix.PollFd), nil
 }
+
+// swallow EINTR
 
 // PollPPSSink polls the sink for the timestamp of the first available PPS event
 func (ppsSink *PPSSink) PollPPSSink() (time.Time, error) {
-	eventCount, newPollDescriptor, err := pollFd(ppsSink.pollDescriptor)
-	ppsSink.pollDescriptor = newPollDescriptor
-
-	if err != nil {
-		return time.Time{}, fmt.Errorf("error polling sink %s, error: %w", ppsSink.Device.File().Name(), err)
-	}
-
-	if eventCount <= 0 {
-		return time.Time{}, fmt.Errorf("no event when polling sink %s. Ensure PPS Out and PPS In are connected", ppsSink.Device.File().Name())
-	}
-
-	if ppsSink.pollDescriptor.Revents&unix.POLLERR != 0 {
-		return time.Time{}, fmt.Errorf("error polling sink %v: POLLERR", ppsSink.Device.File().Name())
-	}
-
-	result, err := ppsSink.getPPSEventTimestamp()
-	if err != nil {
-		return time.Time{}, fmt.Errorf("error while fetching pps event on sink %v: %w", ppsSink.Device.File().Name(), err)
-	}
-	return result, nil
+	_ = "STUB: not implemented"
+	return *new(time.Time), nil
 }

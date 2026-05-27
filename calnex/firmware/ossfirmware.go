@@ -17,11 +17,6 @@ limitations under the License.
 package firmware
 
 import (
-	"fmt"
-	"path/filepath"
-	"regexp"
-	"strings"
-
 	version "github.com/hashicorp/go-version"
 )
 
@@ -32,46 +27,21 @@ type OSSFW struct {
 }
 
 // NewOSSFW returns initialized version of OSSFW
-func NewOSSFW(source string) (*OSSFW, error) {
-	var vs string
+func NewOSSFW(source string) (*OSSFW, error) { _ = "STUB: not implemented"; return nil, nil }
 
-	fw := &OSSFW{
-		filepath: source,
-	}
+// Extract version from filename
+// sentinel_fw_v2.13.1.0.5583D-20210924.tar -> 13.1.0.5583
+// calnex_combined_fw_R21.0.0.9705-20241111.tar -> 21.0.0.9705
 
-	basename := filepath.Base(fw.filepath)
-	// Extract version from filename
-	// sentinel_fw_v2.13.1.0.5583D-20210924.tar -> 13.1.0.5583
-	// calnex_combined_fw_R21.0.0.9705-20241111.tar -> 21.0.0.9705
-
-	re := regexp.MustCompile(`(sentry_fw_|sentinel_fw_|calnex_combined_fw_)(v[0-9]\.|R)(.*)\.tar`)
-
-	matches := re.FindStringSubmatch(basename)
-
-	if len(matches) == 4 {
-		vs = matches[3]
-	} else {
-		return nil, fmt.Errorf("invalid filename, expected prefix sentinel_fw_, sentry_fw_, or calnex_combined_fw_ followed by 'v2.' or 'R': %s", basename)
-	}
-	v, err := version.NewVersion(strings.ToLower(vs))
-	if err != nil {
-		return nil, err
-	}
-	//expect at least major, minor, patch (build optional)
-	if len(v.Segments()) < 3 {
-		return nil, fmt.Errorf("invalid version format, expected at least 3 segments: %v", v.Segments())
-	}
-	fw.version = v
-	return fw, err
-}
+//expect at least major, minor, patch (build optional)
 
 // Version downloads latest firmware version
 // sentinel_fw_v2.13.1.0.5583D-20210924.tar
 func (f *OSSFW) Version() *version.Version {
-	return f.version
+	_ = "STUB: not implemented"
+
+	// Path downloads latest firmware version
+	return nil
 }
 
-// Path downloads latest firmware version
-func (f *OSSFW) Path() (string, error) {
-	return f.filepath, nil
-}
+func (f *OSSFW) Path() (string, error) { _ = "STUB: not implemented"; return "", nil }

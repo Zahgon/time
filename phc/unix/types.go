@@ -136,23 +136,31 @@ const (
 
 // Function wrappers bridging to golang.org/x/sys/unix
 
-func ByteSliceToString(b []byte) string                    { return unix.ByteSliceToString(b) }
-func ClockGettime(c int32, t *Timespec) error              { return unix.ClockGettime(c, t) }
-func Close(fd int) (err error)                             { return unix.Close(fd) }
-func ErrnoName(e syscall.Errno) string                     { return unix.ErrnoName(e) }
-func Poll(f []PollFd, t int) (int, error)                  { return unix.Poll(f, t) }
-func SetsockoptInt(a, b, c, d int) error                   { return unix.SetsockoptInt(a, b, c, d) }
-func Socket(domain, typ, proto int) (fd int, err error)    { return unix.Socket(domain, typ, proto) }
-func Syscall(a, b, c, d uintptr) (uintptr, uintptr, Errno) { return unix.Syscall(a, b, c, d) }
-func TimeToTimespec(t time.Time) (Timespec, error)         { return unix.TimeToTimespec(t) }
-func Uname(s *Utsname) error                               { return unix.Uname(s) }
-func NsecToTimeval(nsec int64) Timeval                     { return unix.NsecToTimeval(nsec) }
+func ByteSliceToString(b []byte) string                 { _ = "STUB: not implemented"; return "" }
+func ClockGettime(c int32, t *Timespec) error           { _ = "STUB: not implemented"; return nil }
+func Close(fd int) (err error)                          { _ = "STUB: not implemented"; return nil }
+func ErrnoName(e syscall.Errno) string                  { _ = "STUB: not implemented"; return "" }
+func Poll(f []PollFd, t int) (int, error)               { _ = "STUB: not implemented"; return 0, nil }
+func SetsockoptInt(a, b, c, d int) error                { _ = "STUB: not implemented"; return nil }
+func Socket(domain, typ, proto int) (fd int, err error) { _ = "STUB: not implemented"; return 0, nil }
+func Syscall(a, b, c, d uintptr) (uintptr, uintptr, Errno) {
+	_ = "STUB: not implemented"
+	return 0, 0, *new(Errno)
+}
+func TimeToTimespec(t time.Time) (Timespec, error) {
+	_ = "STUB: not implemented"
+	return *new(Timespec), nil
+}
+func Uname(s *Utsname) error           { _ = "STUB: not implemented"; return nil }
+func NsecToTimeval(nsec int64) Timeval { _ = "STUB: not implemented"; return *new(Timeval) }
 func SetsockoptTimeval(fd, level, opt int, tv *Timeval) error {
-	return unix.SetsockoptTimeval(fd, level, opt, tv)
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func Recvmsg(a int, b, c []byte, d int) (int, int, int, Sockaddr, error) {
-	return unix.Recvmsg(a, b, c, d)
+	_ = "STUB: not implemented"
+	return 0, 0, 0, *new(Sockaddr), nil
 }
 
 // Cross-platform constants from golang.org/x/sys/unix

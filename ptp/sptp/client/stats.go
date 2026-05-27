@@ -18,10 +18,8 @@ package client
 
 import (
 	"net/netip"
-	"os"
 	"runtime"
 	"sync"
-	"sync/atomic"
 	"time"
 
 	gmstats "github.com/facebook/time/ptp/sptp/stats"
@@ -84,174 +82,64 @@ type sysStats struct {
 }
 
 // NewStats created new instance of Stats
-func NewStats() (*Stats, error) {
-	proc, err := process.NewProcess(int32(os.Getpid()))
-	return &Stats{
-		gmStats:       gmstats.Stats{},
-		snapshot:      gmstats.Stats{},
-		procStartTime: time.Now(),
-		proc:          proc,
-	}, err
-}
+func NewStats() (*Stats, error) { _ = "STUB: not implemented"; return nil, nil }
 
 // SetGmsTotal atomically sets the gmsTotal
-func (s *Stats) SetGmsTotal(gmsTotal int) {
-	atomic.StoreInt64(&s.gmsTotal, int64(gmsTotal))
-}
+func (s *Stats) SetGmsTotal(gmsTotal int) { _ = "STUB: not implemented"; return }
 
 // SetGmsAvailable atomically sets the gmsTotal
-func (s *Stats) SetGmsAvailable(gmsAvailable int) {
-	atomic.StoreInt64(&s.gmsAvailable, int64(gmsAvailable))
-}
+func (s *Stats) SetGmsAvailable(gmsAvailable int) { _ = "STUB: not implemented"; return }
 
 // SetTickDuration atomically sets the gmsTotal
-func (s *Stats) SetTickDuration(tickDuration time.Duration) {
-	atomic.StoreInt64(&s.tickDuration, tickDuration.Nanoseconds())
-}
+func (s *Stats) SetTickDuration(tickDuration time.Duration) { _ = "STUB: not implemented"; return }
 
 // SetServoState atomically sets the servoState
-func (s *Stats) SetServoState(state int) {
-	atomic.StoreInt64(&s.servoState, int64(state))
-}
+func (s *Stats) SetServoState(state int) { _ = "STUB: not implemented"; return }
 
 // IncFiltered atomically adds 1 to the rxsync
-func (s *Stats) IncFiltered() {
-	atomic.AddInt64(&s.filtered, 1)
-}
+func (s *Stats) IncFiltered() { _ = "STUB: not implemented"; return }
 
 // IncRXSync atomically adds 1 to the rxsync
-func (s *Stats) IncRXSync() {
-	atomic.AddInt64(&s.rxSync, 1)
-}
+func (s *Stats) IncRXSync() { _ = "STUB: not implemented"; return }
 
 // IncRXAnnounce atomically adds 1 to the rxAnnounce
-func (s *Stats) IncRXAnnounce() {
-	atomic.AddInt64(&s.rxAnnounce, 1)
-}
+func (s *Stats) IncRXAnnounce() { _ = "STUB: not implemented"; return }
 
 // IncRXDelayReq atomically adds 1 to the rxDelayReq
-func (s *Stats) IncRXDelayReq() {
-	atomic.AddInt64(&s.rxDelayReq, 1)
-}
+func (s *Stats) IncRXDelayReq() { _ = "STUB: not implemented"; return }
 
 // IncTXDelayReq atomically adds 1 to the txDelayReq
-func (s *Stats) IncTXDelayReq() {
-	atomic.AddInt64(&s.txDelayReq, 1)
-}
+func (s *Stats) IncTXDelayReq() { _ = "STUB: not implemented"; return }
 
 // IncUnsupported atomically adds 1 to the unsupported
-func (s *Stats) IncUnsupported() {
-	atomic.AddInt64(&s.unsupported, 1)
-}
+func (s *Stats) IncUnsupported() { _ = "STUB: not implemented"; return }
 
 // IncPortChangeCount increases number port changes performed
-func (s *Stats) IncPortChangeCount(count int) {
-	atomic.AddInt64(&s.portChangeCount, int64(count))
-}
+func (s *Stats) IncPortChangeCount(count int) { _ = "STUB: not implemented"; return }
 
 // GetCounters returns an map of counters
-func (s *Stats) GetCounters() map[string]int64 {
-	s.Lock()
-	defer s.Unlock()
+func (s *Stats) GetCounters() map[string]int64 { _ = "STUB: not implemented"; return nil }
 
-	return map[string]int64{
-		// clientStats
-		"ptp.sptp.gms.total":                s.gmsTotal,
-		"ptp.sptp.gms.available_pct":        s.gmsAvailable,
-		"ptp.sptp.filtered":                 s.filtered,
-		"ptp.sptp.portstats.rx.sync":        s.rxSync,
-		"ptp.sptp.portstats.rx.announce":    s.rxAnnounce,
-		"ptp.sptp.portstats.rx.delay_req":   s.rxDelayReq,
-		"ptp.sptp.portstats.tx.delay_req":   s.txDelayReq,
-		"ptp.sptp.portstats.rx.unsupported": s.unsupported,
-		"ptp.sptp.servo.state":              s.servoState,
-		"ptp.sptp.port_change_count":        s.portChangeCount,
-		// sysStats
-		"ptp.sptp.runtime.gc.pause_ns.sum.60":    s.gcPauseNs,
-		"ptp.sptp.runtime.mem.gc.pause_total_ns": s.gcPauseTotalNs,
-		"ptp.sptp.runtime.cpu.goroutines":        s.goRoutines,
-		"ptp.sptp.process.rss":                   s.rss,
-		"ptp.sptp.process.cpu_pct.avg.60":        s.cpuPCT,
-		"ptp.sptp.process.uptime":                s.uptimeSec,
-	}
-}
+// clientStats
+
+// sysStats
 
 // GetGMStats returns an all gm stats
-func (s *Stats) GetGMStats() gmstats.Stats {
-	s.Lock()
-	defer s.Unlock()
-	s.snapshot = make(gmstats.Stats, len(s.gmStats))
-	copy(s.snapshot, s.gmStats)
-	return s.snapshot
-}
+func (s *Stats) GetGMStats() gmstats.Stats { _ = "STUB: not implemented"; return *new(gmstats.Stats) }
 
 // SetGMStats sets GM stats for particular gm
-func (s *Stats) SetGMStats(stat *gmstats.Stat) {
-	s.Lock()
-	if i := s.gmStats.Index(stat); i != -1 {
-		s.gmStats[i] = stat
-	} else {
-		s.gmStats = append(s.gmStats, stat)
-	}
-	s.Unlock()
-}
+func (s *Stats) SetGMStats(stat *gmstats.Stat) { _ = "STUB: not implemented"; return }
 
 // CollectSysStats gathers cpu, mem, gc statistics
-func (s *Stats) CollectSysStats() {
-	s.Lock()
-	defer s.Unlock()
+func (s *Stats) CollectSysStats() { _ = "STUB: not implemented"; return }
 
-	runtime.ReadMemStats(&s.memstats)
-	s.uptimeSec = time.Now().Unix() - s.procStartTime.Unix()
+// Go Runtime metrics
 
-	if val, err := s.proc.Percent(0); err == nil {
-		s.cpuPCT = int64(val * 100)
-	}
-
-	if val, err := s.proc.MemoryInfo(); err == nil {
-		s.rss = int64(val.RSS)
-	}
-
-	// Go Runtime metrics
-	s.goRoutines = int64(runtime.NumGoroutine())
-	// Diff between current and previous where s.gcPauseTotal acts as a previous
-	s.gcPauseNs = int64(s.memstats.PauseTotalNs) - s.gcPauseTotalNs
-	s.gcPauseTotalNs = int64(s.memstats.PauseTotalNs)
-}
+// Diff between current and previous where s.gcPauseTotal acts as a previous
 
 func runResultToGMStats(address netip.Addr, r *RunResult, p3 int, selected bool, servoState int) *gmstats.Stat {
-	s := &gmstats.Stat{
-		GMAddress: address.String(),
-		Priority3: uint8(p3),
-	}
-
-	if r.Error != nil {
-		s.GMPresent = 0
-		s.Selected = false
-		s.Error = r.Error.Error()
-		return s
-	}
-
-	if r.Measurement == nil {
-		s.Error = "Measurement is missing on RunResult"
-		return s
-	}
-	s.GMPresent = 1
-	s.PortIdentity = r.Measurement.Announce.GrandmasterIdentity.String()
-	s.ClockQuality = r.Measurement.Announce.GrandmasterClockQuality
-	s.Priority1 = r.Measurement.Announce.GrandmasterPriority1
-	s.Priority2 = r.Measurement.Announce.GrandmasterPriority2
-	s.Offset = float64(r.Measurement.Offset)
-	s.MeanPathDelay = float64(r.Measurement.Delay)
-	s.StepsRemoved = int(r.Measurement.Announce.StepsRemoved) + 1 // we are one step away from GM
-	s.IngressTime = r.Measurement.Timestamp.UnixNano()
-	s.CorrectionFieldRX = r.Measurement.CorrectionFieldRX.Nanoseconds()
-	s.CorrectionFieldTX = r.Measurement.CorrectionFieldTX.Nanoseconds()
-	s.C2SDelay = r.Measurement.C2SDelay.Nanoseconds()
-	s.S2CDelay = r.Measurement.S2CDelay.Nanoseconds()
-	if selected {
-		s.Selected = true
-		s.ServoState = servoState
-	}
-	return s
+	_ = "STUB: not implemented"
+	return nil
 }
+
+// we are one step away from GM

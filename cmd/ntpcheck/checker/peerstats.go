@@ -16,52 +16,16 @@ limitations under the License.
 
 package checker
 
-import (
-	"fmt"
-	"math"
-	"net"
-	"strings"
-)
-
 // NewNTPPeerStats constructs NTPStats from NTPCheckResult
 func NewNTPPeerStats(r *NTPCheckResult, noDNS bool) (map[string]any, error) {
-	if r.SysVars == nil {
-		return nil, fmt.Errorf("no system variables to output stats")
-	}
-
-	result := make(map[string]any, len(r.Peers))
-
-	// Then add stats for all the peers
-	for _, peer := range r.Peers {
-		// skip invalid IPs
-		ip := net.ParseIP(peer.SRCAdr)
-		if ip == nil || ip.IsUnspecified() {
-			continue
-		}
-		hostnames := peerName(peer, noDNS)
-		// Replace "." and ":" for "_"
-		hostname := strings.ReplaceAll(strings.ReplaceAll(strings.TrimSuffix(hostnames[0], "."), ".", "_"), ":", "_")
-
-		result[fmt.Sprintf("ntp.peers.%s.delay", hostname)] = peer.Delay
-		result[fmt.Sprintf("ntp.peers.%s.poll", hostname)] = 1 << uint(math.Min(float64(peer.PPoll), float64(peer.HPoll)))
-		result[fmt.Sprintf("ntp.peers.%s.jitter", hostname)] = peer.Jitter
-		result[fmt.Sprintf("ntp.peers.%s.offset", hostname)] = peer.Offset
-		result[fmt.Sprintf("ntp.peers.%s.stratum", hostname)] = peer.Stratum
-	}
-
-	return result, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
-func peerName(p *Peer, noDNS bool) []string {
-	if noDNS {
-		if len(p.Hostname) != 0 {
-			return []string{p.Hostname}
-		}
-		return []string{p.SRCAdr}
-	}
-	hostnames, err := net.LookupAddr(p.SRCAdr)
-	if err != nil || len(hostnames) == 0 {
-		hostnames = []string{p.SRCAdr}
-	}
-	return hostnames
-}
+// Then add stats for all the peers
+
+// skip invalid IPs
+
+// Replace "." and ":" for "_"
+
+func peerName(p *Peer, noDNS bool) []string { _ = "STUB: not implemented"; return nil }

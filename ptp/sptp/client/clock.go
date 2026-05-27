@@ -17,14 +17,9 @@ limitations under the License.
 package client
 
 import (
-	"fmt"
-	"os"
 	"time"
 
-	"github.com/facebook/time/clock"
 	"github.com/facebook/time/phc"
-	"github.com/facebook/time/phc/unix"
-	log "github.com/sirupsen/logrus"
 )
 
 // Clock is the iface for clock device controls
@@ -42,114 +37,82 @@ type PHC struct {
 }
 
 // NewPHC creates new PHC device abstraction from network interface name
-func NewPHC(iface string) (*PHC, error) {
-	devicePath, err := phc.IfaceToPHCDevice(iface)
-	if err != nil {
-		return nil, fmt.Errorf("failed to map iface to device: %w", err)
-	}
+func NewPHC(iface string) (*PHC, error) { _ = "STUB: not implemented"; return nil, nil }
 
-	// Keep file open for the lifetime of the sptp
-	f, err := os.OpenFile(devicePath, os.O_RDWR, 0)
-	if err != nil {
-		return nil, fmt.Errorf("opening device %s error: %w", devicePath, err)
-	}
-
-	return &PHC{dev: phc.FromFile(f)}, nil
-}
+// Keep file open for the lifetime of the sptp
 
 // AdjFreqPPB adjusts PHC frequency
-func (p *PHC) AdjFreqPPB(freqPPB float64) error {
-	return p.dev.AdjFreq(freqPPB)
-}
+func (p *PHC) AdjFreqPPB(freqPPB float64) error { _ = "STUB: not implemented"; return nil }
 
 // Step jumps time on PHC
-func (p *PHC) Step(step time.Duration) error {
-	return p.dev.Step(step)
-}
+func (p *PHC) Step(step time.Duration) error { _ = "STUB: not implemented"; return nil }
 
 // FrequencyPPB returns current PHC frequency
 func (p *PHC) FrequencyPPB() (float64, error) {
-	return p.dev.FreqPPB()
+	_ = "STUB: not implemented"
+	return 0,
+
+		// MaxFreqPPB returns maximum frequency adjustment supported by PHC
+		nil
 }
 
-// MaxFreqPPB returns maximum frequency adjustment supported by PHC
-func (p *PHC) MaxFreqPPB() (float64, error) {
-	return p.dev.MaxFreqAdjPPB()
-}
+func (p *PHC) MaxFreqPPB() (float64, error) { _ = "STUB: not implemented"; return 0, nil }
 
 // SetSync is a no-op for PHC
 func (p *PHC) SetSync() error {
+	_ = "STUB: not implemented"
+
+	// SysClock groups methods for interacting with system clock
 	return nil
 }
 
-// SysClock groups methods for interacting with system clock
 type SysClock struct{}
 
 // AdjFreqPPB adjusts PHC frequency
-func (c *SysClock) AdjFreqPPB(freqPPB float64) error {
-	state, err := clock.AdjFreqPPB(unix.CLOCK_REALTIME, freqPPB)
-	if err == nil && state != unix.TIME_OK {
-		log.Warningf("clock state %d is not TIME_OK after adjusting frequency", state)
-	}
-	return err
-}
+func (c *SysClock) AdjFreqPPB(freqPPB float64) error { _ = "STUB: not implemented"; return nil }
 
 // SetSync sets clock status to TIME_OK
-func (c *SysClock) SetSync() error {
-	return clock.SetSync(unix.CLOCK_REALTIME)
-}
+func (c *SysClock) SetSync() error { _ = "STUB: not implemented"; return nil }
 
 // Step jumps time on PHC
-func (c *SysClock) Step(step time.Duration) error {
-	state, err := clock.Step(unix.CLOCK_REALTIME, step)
-	if err == nil && state != unix.TIME_OK {
-		log.Warningf("clock state %d is not TIME_OK after stepping", state)
-	}
-	return err
-}
+func (c *SysClock) Step(step time.Duration) error { _ = "STUB: not implemented"; return nil }
 
 // FrequencyPPB returns current PHC frequency
-func (c *SysClock) FrequencyPPB() (float64, error) {
-	freqPPB, state, err := clock.FrequencyPPB(unix.CLOCK_REALTIME)
-	if err == nil && state != unix.TIME_OK {
-		log.Warningf("clock state %d is not TIME_OK after getting current frequency", state)
-	}
-	return freqPPB, err
-}
+func (c *SysClock) FrequencyPPB() (float64, error) { _ = "STUB: not implemented"; return 0, nil }
 
 // MaxFreqPPB returns maximum frequency adjustment supported by PHC
-func (c *SysClock) MaxFreqPPB() (float64, error) {
-	freqPPB, state, err := clock.MaxFreqPPB(unix.CLOCK_REALTIME)
-	if err == nil && state != unix.TIME_OK {
-		log.Warningf("clock state %d is not TIME_OK after getting max frequency adjustment", state)
-	}
-	return freqPPB, err
-}
+func (c *SysClock) MaxFreqPPB() (float64, error) { _ = "STUB: not implemented"; return 0, nil }
 
 // FreeRunningClock is a dummy clock that does nothing
 type FreeRunningClock struct{}
 
 // AdjFreqPPB adjusts PHC frequency
 func (c *FreeRunningClock) AdjFreqPPB(_ float64) error {
+	_ = "STUB: not implemented"
+
+	// Step jumps time on PHC
 	return nil
 }
 
-// Step jumps time on PHC
 func (c *FreeRunningClock) Step(_ time.Duration) error {
+	_ = "STUB: not implemented"
+
+	// FrequencyPPB returns current PHC frequency
 	return nil
 }
 
-// FrequencyPPB returns current PHC frequency
 func (c *FreeRunningClock) FrequencyPPB() (float64, error) {
-	return 0.0, nil
+	_ = "STUB: not implemented"
+
+	// MaxFreqPPB returns maximum frequency adjustment supported by PHC
+	return 0, nil
 }
 
-// MaxFreqPPB returns maximum frequency adjustment supported by PHC
 func (c *FreeRunningClock) MaxFreqPPB() (float64, error) {
-	return 0.0, nil
+	_ = "STUB: not implemented"
+
+	// SetSync sets clock status to TIME_OK
+	return 0, nil
 }
 
-// SetSync sets clock status to TIME_OK
-func (c *FreeRunningClock) SetSync() error {
-	return nil
-}
+func (c *FreeRunningClock) SetSync() error { _ = "STUB: not implemented"; return nil }

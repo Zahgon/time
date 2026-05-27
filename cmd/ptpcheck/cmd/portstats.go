@@ -17,34 +17,13 @@ limitations under the License.
 package cmd
 
 import (
-	"encoding/json"
-	"fmt"
-	"strings"
-
 	log "github.com/sirupsen/logrus"
 	"github.com/spf13/cobra"
 
 	"github.com/facebook/time/cmd/ptpcheck/checker"
 )
 
-func printPortStats(r *checker.PTPCheckResult) error {
-	output := map[string]uint64{}
-	for k, v := range r.PortStatsTX {
-		kk := strings.ToLower(fmt.Sprintf("ptp.portstats.tx.%s", k))
-		output[kk] = v
-	}
-	for k, v := range r.PortStatsRX {
-		kk := strings.ToLower(fmt.Sprintf("ptp.portstats.rx.%s", k))
-		output[kk] = v
-	}
-
-	toPrint, err := json.Marshal(output)
-	if err != nil {
-		return err
-	}
-	fmt.Println(string(toPrint))
-	return nil
-}
+func printPortStats(r *checker.PTPCheckResult) error { _ = "STUB: not implemented"; return nil }
 
 func init() {
 	RootCmd.AddCommand(portStatsCmd)

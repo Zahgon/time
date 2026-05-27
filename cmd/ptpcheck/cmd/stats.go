@@ -17,44 +17,15 @@ limitations under the License.
 package cmd
 
 import (
-	"encoding/json"
-	"fmt"
-
 	log "github.com/sirupsen/logrus"
 	"github.com/spf13/cobra"
 
 	"github.com/facebook/time/cmd/ptpcheck/checker"
 )
 
-func printStats(r *checker.PTPCheckResult) error {
-	type stats struct {
-		Offset            float64 `json:"ptp.offset_ns"`
-		MeanPathDelay     float64 `json:"ptp.mean_path_delay_ns"`
-		StepsRemoved      int     `json:"ptp.steps_removed"`
-		GMPresent         int     `json:"ptp.gm_present"` // bool for ODS
-		CorrectionFieldRX int64   `json:"ptp.cf_rx,omitempty"`
-		CorrectionFieldTX int64   `json:"ptp.cf_tx,omitempty"`
-	}
+func printStats(r *checker.PTPCheckResult) error { _ = "STUB: not implemented"; return nil }
 
-	output := stats{
-		Offset:            r.OffsetFromMasterNS,
-		MeanPathDelay:     r.MeanPathDelayNS,
-		StepsRemoved:      r.StepsRemoved,
-		GMPresent:         0,
-		CorrectionFieldRX: r.CorrectionFieldRxNS,
-		CorrectionFieldTX: r.CorrectionFieldTxNS,
-	}
-	if r.GrandmasterPresent {
-		output.GMPresent = 1
-	}
-
-	toPrint, err := json.Marshal(output)
-	if err != nil {
-		return err
-	}
-	fmt.Println(string(toPrint))
-	return nil
-}
+// bool for ODS
 
 func init() {
 	RootCmd.AddCommand(statsCmd)

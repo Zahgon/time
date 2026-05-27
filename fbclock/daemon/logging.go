@@ -18,11 +18,7 @@ package daemon
 
 import (
 	"encoding/csv"
-	"fmt"
 	"io"
-	"math/rand"
-	"strconv"
-	"time"
 )
 
 // LogSample has all the measurements we may want to log
@@ -60,33 +56,12 @@ var header = []string{
 	"clock_accuracy_mean",
 }
 
-func shouldLog(sampleRate int) bool {
-	if sampleRate < 1 {
-		return false
-	}
-	// randomized sampling
-	return rand.Intn(sampleRate) == 0
-}
+func shouldLog(sampleRate int) bool { _ = "STUB: not implemented"; return false }
+
+// randomized sampling
 
 // CSVRecords returns all data from this sample as CSV. Must by synced with `header` variable.
-func (s *LogSample) CSVRecords() []string {
-	return []string{
-		strconv.FormatFloat(s.MasterOffsetNS, 'f', -1, 64),
-		strconv.FormatFloat(s.MasterOffsetMeanNS, 'f', -1, 64),
-		strconv.FormatFloat(s.MasterOffsetStddevNS, 'f', -1, 64),
-		strconv.FormatFloat(s.PathDelayNS, 'f', -1, 64),
-		strconv.FormatFloat(s.PathDelayMeanNS, 'f', -1, 64),
-		strconv.FormatFloat(s.PathDelayStddevNS, 'f', -1, 64),
-		strconv.FormatFloat(s.FreqAdjustmentPPB, 'f', -1, 64),
-		strconv.FormatFloat(s.FreqAdjustmentMeanPPB, 'f', -1, 64),
-		strconv.FormatFloat(s.FreqAdjustmentStddevPPB, 'f', -1, 64),
-		strconv.FormatFloat(s.MeasurementNS, 'f', -1, 64),
-		strconv.FormatFloat(s.MeasurementMeanNS, 'f', -1, 64),
-		strconv.FormatFloat(s.MeasurementStddevNS, 'f', -1, 64),
-		strconv.FormatFloat(s.WindowNS, 'f', -1, 64),
-		strconv.FormatFloat(s.ClockAccuracyMean, 'f', -1, 64),
-	}
-}
+func (s *LogSample) CSVRecords() []string { _ = "STUB: not implemented"; return nil }
 
 // Logger is something that can store LogSample somewhere
 type Logger interface {
@@ -101,31 +76,10 @@ type CSVLogger struct {
 }
 
 // NewCSVLogger returns new CSVLogger
-func NewCSVLogger(w io.Writer, sampleRate int) *CSVLogger {
-	return &CSVLogger{
-		csvwriter:  csv.NewWriter(w),
-		sampleRate: sampleRate,
-	}
-}
+func NewCSVLogger(w io.Writer, sampleRate int) *CSVLogger { _ = "STUB: not implemented"; return nil }
 
 // Log implements Logger interface
-func (l *CSVLogger) Log(s *LogSample) error {
-	if !l.printedHeader {
-		if err := l.csvwriter.Write(header); err != nil {
-			return err
-		}
-		l.printedHeader = true
-	}
-	if !shouldLog(l.sampleRate) {
-		return nil
-	}
-	csv := s.CSVRecords()
-	if err := l.csvwriter.Write(csv); err != nil {
-		return err
-	}
-	l.csvwriter.Flush()
-	return nil
-}
+func (l *CSVLogger) Log(s *LogSample) error { _ = "STUB: not implemented"; return nil }
 
 // DummyLogger logs M and W to given writer
 type DummyLogger struct {
@@ -135,14 +89,9 @@ type DummyLogger struct {
 
 // NewDummyLogger returns new DummyLogger
 func NewDummyLogger(w io.Writer, sampleRate int) *DummyLogger {
-	return &DummyLogger{w: w, sampleRate: sampleRate}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // Log implements Logger interface
-func (l *DummyLogger) Log(s *LogSample) error {
-	if !shouldLog(l.sampleRate) {
-		return nil
-	}
-	_, err := fmt.Fprintf(l.w, "m = %v, w = %v\n", time.Duration(s.MeasurementNS), time.Duration(s.WindowNS))
-	return err
-}
+func (l *DummyLogger) Log(s *LogSample) error { _ = "STUB: not implemented"; return nil }

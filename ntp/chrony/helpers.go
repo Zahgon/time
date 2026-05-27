@@ -17,10 +17,7 @@ limitations under the License.
 package chrony
 
 import (
-	"fmt"
-	"math"
 	"net"
-	"strconv"
 	"time"
 )
 
@@ -60,37 +57,18 @@ type IPAddr struct {
 
 // ToNetIP returns the underlying net.IP for resolved addresses.
 // Returns nil for unresolved addresses (IPAddrID family) or unspecified addresses.
-func (ip *IPAddr) ToNetIP() net.IP {
-	switch ip.Family {
-	case IPAddrInet4:
-		return net.IP(ip.IP[:4])
-	case IPAddrInet6:
-		return net.IP(ip.IP[:])
-	default:
-		// IPAddrUnspec (0) and IPAddrID (3) don't represent actual IP addresses.
-		// IPAddrID is used for unresolved addresses identified by an ID number.
-		return nil
-	}
-}
+func (ip *IPAddr) ToNetIP() net.IP { _ = "STUB: not implemented"; return *new(net.IP) }
+
+// IPAddrUnspec (0) and IPAddrID (3) don't represent actual IP addresses.
+// IPAddrID is used for unresolved addresses identified by an ID number.
 
 // String returns a human-readable representation of the IP address.
 // For IPAddrID family (unresolved addresses), it returns "ID#XXXXXXXXXX" format
 // similar to chronyc's output with the -a flag.
-func (ip *IPAddr) String() string {
-	switch ip.Family {
-	case IPAddrInet4:
-		return net.IP(ip.IP[:4]).String()
-	case IPAddrInet6:
-		return net.IP(ip.IP[:]).String()
-	case IPAddrID:
-		// Format like chronyc: "ID#XXXXXXXXXX" (10 hex digits)
-		// The ID is stored in the first 4 bytes of the IP field as big-endian uint32
-		id := uint32(ip.IP[0])<<24 | uint32(ip.IP[1])<<16 | uint32(ip.IP[2])<<8 | uint32(ip.IP[3])
-		return fmt.Sprintf("ID#%010X", id)
-	default:
-		return ""
-	}
-}
+func (ip *IPAddr) String() string { _ = "STUB: not implemented"; return "" }
+
+// Format like chronyc: "ID#XXXXXXXXXX" (10 hex digits)
+// The ID is stored in the first 4 bytes of the IP field as big-endian uint32
 
 type timeSpec struct {
 	SecHigh uint32
@@ -98,14 +76,7 @@ type timeSpec struct {
 	Nsec    uint32
 }
 
-func (t *timeSpec) ToTime() time.Time {
-	highU64 := uint64(t.SecHigh)
-	if t.SecHigh == noHighSec {
-		highU64 = 0
-	}
-	lowU64 := uint64(t.SecLow)
-	return time.Unix(int64(highU64<<32|lowU64), int64(t.Nsec))
-}
+func (t *timeSpec) ToTime() time.Time { _ = "STUB: not implemented"; return *new(time.Time) }
 
 /*
 32-bit floating-point format consisting of 7-bit signed exponent
@@ -116,48 +87,13 @@ type chronyFloat int32
 
 // ToFloat does magic to decode float from int32.
 // Code is copied and translated to Go from original C sources.
-func (f chronyFloat) ToFloat() float64 {
-	var exp, coef int32
-
-	x := uint32(f)
-
-	exp = int32(x >> floatCoefBits)
-	if exp >= 1<<(floatExpBits-1) {
-		exp -= 1 << floatExpBits
-	}
-	exp -= floatCoefBits
-
-	coef = int32(x % (1 << floatCoefBits))
-	if coef >= 1<<(floatCoefBits-1) {
-		coef -= 1 << floatCoefBits
-	}
-
-	return float64(coef) * math.Pow(2.0, float64(exp))
-}
+func (f chronyFloat) ToFloat() float64 { _ = "STUB: not implemented"; return 0 }
 
 // RefidAsHEX prints ref id as hex
-func RefidAsHEX(refID uint32) string {
-	return fmt.Sprintf("%08X", refID)
-}
+func RefidAsHEX(refID uint32) string { _ = "STUB: not implemented"; return "" }
 
 // RefidToString decodes ASCII string encoded as uint32
-func RefidToString(refID uint32) string {
-	result := []rune{}
-
-	for i := range 4 {
-		c := rune((refID >> (24 - uint(i)*8)) & 0xff)
-		if c == 0 {
-			continue
-		}
-		if strconv.IsPrint(c) {
-			result = append(result, c)
-		} else {
-			return RefidAsHEX(refID)
-		}
-	}
-
-	return string(result)
-}
+func RefidToString(refID uint32) string { _ = "STUB: not implemented"; return "" }
 
 /* NTP tests from RFC 5905:
    +--------------------------+----------------------------------------+
@@ -207,26 +143,9 @@ var NTPTestDescMap = map[uint16]string{
 }
 
 // ReadNTPTestFlags returns list of failed ntp test flags (as strings)
-func ReadNTPTestFlags(flags uint16) []string {
-	testFlags := flags & NTPFlagsTests
-	results := []string{}
-	for mask, message := range NTPTestDescMap {
-		if testFlags&mask == 0 {
-			results = append(results, message)
-		}
-	}
-	return results
-}
+func ReadNTPTestFlags(flags uint16) []string { _ = "STUB: not implemented"; return nil }
 
 // IPToBytes converts a net.IP to a [16]uint8 array for use in IPAddr structs.
 // For IPv4, it stores the 4 bytes at the beginning of the array.
 // For IPv6, it uses all 16 bytes.
-func IPToBytes(ip net.IP) [16]uint8 {
-	var result [16]uint8
-	if ip4 := ip.To4(); ip4 != nil {
-		copy(result[:], ip4)
-	} else {
-		copy(result[:], ip)
-	}
-	return result
-}
+func IPToBytes(ip net.IP) [16]uint8 { _ = "STUB: not implemented"; return nil }

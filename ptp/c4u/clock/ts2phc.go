@@ -17,10 +17,7 @@ limitations under the License.
 package clock
 
 import (
-	"os"
 	"time"
-
-	"github.com/facebook/time/phc"
 )
 
 const (
@@ -28,18 +25,4 @@ const (
 	phcNICPath      = "/dev/ptp0"
 )
 
-func ts2phc() (time.Duration, error) {
-	a, err := os.Open(phcTimeCardPath)
-	if err != nil {
-		return 0, err
-	}
-	defer a.Close()
-
-	b, err := os.Open(phcNICPath)
-	if err != nil {
-		return 0, err
-	}
-	defer b.Close()
-
-	return phc.OffsetBetweenDevices(a, b)
-}
+func ts2phc() (time.Duration, error) { _ = "STUB: not implemented"; return *new(time.Duration), nil }

@@ -73,16 +73,4 @@ type counters struct {
 }
 
 // toMap converts counters to a map
-func (c *counters) toMap() (export map[string]int64) {
-	res := make(map[string]int64)
-	res["utc_offset_sec"] = c.utcOffsetSec
-	res["phc_offset_ns"] = c.phcOffsetNS
-	res["oscillator_offset_ns"] = c.oscillatorOffsetNS
-	res["clock_accuracy_worst"] = c.clockAccuracyWorst
-	res["clock_accuracy"] = c.clockAccuracy
-	res["clock_class"] = c.clockClass
-	res["reload"] = c.reload
-	res["data_error"] = c.dataError
-
-	return res
-}
+func (c *counters) toMap() (export map[string]int64) { _ = "STUB: not implemented"; return nil }

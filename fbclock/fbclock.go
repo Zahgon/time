@@ -29,16 +29,7 @@ package fbclock
 */
 import "C"
 
-import (
-	"fmt"
-	"time"
-	"unsafe"
-)
-
-func strerror(errCode C.int) string {
-	cStr := C.fbclock_strerror(errCode)
-	return C.GoString(cStr)
-}
+func strerror(errCode C.int) string { _ = "STUB: not implemented"; return "" }
 
 // FBClock wraps around fbclock C lib
 type FBClock struct {
@@ -46,60 +37,19 @@ type FBClock struct {
 }
 
 // NewFBClockCustom returns new FBClock wrapper with custom path
-func NewFBClockCustom(path string) (*FBClock, error) {
-	cFBClock := &C.fbclock_lib{}
-	cPath := C.CString(path)
-	defer C.free(unsafe.Pointer(cPath))
-	errCode := C.fbclock_init(cFBClock, cPath)
-	if errCode != 0 {
-		return nil, fmt.Errorf("initializing FBClock: %s", strerror(errCode))
-	}
-	return &FBClock{cFBClock: cFBClock}, nil
-}
+func NewFBClockCustom(path string) (*FBClock, error) { _ = "STUB: not implemented"; return nil, nil }
 
 // NewFBClock returns new FBClock wrapper
-func NewFBClock() (*FBClock, error) {
-	return NewFBClockCustom(C.FBCLOCK_PATH)
-}
+func NewFBClock() (*FBClock, error) { _ = "STUB: not implemented"; return nil, nil }
 
 // NewFBClockV2 returns new FBClock wrapper using v2 data structure
-func NewFBClockV2() (*FBClock, error) {
-	return NewFBClockCustom(C.FBCLOCK_PATH_V2)
-}
+func NewFBClockV2() (*FBClock, error) { _ = "STUB: not implemented"; return nil, nil }
 
 // Close destroys fbclock wrapper
-func (f *FBClock) Close() error {
-	errCode := C.fbclock_destroy(f.cFBClock)
-	if errCode != 0 {
-		return fmt.Errorf("destroying FBClock: %s", strerror(errCode))
-	}
-	return nil
-}
+func (f *FBClock) Close() error { _ = "STUB: not implemented"; return nil }
 
 // GetTime returns TrueTime
-func (f *FBClock) GetTime() (*TrueTime, error) {
-	tt := &C.fbclock_truetime{}
-	errCode := C.fbclock_gettime(f.cFBClock, tt)
-	if errCode != 0 {
-		return nil, fmt.Errorf("reading FBClock TrueTime: %s", strerror(errCode))
-	}
-
-	earliest := time.Unix(0, int64(tt.earliest_ns))
-	latest := time.Unix(0, int64(tt.latest_ns))
-
-	return &TrueTime{Earliest: earliest, Latest: latest}, nil
-}
+func (f *FBClock) GetTime() (*TrueTime, error) { _ = "STUB: not implemented"; return nil, nil }
 
 // GetTimeUTC returns TrueTime in UTC
-func (f *FBClock) GetTimeUTC() (*TrueTime, error) {
-	tt := &C.fbclock_truetime{}
-	errCode := C.fbclock_gettime_utc(f.cFBClock, tt)
-	if errCode != 0 {
-		return nil, fmt.Errorf("reading FBClock TrueTime UTC: %s", strerror(errCode))
-	}
-
-	earliest := time.Unix(0, int64(tt.earliest_ns))
-	latest := time.Unix(0, int64(tt.latest_ns))
-
-	return &TrueTime{Earliest: earliest, Latest: latest}, nil
-}
+func (f *FBClock) GetTimeUTC() (*TrueTime, error) { _ = "STUB: not implemented"; return nil, nil }

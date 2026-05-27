@@ -17,8 +17,6 @@ limitations under the License.
 package export
 
 import (
-	"encoding/json"
-	"fmt"
 	"io"
 )
 
@@ -33,7 +31,4 @@ type JSONLogger struct {
 }
 
 // PrintEntry prints logging entity
-func (j JSONLogger) PrintEntry(e *Entry) {
-	entryj, _ := json.Marshal(e)
-	fmt.Fprintln(j.Out, string(entryj))
-}
+func (j JSONLogger) PrintEntry(e *Entry) { _ = "STUB: not implemented"; return }

@@ -17,12 +17,8 @@ limitations under the License.
 package client
 
 import (
-	"encoding/json"
-	"fmt"
 	"net/http"
 	"time"
-
-	log "github.com/sirupsen/logrus"
 )
 
 const (
@@ -36,59 +32,25 @@ type JSONStats struct {
 }
 
 // NewJSONStats returns a new JSONStats
-func NewJSONStats() (*JSONStats, error) {
-	stats, err := NewStats()
-	return &JSONStats{Stats: stats}, err
-}
+func NewJSONStats() (*JSONStats, error) { _ = "STUB: not implemented"; return nil, nil }
 
 // Start runs http server and initializes maps
 func (s JSONStats) Start(monitoringport int, interval time.Duration) {
+	_ = "STUB: not implemented"
 	// collect stats forever
-	go func() {
-		for range time.Tick(interval) {
-			// update stats on every tick
-			s.CollectSysStats()
-		}
-	}()
-
-	mux := http.NewServeMux()
-	mux.HandleFunc("/", s.handleRootRequest)
-	mux.HandleFunc("/counters", s.handleCountersRequest)
-	addr := fmt.Sprintf(":%d", monitoringport)
-	log.Infof("Starting http json server on %s", addr)
-	server := &http.Server{
-		Addr:         addr,
-		ReadTimeout:  time.Second,
-		WriteTimeout: time.Second,
-		Handler:      mux,
-	}
-	if err := server.ListenAndServe(); err != nil {
-		log.Fatalf("Failed to start listener: %v", err)
-	}
+	return
 }
+
+// update stats on every tick
 
 // handleRootRequest is a handler used for all http monitoring requests
 func (s JSONStats) handleRootRequest(w http.ResponseWriter, _ *http.Request) {
-	js, err := json.Marshal(s.GetGMStats())
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
-		return
-	}
-	w.Header().Set(contentType, applicationJSON)
-	if _, err = w.Write(js); err != nil {
-		log.Errorf("Failed to reply: %v", err)
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
 // handleCountersRequest is a handler used for all http monitoring requests
 func (s JSONStats) handleCountersRequest(w http.ResponseWriter, _ *http.Request) {
-	js, err := json.Marshal(s.GetCounters())
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
-		return
-	}
-	w.Header().Set(contentType, applicationJSON)
-	if _, err = w.Write(js); err != nil {
-		log.Errorf("Failed to reply: %v", err)
-	}
+	_ = "STUB: not implemented"
+	return
 }

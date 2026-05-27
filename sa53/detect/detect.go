@@ -16,18 +16,6 @@ limitations under the License.
 
 package detect
 
-import (
-	"bytes"
-	"context"
-	"fmt"
-	"os"
-	"os/exec"
-	"path/filepath"
-	"slices"
-	"strings"
-	"time"
-)
-
 const (
 	// VendorCelestica identifies Celestica time cards (SA53 CSAC)
 	VendorCelestica = "celestica"
@@ -56,99 +44,25 @@ type Result struct {
 }
 
 // IsSA5x returns true if the detected time card uses an SA5x (Celestica) oscillator
-func (r *Result) IsSA5x() bool {
-	return r.Vendor == VendorCelestica
-}
+func (r *Result) IsSA5x() bool { _ = "STUB: not implemented"; return false }
 
 // Timecards enumerates all time cards via /sys/class/timecard and determines
 // each card's vendor by reading the board.id from devlink.
 // Returns an error only if the class path is unreadable.
-func Timecards() ([]*Result, error) {
-	addrs, err := findTimecardPCIAddrs(timecardClassPath)
-	if err != nil {
-		return nil, err
-	}
-
-	results := make([]*Result, 0, len(addrs))
-	for _, addr := range addrs {
-		boardID, err := getDevlinkBoardID(addr)
-		if err != nil {
-			return nil, fmt.Errorf("card %s: %w", addr, err)
-		}
-		results = append(results, &Result{
-			Vendor:  classifyVendor(boardID),
-			BoardID: boardID,
-			PCIAddr: addr,
-		})
-	}
-
-	if len(results) == 0 {
-		return nil, fmt.Errorf("no time card devices found under %s", timecardClassPath)
-	}
-
-	return results, nil
-}
+func Timecards() ([]*Result, error) { _ = "STUB: not implemented"; return nil, nil }
 
 // findTimecardPCIAddrs resolves the PCI addresses of all time cards by
 // following the "device" symlink under each /sys/class/timecard/ocp<n>.
 func findTimecardPCIAddrs(classPath string) ([]string, error) {
-	entries, err := os.ReadDir(classPath)
-	if err != nil {
-		return nil, fmt.Errorf("no timecard class found at %s: %w", classPath, err)
-	}
-
-	addrs := make([]string, 0, len(entries))
-	for _, entry := range entries {
-		deviceLink := filepath.Join(classPath, entry.Name(), "device")
-		target, err := os.Readlink(deviceLink)
-		if err != nil {
-			continue
-		}
-		addrs = append(addrs, filepath.Base(target))
-	}
-
-	return addrs, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // getDevlinkBoardID runs "devlink dev info" and extracts the board.id field
-func getDevlinkBoardID(pciAddr string) (string, error) {
-	devPath := filepath.Join("pci", pciAddr)
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-	defer cancel()
-	cmd := exec.CommandContext(ctx, "devlink", "dev", "info", devPath)
-	var stdout, stderr bytes.Buffer
-	cmd.Stdout = &stdout
-	cmd.Stderr = &stderr
-
-	if err := cmd.Run(); err != nil {
-		return "", fmt.Errorf("devlink dev info %s failed: %w: %s", devPath, err, stderr.String())
-	}
-
-	return parseBoardID(stdout.String())
-}
+func getDevlinkBoardID(pciAddr string) (string, error) { _ = "STUB: not implemented"; return "", nil }
 
 // parseBoardID extracts the board.id value from devlink output
-func parseBoardID(output string) (string, error) {
-	for line := range strings.SplitSeq(output, "\n") {
-		trimmed := strings.TrimSpace(line)
-		if strings.HasPrefix(trimmed, "board.id") {
-			parts := strings.Fields(trimmed)
-			if len(parts) >= 2 {
-				return parts[1], nil
-			}
-		}
-	}
-	return "", fmt.Errorf("board.id not found in devlink output")
-}
+func parseBoardID(output string) (string, error) { _ = "STUB: not implemented"; return "", nil }
 
 // classifyVendor determines the vendor from the board.id string.
-func classifyVendor(boardID string) string {
-	switch {
-	case boardID == oroliaBoardID:
-		return VendorOrolia
-	case slices.Contains(celesticaBoardIDs, boardID):
-		return VendorCelestica
-	default:
-		return VendorUnknown
-	}
-}
+func classifyVendor(boardID string) string { _ = "STUB: not implemented"; return "" }

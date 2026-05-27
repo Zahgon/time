@@ -29,21 +29,10 @@ import (
 type Ifreq struct{ raw ifreq }
 
 // NewIfreq creates an Ifreq with the input network interface name
-func NewIfreq(name string) (*Ifreq, error) {
-	if len(name) >= IFNAMSIZ {
-		return nil, EINVAL
-	}
-
-	var ifr ifreq
-	copy(ifr.Ifrn[:], name)
-
-	return &Ifreq{raw: ifr}, nil
-}
+func NewIfreq(name string) (*Ifreq, error) { _ = "STUB: not implemented"; return nil, nil }
 
 // Name returns the interface name associated with the Ifreq.
-func (ifr *Ifreq) Name() string {
-	return ByteSliceToString(ifr.raw.Ifrn[:])
-}
+func (ifr *Ifreq) Name() string { _ = "STUB: not implemented"; return "" }
 
 // An ifreqData is an Ifreq which carries pointer data.
 // To produce an ifreqData, use the Ifreq.withData method.
@@ -60,8 +49,6 @@ type ifreqData struct {
 // withData produces an ifreqData with the pointer p set for ioctls which require
 // arbitrary pointer data.
 func (ifr Ifreq) withData(p unsafe.Pointer) ifreqData {
-	return ifreqData{
-		name: ifr.raw.Ifrn,
-		data: p,
-	}
+	_ = "STUB: not implemented"
+	return *new(ifreqData)
 }

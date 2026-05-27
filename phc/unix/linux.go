@@ -31,102 +31,79 @@ type RawSockaddrInet4 = unix.RawSockaddrInet4
 type Timex = unix.Timex
 
 // Linux-only function wrappers
-func ClockAdjtime(c int32, t *Timex) (int, error) { return unix.ClockAdjtime(c, t) }
-func Adjtimex(buf *Timex) (state int, err error)  { return unix.Adjtimex(buf) }
+func ClockAdjtime(c int32, t *Timex) (int, error) { _ = "STUB: not implemented"; return 0, nil }
+func Adjtimex(buf *Timex) (state int, err error) {
+	_ = "STUB: not implemented"
+	return 0,
 
-// ClockSettime calls the CLOCK_SETTIME syscall
-func ClockSettime(clockid int32, time *Timespec) (err error) {
-	_, _, e1 := Syscall(SYS_CLOCK_SETTIME, uintptr(clockid), uintptr(unsafe.Pointer(time)), 0)
-	if e1 != 0 {
-		err = errnoErr(e1)
-	}
-	return
+		// ClockSettime calls the CLOCK_SETTIME syscall
+		nil
 }
 
+func ClockSettime(clockid int32, time *Timespec) (err error) { _ = "STUB: not implemented"; return nil }
+
 // FdToClockID derives the clock ID from the file descriptor number
-func FdToClockID(fd int) int32 { return int32(((^fd) << 3) | 3) }
+func FdToClockID(fd int) int32 { _ = "STUB: not implemented"; return 0 }
 
 // IoctlGetHwTstamp retrieves the hardware timestamping configuration
 func IoctlGetHwTstamp(fd int, ifname string) (*HwTstampConfig, error) {
-	ifr, err := NewIfreq(ifname)
-	if err != nil {
-		return nil, err
-	}
-	value := HwTstampConfig{}
-	ifrd := ifr.withData(unsafe.Pointer(&value))
-	err = ioctlIfreqData(fd, SIOCGHWTSTAMP, &ifrd)
-	return &value, err
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // IoctlSetHwTstamp updates the hardware timestamping configuration
 func IoctlSetHwTstamp(fd int, ifname string, cfg *HwTstampConfig) error {
-	ifr, err := NewIfreq(ifname)
-	if err != nil {
-		return err
-	}
-	ifrd := ifr.withData(unsafe.Pointer(cfg))
-	return ioctlIfreqData(fd, SIOCSHWTSTAMP, &ifrd)
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // IoctlGetEthtoolTsInfo fetches ethtool timestamping and PHC association
 func IoctlGetEthtoolTsInfo(fd int, ifname string) (*EthtoolTsInfo, error) {
-	ifr, err := NewIfreq(ifname)
-	if err != nil {
-		return nil, err
-	}
-	value := EthtoolTsInfo{Cmd: ETHTOOL_GET_TS_INFO}
-	ifrd := ifr.withData(unsafe.Pointer(&value))
-	err = ioctlIfreqData(fd, SIOCETHTOOL, &ifrd)
-	return &value, err
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // IoctlPtpClockGetcaps returns the description of a given PTP device.
 func IoctlPtpClockGetcaps(fd int) (*PtpClockCaps, error) {
-	var value PtpClockCaps
-	err := ioctlPtr(fd, PTP_CLOCK_GETCAPS2, unsafe.Pointer(&value))
-	return &value, err
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // IoctlPtpSysOffsetPrecise returns a description of the clock offset compared to the system clock.
 func IoctlPtpSysOffsetPrecise(fd int) (*PtpSysOffsetPrecise, error) {
-	var value PtpSysOffsetPrecise
-	err := ioctlPtr(fd, PTP_SYS_OFFSET_PRECISE2, unsafe.Pointer(&value))
-	return &value, err
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // IoctlPtpSysOffsetExtended returns an extended description of the clock offset.
 func IoctlPtpSysOffsetExtended(fd int, samples uint) (*PtpSysOffsetExtended, error) {
-	return IoctlPtpSysOffsetExtendedClock(fd, unix.CLOCK_REALTIME, samples)
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // IoctlPtpSysOffsetExtendedClock returns an extended description of the clock offset.
 func IoctlPtpSysOffsetExtendedClock(fd int, clockid uint32, samples uint) (*PtpSysOffsetExtended, error) {
-	value := PtpSysOffsetExtended{Samples: uint32(samples), ClockID: clockid, Rsv: [2]uint32{0, 0}}
-	err := ioctlPtr(fd, PTP_SYS_OFFSET_EXTENDED2, unsafe.Pointer(&value))
-	return &value, err
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // IoctlPtpPinGetfunc returns the configuration of the specified I/O pin on given PTP device.
 func IoctlPtpPinGetfunc(fd int, index uint) (*PtpPinDesc, error) {
-	value := PtpPinDesc{Index: uint32(index)}
-	err := ioctlPtr(fd, PTP_PIN_GETFUNC2, unsafe.Pointer(&value))
-	return &value, err
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // IoctlPtpPinSetfunc updates configuration of the specified PTP I/O pin.
-func IoctlPtpPinSetfunc(fd int, pd *PtpPinDesc) error {
-	return ioctlPtr(fd, PTP_PIN_SETFUNC2, unsafe.Pointer(pd))
-}
+func IoctlPtpPinSetfunc(fd int, pd *PtpPinDesc) error { _ = "STUB: not implemented"; return nil }
 
 // IoctlPtpPeroutRequest configures the periodic output mode of the PTP I/O pins.
 func IoctlPtpPeroutRequest(fd int, r *PtpPeroutRequest) error {
-	return ioctlPtr(fd, PTP_PEROUT_REQUEST2, unsafe.Pointer(r))
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // IoctlPtpExttsRequest configures the external timestamping mode of the PTP I/O pins.
-func IoctlPtpExttsRequest(fd int, r *PtpExttsRequest) error {
-	return ioctlPtr(fd, PTP_EXTTS_REQUEST2, unsafe.Pointer(r))
-}
+func IoctlPtpExttsRequest(fd int, r *PtpExttsRequest) error { _ = "STUB: not implemented"; return nil }
 
 // Linux-only constants
 
@@ -202,27 +179,13 @@ var (
 )
 
 func ioctlIfreqData(fd int, req uint, value *ifreqData) error {
-	return ioctlPtr(fd, req, unsafe.Pointer(value))
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func ioctlPtr(fd int, req uint, arg unsafe.Pointer) (err error) {
-	_, _, e1 := Syscall(SYS_IOCTL, uintptr(fd), uintptr(req), uintptr(arg))
-	if e1 != 0 {
-		err = errnoErr(e1)
-	}
-	return
+	_ = "STUB: not implemented"
+	return nil
 }
 
-func errnoErr(e syscall.Errno) error {
-	switch e {
-	case 0:
-		return nil
-	case EAGAIN:
-		return errEAGAIN
-	case EINVAL:
-		return errEINVAL
-	case ENOENT:
-		return errENOENT
-	}
-	return e
-}
+func errnoErr(e syscall.Errno) error { _ = "STUB: not implemented"; return nil }

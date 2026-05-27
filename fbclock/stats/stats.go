@@ -17,7 +17,6 @@ limitations under the License.
 package stats
 
 import (
-	"maps"
 	"sync"
 )
 
@@ -37,47 +36,19 @@ type Stats struct {
 }
 
 // NewStats created new instance of Stats
-func NewStats() *Stats {
-	return &Stats{
-		counters: map[string]int64{},
-	}
-}
+func NewStats() *Stats { _ = "STUB: not implemented"; return nil }
 
 // UpdateCounterBy will increment counter
-func (s Stats) UpdateCounterBy(key string, count int64) {
-	mux.Lock()
-	s.counters[key] += count
-	mux.Unlock()
-}
+func (s Stats) UpdateCounterBy(key string, count int64) { _ = "STUB: not implemented"; return }
 
 // SetCounter will set a counter to the provided value.
-func (s Stats) SetCounter(key string, val int64) {
-	mux.Lock()
-	s.counters[key] = val
-	mux.Unlock()
-}
+func (s Stats) SetCounter(key string, val int64) { _ = "STUB: not implemented"; return }
 
 // Get returns an map of counters
-func (s Stats) Get() map[string]int64 {
-	ret := make(map[string]int64)
-	mux.Lock()
-	maps.Copy(ret, s.counters)
-	mux.Unlock()
-	return ret
-}
+func (s Stats) Get() map[string]int64 { _ = "STUB: not implemented"; return nil }
 
 // Copy all key-values between maps
-func (s Stats) Copy(dst *Stats) {
-	mux.Lock()
-	maps.Copy(dst.counters, s.counters)
-	mux.Unlock()
-}
+func (s Stats) Copy(dst *Stats) { _ = "STUB: not implemented"; return }
 
 // Reset all the values of counters
-func (s Stats) Reset() {
-	mux.Lock()
-	for k := range s.counters {
-		s.counters[k] = 0
-	}
-	mux.Unlock()
-}
+func (s Stats) Reset() { _ = "STUB: not implemented"; return }

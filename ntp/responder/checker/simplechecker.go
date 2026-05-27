@@ -23,8 +23,6 @@ package checker
 import (
 	"errors"
 	"sync"
-
-	log "github.com/sirupsen/logrus"
 )
 
 var (
@@ -47,67 +45,22 @@ type SimpleChecker struct {
 }
 
 // IncListeners thread-safely increases number of workers to monitor
-func (s *SimpleChecker) IncListeners() {
-	s.Lock()
-	s.realListeners++
-	s.Unlock()
-}
+func (s *SimpleChecker) IncListeners() { _ = "STUB: not implemented"; return }
 
 // DecListeners thread-safely increases number of workers to monitor
-func (s *SimpleChecker) DecListeners() {
-	s.Lock()
-	s.realListeners--
-	s.Unlock()
-}
+func (s *SimpleChecker) DecListeners() { _ = "STUB: not implemented"; return }
 
 // IncWorkers thread-safely increases number of workers to monitor
-func (s *SimpleChecker) IncWorkers() {
-	s.Lock()
-	s.realWorkers++
-	s.Unlock()
-}
+func (s *SimpleChecker) IncWorkers() { _ = "STUB: not implemented"; return }
 
 // DecWorkers thread-safely increases number of workers to monitor
-func (s *SimpleChecker) DecWorkers() {
-	s.Lock()
-	s.realWorkers--
-	s.Unlock()
-}
+func (s *SimpleChecker) DecWorkers() { _ = "STUB: not implemented"; return }
 
 // Check is a method which performs basic validations that responder is alive
-func (s *SimpleChecker) Check() error {
-	var err error
-	err = s.checkListeners()
-	if err != nil {
-		return err
-	}
-
-	err = s.checkWorkers()
-	if err != nil {
-		return err
-	}
-
-	return nil
-}
+func (s *SimpleChecker) Check() error { _ = "STUB: not implemented"; return nil }
 
 // CheckListeners if all ExpectedListeners are alive
-func (s *SimpleChecker) checkListeners() error {
-	s.Lock()
-	defer s.Unlock()
-	log.Debug("[Checker] checking listeners")
-	if s.ExpectedListeners != s.realListeners {
-		return errSimpleCheckerWrongAmountListeners
-	}
-	return nil
-}
+func (s *SimpleChecker) checkListeners() error { _ = "STUB: not implemented"; return nil }
 
 // CheckWorkers if all ExpectedListeners are alive
-func (s *SimpleChecker) checkWorkers() error {
-	s.Lock()
-	defer s.Unlock()
-	log.Debug("[Checker] checking workers")
-	if s.ExpectedWorkers != s.realWorkers {
-		return errSimpleCheckerWrongAmountWorkers
-	}
-	return nil
-}
+func (s *SimpleChecker) checkWorkers() error { _ = "STUB: not implemented"; return nil }

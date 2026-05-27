@@ -16,30 +16,5 @@ limitations under the License.
 
 package fbclock
 
-import (
-	"time"
-)
-
 // Update processes result of GetTime call and updates Stats
-func (s *StatsCollector) Update(tt *TrueTime, err error) {
-	s.stats.Requests++
-	if err != nil {
-		s.stats.Errors++
-		return
-	}
-	wou := tt.Latest.Sub(tt.Earliest)
-	s.wouSum += int64(wou)
-	s.stats.WOUAvg = s.wouSum / (s.stats.Requests - s.stats.Errors)
-	if wou < 10*time.Microsecond {
-		s.stats.WOUlt10us++
-	} else if wou < 100*time.Microsecond {
-		s.stats.WOUlt100us++
-	} else if wou < 1000*time.Microsecond {
-		s.stats.WOUlt1000us++
-	} else {
-		s.stats.WOUge1000us++
-	}
-	if int64(wou) > s.stats.WOUMax {
-		s.stats.WOUMax = int64(wou)
-	}
-}
+func (s *StatsCollector) Update(tt *TrueTime, err error) { _ = "STUB: not implemented"; return }

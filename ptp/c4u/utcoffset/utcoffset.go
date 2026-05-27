@@ -18,22 +18,12 @@ package utcoffset
 
 import (
 	"time"
-
-	"github.com/facebook/time/leapsectz"
 )
 
 // Run the utcoffset calculation
 func Run() (time.Duration, error) {
+	_ = "STUB: not implemented"
 	// TAI <-> UTC offset was 10 seconds before introduction of leap seconds.
 	// https://en.wikipedia.org/wiki/Leap_second
-	var uo int32 = 10
-
-	latestLeap, err := leapsectz.Latest("")
-	if err != nil {
-		return time.Duration(0), err
-	}
-
-	uo += latestLeap.Nleap
-
-	return time.Duration(uo) * time.Second, nil
+	return *new(time.Duration), nil
 }

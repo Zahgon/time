@@ -16,15 +16,6 @@ limitations under the License.
 
 package checker
 
-import (
-	"fmt"
-	"math"
-	"sort"
-	"time"
-
-	log "github.com/sirupsen/logrus"
-)
-
 // NTPStats are metrics for upstream reporting
 type NTPStats struct {
 	PeerDelay             float64 `json:"ntp.peer.delay"`                      // sys.peer delay in ms
@@ -50,107 +41,18 @@ type averages struct {
 }
 
 func peersAverages(peers []*Peer) (*averages, error) {
+	_ = "STUB: not implemented"
 	// calculate averages
-	total := len(peers)
-	if total == 0 {
-		return nil, fmt.Errorf("no peers detected to output stats")
-	}
-	totalDelay := 0.0
-	totalJitter := 0.0
-	totalOffset := 0.0
-	bestPPoll := 0
-	bestHPoll := 0
-	bestStratum := 0
-	for _, p := range peers {
-		totalDelay += p.Delay
-		totalJitter += p.Jitter
-		totalOffset += p.Offset
-		if bestPPoll == 0 || p.PPoll < bestPPoll {
-			bestPPoll = p.PPoll
-		}
-		if bestHPoll == 0 || p.HPoll < bestHPoll {
-			bestHPoll = p.HPoll
-		}
-		if bestStratum == 0 || p.Stratum < bestStratum {
-			bestStratum = p.Stratum
-		}
-	}
-	return &averages{
-		delay:   totalDelay / float64(total),
-		poll:    uint(math.Min(float64(bestPPoll), float64(bestHPoll))),
-		jitter:  totalJitter / float64(total),
-		offset:  totalOffset / float64(total),
-		stratum: bestStratum,
-	}, nil
+	return nil, nil
 }
 
-func medianOffset(peers []*Peer) float64 {
-	offsets := make([]float64, 0, len(peers))
-	for _, p := range peers {
-		offsets = append(offsets, p.Offset)
-	}
-	sort.Float64s(offsets)
-	return offsets[len(offsets)/2]
-}
+func medianOffset(peers []*Peer) float64 { _ = "STUB: not implemented"; return 0 }
 
 // NewNTPStats constructs NTPStats from NTPCheckResult
-func NewNTPStats(r *NTPCheckResult) (*NTPStats, error) {
-	if r.SysVars == nil {
-		return nil, fmt.Errorf("no system variables to output stats")
-	}
-	var delay, jitter, offset float64
-	var poll uint
-	var stratum int
-	var offsetComparedToPeers float64
-	syspeer, err := r.FindSysPeer()
-	if err != nil {
-		log.Warningf("Can't get system peer: %v", err)
-		goodPeers, err := r.FindGoodPeers()
-		if err != nil {
-			return nil, fmt.Errorf("nothing to calculate stats from: %w", err)
-		}
-		peerAvgs, err := peersAverages(goodPeers)
-		if err != nil {
-			return nil, fmt.Errorf("failed to calculate stats from peers: %w", err)
-		}
+func NewNTPStats(r *NTPCheckResult) (*NTPStats, error) { _ = "STUB: not implemented"; return nil, nil }
 
-		delay = peerAvgs.delay
-		jitter = peerAvgs.jitter
-		poll = peerAvgs.poll
-		stratum = peerAvgs.stratum
-		offset = peerAvgs.offset
-	} else {
-		delay = syspeer.Delay
-		jitter = syspeer.Jitter
-		poll = uint(math.Min(float64(syspeer.PPoll), float64(syspeer.HPoll)))
-		stratum = syspeer.Stratum
-		offset = syspeer.Offset
-	}
+// get averages from non-sys peers
 
-	// get averages from non-sys peers
-	okPeers, err := r.FindAcceptableNonSysPeers()
-	if err != nil {
-		log.Debugf("Can't get any peers for avg calculations: %v", err)
-	} else {
-		peerAvgs, err := peersAverages(okPeers)
-		if err == nil {
-			log.Debugf("Sys Offset: %v, Avg Peer Offset: %v", time.Duration(offset*float64(time.Millisecond)), time.Duration(peerAvgs.offset*float64(time.Millisecond)))
-			offsetComparedToPeers = math.Abs(math.Abs(offset) - math.Abs(medianOffset(okPeers)))
-		}
-	}
-	output := NTPStats{
-		PeerDelay:             delay,
-		PeerPoll:              1 << poll, // hpoll and ppoll are stored in seconds as a power of two
-		PeerJitter:            jitter,
-		PeerOffset:            offset,
-		Offset:                r.SysVars.Offset,
-		RootDelay:             r.SysVars.RootDelay,
-		PeerStratum:           stratum,
-		Frequency:             r.SysVars.Frequency,
-		Correction:            r.Correction,
-		StatError:             r.LI == 3, // that's how ntpstat defines unsynchronized
-		PeerCount:             len(r.Peers),
-		OffsetComparedToPeers: offsetComparedToPeers,
-	}
-	return &output, nil
-}
+// hpoll and ppoll are stored in seconds as a power of two
+
+// that's how ntpstat defines unsynchronized

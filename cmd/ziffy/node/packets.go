@@ -17,8 +17,6 @@ limitations under the License.
 package node
 
 import (
-	"encoding/binary"
-
 	ptp "github.com/facebook/time/ptp/protocol"
 )
 
@@ -26,18 +24,10 @@ import (
 // SequenceId contains origin hop; PortNumber contains origin port;
 // ControlField contains the Zi(0xff)y identifier
 func formSyncPacket(msgType ptp.MessageType, hop int, routeIndex int) *ptp.SyncDelayReq {
-	return &ptp.SyncDelayReq{
-		Header: ptp.Header{
-			SdoIDAndMsgType: ptp.NewSdoIDAndMsgType(msgType, 0),
-			Version:         ptp.Version,
-			MessageLength:   uint16(binary.Size(ptp.Header{}) + binary.Size(ptp.SyncDelayReqBody{})), //#nosec G115
-			FlagField:       ptp.FlagUnicast,
-			SequenceID:      uint16(hop),
-			SourcePortIdentity: ptp.PortIdentity{
-				PortNumber: uint16(routeIndex),
-			},
-			ControlField:       ZiffyHexa, //identifier for zi(0xff)y
-			LogMessageInterval: 0x7f,
-		},
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
+
+//#nosec G115
+
+//identifier for zi(0xff)y

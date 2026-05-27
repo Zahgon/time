@@ -16,54 +16,7 @@ limitations under the License.
 
 package checker
 
-import (
-	"maps"
-
-	"github.com/facebook/time/ptp/sptp/stats"
-
-	log "github.com/sirupsen/logrus"
-)
-
 // RunSPTP will run checker against SPTP and return PTPCheckResult
-func RunSPTP(address string) (*PTPCheckResult, error) {
-	sm, err := stats.FetchStats(address)
-	if err != nil {
-		return nil, err
-	}
-	var selected *stats.Stat
-	for _, s := range sm {
-		if s.Selected {
-			selected = s
-			break
-		}
-	}
-	result := &PTPCheckResult{
-		PortStatsTX: map[string]uint64{},
-		PortStatsRX: map[string]uint64{},
-	}
-	if selected != nil {
-		gmPresent := false
-		if selected.GMPresent != 0 {
-			gmPresent = true
-		}
-		result.OffsetFromMasterNS = selected.Offset
-		result.IngressTimeNS = selected.IngressTime
-		result.GrandmasterPresent = gmPresent
-		result.MeanPathDelayNS = selected.MeanPathDelay
-		result.StepsRemoved = selected.StepsRemoved
-		result.GrandmasterIdentity = selected.PortIdentity
-		result.CorrectionFieldRxNS = selected.CorrectionFieldRX
-		result.CorrectionFieldTxNS = selected.CorrectionFieldTX
-	}
+func RunSPTP(address string) (*PTPCheckResult, error) { _ = "STUB: not implemented"; return nil, nil }
 
-	// port stats
-	tx, rx, err := stats.FetchPortStats(address)
-	if err != nil {
-		log.Warningf("couldn't get SPTP counters: %v", err)
-	} else {
-		maps.Copy(result.PortStatsTX, tx)
-		maps.Copy(result.PortStatsRX, rx)
-	}
-
-	return result, nil
-}
+// port stats

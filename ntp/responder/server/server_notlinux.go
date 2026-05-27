@@ -19,66 +19,25 @@ limitations under the License.
 package server
 
 import (
-	"fmt"
 	"net"
-	"os/exec"
 	"time"
 )
 
 func addIfaceIP(iface *net.Interface, addr *net.IP) error {
+	_ = "STUB: not implemented"
 	// Check if IP is assigned:
-	assigned, err := checkIP(iface, addr)
-	if err != nil {
-		return err
-	}
-	if assigned {
-		return nil
-	}
-
-	var mask int
-	var proto string
-	if v4 := addr.To4(); v4 == nil {
-		proto = "inet6"
-		mask = ipv6Mask
-	} else {
-		proto = "inet"
-		mask = ipv4Mask
-	}
-
-	cmd := exec.Command("ifconfig", iface.Name, proto, "alias", fmt.Sprintf("%s/%d", addr.String(), mask))
-	if err := cmd.Run(); err != nil {
-		return fmt.Errorf("can't add address: %w", err)
-	}
 	return nil
 }
 
 func deleteIfaceIP(iface *net.Interface, addr *net.IP) error {
+	_ = "STUB: not implemented"
 	// Check if IP is assigned:
-	assigned, err := checkIP(iface, addr)
-	if err != nil {
-		return err
-	}
-	if !assigned {
-		return nil
-	}
-
-	var proto string
-	if v4 := addr.To4(); v4 == nil {
-		proto = "inet6"
-	} else {
-		proto = "inet"
-	}
-
-	cmd := exec.Command("ifconfig", iface.Name, proto, "-alias", addr.String())
-	if err := cmd.Run(); err != nil {
-		return fmt.Errorf("can't remove address: %w", err)
-	}
-
 	return nil
 }
 
 // PHCOffset periodically checks for PHC-SYS offset and updates it in the config
 // PHC reading is not supported on this platform
 func phcOffset(_ string) (time.Duration, error) {
-	return 0, nil
+	_ = "STUB: not implemented"
+	return *new(time.Duration), nil
 }

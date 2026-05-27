@@ -17,8 +17,6 @@ limitations under the License.
 package client
 
 import (
-	"errors"
-	"fmt"
 	"net"
 	"net/netip"
 	"sync"
@@ -26,7 +24,6 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"github.com/facebook/time/dscp"
 	"github.com/facebook/time/timestamp"
 )
 
@@ -52,34 +49,24 @@ type UDPConn struct {
 
 // NewUDPConn initialises a new struct UDPConn
 func NewUDPConn(address net.IP, port int) (*UDPConn, error) {
-	connFd, err := listenUDP(address, port)
-	if err != nil {
-		return nil, err
-	}
-	return &UDPConn{
-		connFd: connFd,
-	}, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // WriteTo writes bytes to addr via underlying UDPConn
 func (c *UDPConn) WriteTo(b []byte, addr unix.Sockaddr) (int, error) {
-	return 0, unix.Sendto(c.connFd, b, 0, addr)
+	_ = "STUB: not implemented"
+	return 0, nil
 }
 
 // ReadPacketBuf reads bytes from underlying fd
 func (c *UDPConn) ReadPacketBuf(buf []byte) (int, netip.Addr, error) {
-	n, saddr, err := unix.Recvfrom(c.connFd, buf, 0)
-	if err != nil {
-		return 0, netip.Addr{}, err
-	}
-
-	return n, timestamp.SockaddrToAddr(saddr), err
+	_ = "STUB: not implemented"
+	return 0, *new(netip.Addr), nil
 }
 
 // Close closes underlying fd
-func (c *UDPConn) Close() error {
-	return unix.Close(c.connFd)
-}
+func (c *UDPConn) Close() error { _ = "STUB: not implemented"; return nil }
 
 // UDPConnTS is a wrapper around udp connection and a corresponding fd
 type UDPConnTS struct {
@@ -91,109 +78,50 @@ type UDPConnTS struct {
 
 // NewUDPConnTS initialises a new struct UDPConnTS
 func NewUDPConnTS(address net.IP, port int, ts timestamp.Timestamp, iface *net.Interface, dscpValue int) (*UDPConnTS, error) {
-	udpConn, err := NewUDPConn(address, port)
-	if err != nil {
-		return nil, err
-	}
-	if err = dscp.Enable(udpConn.connFd, address, dscpValue); err != nil {
-		return nil, fmt.Errorf("setting DSCP on event socket: %w", err)
-	}
-
-	// we need to enable HW or SW timestamps on event port
-	if err := timestamp.EnableTimestamps(ts, udpConn.connFd, iface); err != nil {
-		return nil, fmt.Errorf("failed to enable timestamps on port %d: %w", port, err)
-	}
-
-	return &UDPConnTS{
-		UDPConn:     *udpConn,
-		newerKernel: true, // assume kernel is recent enough to support SCM_TS_OPT_ID
-	}, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
+
+// we need to enable HW or SW timestamps on event port
+
+// assume kernel is recent enough to support SCM_TS_OPT_ID
 
 // ConnFd returns the underlying file descriptor for the connection.
 // This is useful for operations like joining multicast groups.
 func (c *UDPConnTS) ConnFd() int {
-	return c.connFd
+	_ = "STUB: not implemented"
+
+	// WriteToWithTS writes bytes to addr via underlying UDPConn. Uses the Sequence ID for
+	// reliable matching of HW TX timestamps with socket control messages returned in the
+	// socket error queue by the kernel (if supported by kernel)
+	return 0
 }
 
-// WriteToWithTS writes bytes to addr via underlying UDPConn. Uses the Sequence ID for
-// reliable matching of HW TX timestamps with socket control messages returned in the
-// socket error queue by the kernel (if supported by kernel)
 func (c *UDPConnTS) WriteToWithTS(b []byte, addr unix.Sockaddr, seq uint16) (time.Time, error) {
-	c.l.Lock()
-	defer c.l.Unlock()
-
-	if c.newerKernel {
-		hwts, err := c.sendMsgSeqIDTS(b, addr, seq)
-		if err != nil {
-			if errors.Is(err, unix.EINVAL) {
-				c.newerKernel = false
-			} else {
-				return time.Time{}, fmt.Errorf("failed to send message to %v: %w", addr, err)
-			}
-		} else {
-			return hwts, nil
-		}
-	}
-	hwts, err := c.sendMsgTS(b, addr)
-	if err != nil {
-		return time.Time{}, fmt.Errorf("failed to send message to %v: %w", addr, err)
-	}
-	return hwts, nil
+	_ = "STUB: not implemented"
+	return *new(time.Time), nil
 }
 
 func (c *UDPConnTS) sendMsgSeqIDTS(b []byte, addr unix.Sockaddr, seq uint16) (time.Time, error) {
-	seqID := uint32(seq)
-	soob := make([]byte, unix.CmsgSpace(timestamp.SizeofSeqID))
-	timestamp.SeqIDSocketControlMessage(seqID, soob)
-	if err := unix.Sendmsg(c.connFd, b, soob, addr, 0); err != nil {
-		return time.Time{}, fmt.Errorf("message sent to socket failed: %w", err)
-	}
-	toob := make([]byte, timestamp.ControlSizeBytes)
-	hwts, _, err := timestamp.ReadTimeStampSeqIDBuf(c.connFd, toob, seqID)
-	if err != nil {
-		return time.Time{}, fmt.Errorf("failed to read TX timestamp: %w", err)
-	}
-	return hwts, nil
+	_ = "STUB: not implemented"
+	return *new(time.Time), nil
 }
 
 func (c *UDPConnTS) sendMsgTS(b []byte, addr unix.Sockaddr) (time.Time, error) {
-	if err := unix.Sendto(c.connFd, b, 0, addr); err != nil {
-		return time.Time{}, fmt.Errorf("message sent to socket failed: %w", err)
-	}
-	hwts, _, err := timestamp.ReadTXtimestamp(c.connFd)
-	if err != nil {
-		return time.Time{}, fmt.Errorf("failed to read TX timestamp: %w", err)
-	}
-	return hwts, nil
+	_ = "STUB: not implemented"
+	return *new(time.Time), nil
 }
 
 // ReadPacketWithRXTimestampBuf reads bytes and a timestamp from underlying fd
 func (c *UDPConnTS) ReadPacketWithRXTimestampBuf(buf, oob []byte) (int, unix.Sockaddr, time.Time, error) {
-	return timestamp.ReadPacketWithRXTimestampBuf(c.connFd, buf, oob)
+	_ = "STUB: not implemented"
+	return 0, *new(unix.Sockaddr), *new(time.Time), nil
 }
 
-func listenUDP(address net.IP, port int) (int, error) {
-	domain := unix.AF_INET6
-	if address.To4() != nil {
-		domain = unix.AF_INET
-	}
-	// create a UDP socket
-	connFd, err := unix.Socket(domain, unix.SOCK_DGRAM, unix.IPPROTO_UDP)
-	if err != nil {
-		return 0, fmt.Errorf("unable to create connection: %w", err)
-	}
-	if err = unix.SetsockoptInt(connFd, unix.SOL_SOCKET, unix.SO_REUSEPORT, 1); err != nil {
-		return 0, fmt.Errorf("setting SO_REUSEPORT on socket: %w", err)
-	}
-	// set the connection to blocking mode, otherwise recvmsg will just return with nothing most of the time
-	if err := unix.SetNonblock(connFd, false); err != nil {
-		return 0, fmt.Errorf("failed to set event socket to blocking: %w", err)
-	}
-	// bind the socket to the address + port
-	localAddr := timestamp.IPToSockaddr(address, port)
-	if err := unix.Bind(connFd, localAddr); err != nil {
-		return 0, fmt.Errorf("unable to bind %v connection: %w", localAddr, err)
-	}
-	return connFd, nil
-}
+func listenUDP(address net.IP, port int) (int, error) { _ = "STUB: not implemented"; return 0, nil }
+
+// create a UDP socket
+
+// set the connection to blocking mode, otherwise recvmsg will just return with nothing most of the time
+
+// bind the socket to the address + port

@@ -67,28 +67,12 @@ type Result struct {
 // PathDelay calculates the mean path delay between requester and responder
 // PathDelay = ((T2 - T1 - CFReq) + (T4 - T3 - CFResp)) / 2
 // The CorrectionFields compensate for residence time in Transparent Clocks
-func (r *Result) PathDelay() time.Duration {
-	if !r.Valid() {
-		return 0
-	}
-	forward := (r.T2.Sub(r.T1) - r.CorrectionFieldReq)
-	backward := (r.T4.Sub(r.T3) - r.CorrectionFieldResp)
-	return (forward + backward) / 2
-}
+func (r *Result) PathDelay() time.Duration { _ = "STUB: not implemented"; return *new(time.Duration) }
 
 // Offset calculates the time offset between requester and responder
 // Offset = ((T2 - T1 - CFReq) - (T4 - T3 - CFResp)) / 2
 // The CorrectionFields compensate for residence time in Transparent Clocks
-func (r *Result) Offset() time.Duration {
-	if !r.Valid() {
-		return 0
-	}
-	forward := (r.T2.Sub(r.T1) - r.CorrectionFieldReq)
-	backward := (r.T4.Sub(r.T3) - r.CorrectionFieldResp)
-	return (forward - backward) / 2
-}
+func (r *Result) Offset() time.Duration { _ = "STUB: not implemented"; return *new(time.Duration) }
 
 // Valid returns true if all timestamps are set
-func (r *Result) Valid() bool {
-	return !r.T1.IsZero() && !r.T2.IsZero() && !r.T3.IsZero() && !r.T4.IsZero()
-}
+func (r *Result) Valid() bool { _ = "STUB: not implemented"; return false }

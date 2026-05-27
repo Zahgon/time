@@ -17,11 +17,6 @@ limitations under the License.
 package cmd
 
 import (
-	"fmt"
-	"os"
-	"path/filepath"
-	"strings"
-
 	log "github.com/sirupsen/logrus"
 	"github.com/spf13/cobra"
 )
@@ -76,22 +71,7 @@ func init() {
 
 // detectMACSerial reads the MAC serial port device name from sysfs.
 // Returns the full device path (e.g. "/dev/ttyS5") or an error if detection fails.
-func detectMACSerial() (string, error) {
-	data, err := os.ReadFile(ttyMACPath)
-	if err != nil {
-		return "", fmt.Errorf("cannot read %s: %w", ttyMACPath, err)
-	}
-	ttyName := strings.TrimSpace(string(data))
-	if ttyName == "" {
-		return "", fmt.Errorf("empty tty device name in %s", ttyMACPath)
-	}
-	return filepath.Join("/dev", ttyName), nil
-}
+func detectMACSerial() (string, error) { _ = "STUB: not implemented"; return "", nil }
 
 // Execute runs the root command.
-func Execute() {
-	log.SetLevel(log.InfoLevel)
-	if err := RootCmd.Execute(); err != nil {
-		log.Fatal(err)
-	}
-}
+func Execute() { _ = "STUB: not implemented"; return }

@@ -17,8 +17,6 @@ limitations under the License.
 package checker
 
 import (
-	"strconv"
-
 	"github.com/facebook/time/ntp/chrony"
 	"github.com/facebook/time/ntp/control"
 )
@@ -34,56 +32,30 @@ type ServerStats struct {
 
 // NewServerStatsFromNTP constructs ServerStats from NTPControlMsg packet
 func NewServerStatsFromNTP(p *control.NTPControlMsg) (*ServerStats, error) {
-	data, err := control.NormalizeData(p.Data)
-	if err != nil {
-		return nil, err
-	}
-	received, err := strconv.ParseUint(data["ss_received"], 10, 64)
-	if err != nil {
-		return nil, err
-	}
-	var dropped uint64
-	for _, varName := range droppedVars {
-		v, err := strconv.ParseUint(data[varName], 10, 64)
-		if err != nil {
-			return nil, err
-		}
-		dropped += v
-	}
-	return &ServerStats{
-		PacketsReceived: received,
-		PacketsDropped:  dropped,
-	}, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // NewServerStatsFromChrony constructs ServerStats from chrony ServerStats packet
 func NewServerStatsFromChrony(s *chrony.ReplyServerStats) *ServerStats {
-	return &ServerStats{
-		PacketsReceived: uint64(s.NTPHits),
-		PacketsDropped:  uint64(s.NTPDrops),
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // NewServerStatsFromChrony2 constructs ServerStats from chrony ServerStats2 packet
 func NewServerStatsFromChrony2(s *chrony.ReplyServerStats2) *ServerStats {
-	return &ServerStats{
-		PacketsReceived: uint64(s.NTPHits),
-		PacketsDropped:  uint64(s.NTPDrops),
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // NewServerStatsFromChrony3 constructs ServerStats from chrony ServerStats3 packet
 func NewServerStatsFromChrony3(s *chrony.ReplyServerStats3) *ServerStats {
-	return &ServerStats{
-		PacketsReceived: uint64(s.NTPHits),
-		PacketsDropped:  uint64(s.NTPDrops),
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // NewServerStatsFromChrony4 constructs ServerStats from chrony ServerStats4 packet
 func NewServerStatsFromChrony4(s *chrony.ReplyServerStats4) *ServerStats {
-	return &ServerStats{
-		PacketsReceived: s.NTPHits,
-		PacketsDropped:  s.NTPDrops,
-	}
+	_ = "STUB: not implemented"
+	return nil
 }

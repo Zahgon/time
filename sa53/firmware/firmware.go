@@ -17,10 +17,7 @@ limitations under the License.
 package firmware
 
 import (
-	"bytes"
-	"fmt"
 	"os"
-	"strings"
 )
 
 // Firmware represents firmware file
@@ -37,93 +34,28 @@ type Firmware struct {
 const fwFooterFormat string = "?v=V%d.%d.%d.%8s"
 
 // Open is to open firmware file and create structure
-func Open(filename string) (*Firmware, error) {
-	fd, err := os.Open(filename)
-	if err != nil {
-		return nil, fmt.Errorf("cannot open firmware file: %w", err)
-	}
-
-	stat, err := fd.Stat()
-	if err != nil {
-		fd.Close()
-		return nil, fmt.Errorf("cannot get firmware file info: %w", err)
-	}
-	f := &Firmware{
-		filename: filename,
-		fd:       fd,
-		size:     stat.Size(),
-	}
-	return f, nil
-}
+func Open(filename string) (*Firmware, error) { _ = "STUB: not implemented"; return nil, nil }
 
 // Size returns the size of the firmware file
 func (f *Firmware) Size() int64 {
-	return f.size
+	_ = "STUB: not implemented"
+
+	// Close is to close firmware file
+	return 0
 }
 
-// Close is to close firmware file
-func (f *Firmware) Close() {
-	f.fd.Close()
-}
+func (f *Firmware) Close() { _ = "STUB: not implemented"; return }
 
-func (f *Firmware) parseFooter(footer string) error {
-	n, err := fmt.Sscanf(footer, fwFooterFormat, &f.fwMajor, &f.fwMinor, &f.fwPatch, &f.fwCommit)
-
-	if n != 4 {
-		return fmt.Errorf("wrong firmware footer format: %s", footer)
-	}
-	if err != nil {
-		return err
-	}
-	return nil
-}
+func (f *Firmware) parseFooter(footer string) error { _ = "STUB: not implemented"; return nil }
 
 // ParseVersion finds metadata in the end of the file and parses versions
-func (f *Firmware) ParseVersion() error {
-	var idx int64
-	buf := make([]byte, 256)
-	fwFooter := []byte{'?', 'v', '=', 'V'}
-
-	for offset := f.size - 256; offset >= 0; offset -= 256 {
-		if _, err := f.fd.ReadAt(buf, offset); err != nil {
-			return err
-		}
-
-		idx = int64(bytes.Index(buf, fwFooter))
-		if idx != -1 {
-			idx += offset
-			break
-		}
-	}
-	if idx == -1 {
-		return fmt.Errorf("cannot find firmware footer")
-	}
-
-	if n, err := f.fd.ReadAt(buf, idx); err != nil && n == 0 {
-		return err
-	}
-	if _, err := f.fd.Seek(0, 0); err != nil {
-		return err
-	}
-
-	b := strings.Builder{}
-	b.Write(buf)
-	err := f.parseFooter(b.String())
-
-	return err
-}
+func (f *Firmware) ParseVersion() error { _ = "STUB: not implemented"; return nil }
 
 // FormatFWVersion return string representation of firmware version
-func (f *Firmware) FormatFWVersion() string {
-	return fmt.Sprintf("V%d.%d.%d", f.fwMajor, f.fwMinor, f.fwPatch)
-}
+func (f *Firmware) FormatFWVersion() string { _ = "STUB: not implemented"; return "" }
 
 // Version returns firmware as an int value
-func (f *Firmware) Version() int {
-	return f.fwMajor*0x10000 + f.fwMinor*0x100 + f.fwPatch
-}
+func (f *Firmware) Version() int { _ = "STUB: not implemented"; return 0 }
 
 // Read implements reader interface
-func (f *Firmware) Read(b []byte) (int, error) {
-	return f.fd.Read(b)
-}
+func (f *Firmware) Read(b []byte) (int, error) { _ = "STUB: not implemented"; return 0, nil }

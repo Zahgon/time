@@ -187,7 +187,8 @@ var mgmtTLVDecoder = map[ManagementID]MgmtTLVDecoderFunc{
 // IEEE1588-2019 specifies that range C000 – DFFF should be used for implementation-specific identifiers,
 // and E000 – FFFE is to be assigned by alternate PTP Profile.
 func RegisterMgmtTLVDecoder(id ManagementID, decoder MgmtTLVDecoderFunc) {
-	mgmtTLVDecoder[id] = decoder
+	_ = "STUB: not implemented"
+	return
 }
 
 // CurrentDataSetTLV Spec Table 84 - CURRENT_DATA_SET management TLV data field
@@ -238,125 +239,13 @@ type ClockAccuracyTLV struct {
 }
 
 // CurrentDataSetRequest prepares request packet for CURRENT_DATA_SET request
-func CurrentDataSetRequest() *Management {
-	headerSize := uint16(binary.Size(ManagementMsgHead{}))
-	size := uint16(binary.Size(CurrentDataSetTLV{}))
-	tlvHeadSize := uint16(binary.Size(TLVHead{}))
-	return &Management{
-		ManagementMsgHead: ManagementMsgHead{
-			Header: Header{
-				SdoIDAndMsgType:    NewSdoIDAndMsgType(MessageManagement, 0),
-				Version:            Version,
-				MessageLength:      headerSize + size,
-				SourcePortIdentity: identity,
-				LogMessageInterval: MgmtLogMessageInterval,
-			},
-			TargetPortIdentity:   DefaultTargetPortIdentity,
-			StartingBoundaryHops: 0,
-			BoundaryHops:         0,
-			ActionField:          GET,
-		},
-		TLV: &CurrentDataSetTLV{
-			ManagementTLVHead: ManagementTLVHead{
-				TLVHead: TLVHead{
-					TLVType:     TLVManagement,
-					LengthField: size - tlvHeadSize,
-				},
-				ManagementID: IDCurrentDataSet,
-			},
-		},
-	}
-}
+func CurrentDataSetRequest() *Management { _ = "STUB: not implemented"; return nil }
 
 // DefaultDataSetRequest prepares request packet for DEFAULT_DATA_SET request
-func DefaultDataSetRequest() *Management {
-	headerSize := uint16(binary.Size(ManagementMsgHead{}))
-	size := uint16(binary.Size(DefaultDataSetTLV{}))
-	tlvHeadSize := uint16(binary.Size(TLVHead{}))
-	return &Management{
-		ManagementMsgHead: ManagementMsgHead{
-			Header: Header{
-				SdoIDAndMsgType:    NewSdoIDAndMsgType(MessageManagement, 0),
-				Version:            Version,
-				MessageLength:      headerSize + size,
-				SourcePortIdentity: identity,
-				LogMessageInterval: MgmtLogMessageInterval,
-			},
-			TargetPortIdentity:   DefaultTargetPortIdentity,
-			StartingBoundaryHops: 0,
-			BoundaryHops:         0,
-			ActionField:          GET,
-		},
-		TLV: &DefaultDataSetTLV{
-			ManagementTLVHead: ManagementTLVHead{
-				TLVHead: TLVHead{
-					TLVType:     TLVManagement,
-					LengthField: size - tlvHeadSize,
-				},
-				ManagementID: IDDefaultDataSet,
-			},
-		},
-	}
-}
+func DefaultDataSetRequest() *Management { _ = "STUB: not implemented"; return nil }
 
 // ParentDataSetRequest prepares request packet for PARENT_DATA_SET request
-func ParentDataSetRequest() *Management {
-	headerSize := uint16(binary.Size(ManagementMsgHead{}))
-	size := uint16(binary.Size(ParentDataSetTLV{}))
-	tlvHeadSize := uint16(binary.Size(TLVHead{}))
-	return &Management{
-		ManagementMsgHead: ManagementMsgHead{
-			Header: Header{
-				SdoIDAndMsgType:    NewSdoIDAndMsgType(MessageManagement, 0),
-				Version:            Version,
-				MessageLength:      headerSize + size,
-				SourcePortIdentity: identity,
-				LogMessageInterval: MgmtLogMessageInterval,
-			},
-			TargetPortIdentity:   DefaultTargetPortIdentity,
-			StartingBoundaryHops: 0,
-			BoundaryHops:         0,
-			ActionField:          GET,
-		},
-		TLV: &ParentDataSetTLV{
-			ManagementTLVHead: ManagementTLVHead{
-				TLVHead: TLVHead{
-					TLVType:     TLVManagement,
-					LengthField: size - tlvHeadSize,
-				},
-				ManagementID: IDParentDataSet,
-			},
-		},
-	}
-}
+func ParentDataSetRequest() *Management { _ = "STUB: not implemented"; return nil }
 
 // ClockAccuracyRequest prepares request packet for CLOCK_ACCURACY request
-func ClockAccuracyRequest() *Management {
-	headerSize := uint16(binary.Size(ManagementMsgHead{}))
-	size := uint16(binary.Size(ClockAccuracyTLV{}))
-	tlvHeadSize := uint16(binary.Size(TLVHead{}))
-	return &Management{
-		ManagementMsgHead: ManagementMsgHead{
-			Header: Header{
-				SdoIDAndMsgType:    NewSdoIDAndMsgType(MessageManagement, 0),
-				Version:            Version,
-				MessageLength:      headerSize + size,
-				SourcePortIdentity: identity,
-				LogMessageInterval: MgmtLogMessageInterval,
-			},
-			TargetPortIdentity:   DefaultTargetPortIdentity,
-			StartingBoundaryHops: 0,
-			BoundaryHops:         0,
-			ActionField:          GET,
-		},
-		TLV: &ClockAccuracyTLV{
-			ManagementTLVHead: ManagementTLVHead{
-				TLVHead: TLVHead{
-					TLVType:     TLVManagement,
-					LengthField: size - tlvHeadSize,
-				},
-				ManagementID: IDClockAccuracy,
-			},
-		},
-	}
-}
+func ClockAccuracyRequest() *Management { _ = "STUB: not implemented"; return nil }

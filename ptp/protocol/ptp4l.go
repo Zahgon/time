@@ -20,12 +20,7 @@ package protocol
 // Implemented as present in linuxptp master d95f4cd6e4a7c6c51a220c58903110a2326885e7
 
 import (
-	"bytes"
-	"encoding/binary"
-	"fmt"
 	"net"
-
-	"github.com/facebook/time/hostendian"
 )
 
 // PTP4lSock is the default path to PTP4L socket
@@ -59,9 +54,7 @@ var UnicastMasterStateToString = map[UnicastMasterState]string{
 	UnicastMasterStateHaveSYDY:     "HAVE_SYDY",
 }
 
-func (t UnicastMasterState) String() string {
-	return UnicastMasterStateToString[t]
-}
+func (t UnicastMasterState) String() string { _ = "STUB: not implemented"; return "" }
 
 // Timestamping is a ptp4l-specific enum describing timestamping type
 type Timestamping uint8
@@ -95,17 +88,8 @@ type PortStatsNPTLV struct {
 
 // MarshalBinary converts packet to []bytes
 func (p *PortStatsNPTLV) MarshalBinary() ([]byte, error) {
-	var bytes bytes.Buffer
-	if err := binary.Write(&bytes, binary.BigEndian, p.ManagementTLVHead); err != nil {
-		return nil, err
-	}
-	if err := binary.Write(&bytes, binary.BigEndian, p.PortIdentity); err != nil {
-		return nil, err
-	}
-	if err := binary.Write(&bytes, hostendian.Order, p.PortStats); err != nil {
-		return nil, err
-	}
-	return bytes.Bytes(), nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // ScaledNS is some struct used by ptp4l to report phase change
@@ -141,27 +125,8 @@ type PortPropertiesNPTLV struct {
 
 // MarshalBinary converts packet to []bytes
 func (p *PortPropertiesNPTLV) MarshalBinary() ([]byte, error) {
-	var bytes bytes.Buffer
-	if err := binary.Write(&bytes, binary.BigEndian, p.ManagementTLVHead); err != nil {
-		return nil, err
-	}
-	if err := binary.Write(&bytes, binary.BigEndian, p.PortIdentity); err != nil {
-		return nil, err
-	}
-	if err := binary.Write(&bytes, hostendian.Order, p.PortState); err != nil {
-		return nil, err
-	}
-	if err := binary.Write(&bytes, hostendian.Order, p.Timestamping); err != nil {
-		return nil, err
-	}
-	interfaceBytes, err := p.Interface.MarshalBinary()
-	if err != nil {
-		return nil, err
-	}
-	if err := binary.Write(&bytes, hostendian.Order, interfaceBytes); err != nil {
-		return nil, err
-	}
-	return bytes.Bytes(), nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // PortServiceStats is a ptp4l struct containing counters for different port events, which we added in linuxptp cfbb8bdb50f5a38687fcddccbe6a264c6a078bbd
@@ -188,17 +153,8 @@ type PortServiceStatsNPTLV struct {
 
 // MarshalBinary converts packet to []bytes
 func (p *PortServiceStatsNPTLV) MarshalBinary() ([]byte, error) {
-	var bytes bytes.Buffer
-	if err := binary.Write(&bytes, binary.BigEndian, p.ManagementTLVHead); err != nil {
-		return nil, err
-	}
-	if err := binary.Write(&bytes, binary.BigEndian, p.PortIdentity); err != nil {
-		return nil, err
-	}
-	if err := binary.Write(&bytes, hostendian.Order, p.PortServiceStats); err != nil {
-		return nil, err
-	}
-	return bytes.Bytes(), nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // UnicastMasterEntry is an entry in UnicastMasterTable that ptp4l exports via management TLV
@@ -213,87 +169,14 @@ type UnicastMasterEntry struct {
 }
 
 // UnmarshalBinary implements Unmarshaller interface
-func (e *UnicastMasterEntry) UnmarshalBinary(b []byte) error {
-	var err error
-	if len(b) < 26 { // 22 byte for struct, at least 4 for address)
-		return fmt.Errorf("not enough data to decode UnicastMasterEntry")
-	}
-	e.PortIdentity.ClockIdentity = ClockIdentity(binary.BigEndian.Uint64(b[0:]))
-	e.PortIdentity.PortNumber = binary.BigEndian.Uint16(b[8:])
-	e.ClockQuality.ClockClass = ClockClass(b[10])
-	e.ClockQuality.ClockAccuracy = ClockAccuracy(b[11])
-	e.ClockQuality.OffsetScaledLogVariance = binary.BigEndian.Uint16(b[12:])
-	switch b[14] {
-	case 0:
-		e.Selected = false
-	case 1:
-		e.Selected = true
-	default:
-		return fmt.Errorf("unexpected 'selected' value %d", b[14])
-	}
-	e.PortState = UnicastMasterState(b[15])
-	e.Priority1 = b[16]
-	e.Priority2 = b[17]
+func (e *UnicastMasterEntry) UnmarshalBinary(b []byte) error { _ = "STUB: not implemented"; return nil }
 
-	pa := &PortAddress{}
-	if err := pa.UnmarshalBinary(b[18:]); err != nil {
-		return err
-	}
-	e.Address, err = pa.IP()
-	if err != nil {
-		return err
-	}
-	return nil
-}
+// 22 byte for struct, at least 4 for address)
 
 // MarshalBinary converts UnicastMasterEntry to []bytes
 func (e *UnicastMasterEntry) MarshalBinary() ([]byte, error) {
-	var bytes bytes.Buffer
-	if err := binary.Write(&bytes, binary.BigEndian, e.PortIdentity); err != nil {
-		return nil, err
-	}
-	if err := binary.Write(&bytes, binary.BigEndian, e.ClockQuality); err != nil {
-		return nil, err
-	}
-	var selectedBin uint8
-	if e.Selected {
-		selectedBin = 1
-	}
-	if err := binary.Write(&bytes, binary.BigEndian, selectedBin); err != nil {
-		return nil, err
-	}
-	if err := binary.Write(&bytes, binary.BigEndian, e.PortState); err != nil {
-		return nil, err
-	}
-	if err := binary.Write(&bytes, binary.BigEndian, e.Priority1); err != nil {
-		return nil, err
-	}
-	if err := binary.Write(&bytes, binary.BigEndian, e.Priority2); err != nil {
-		return nil, err
-	}
-	var pa PortAddress
-	asIPv4 := e.Address.To4()
-	if asIPv4 != nil {
-		pa = PortAddress{
-			NetworkProtocol: TransportTypeUDPIPV4,
-			AddressLength:   4,
-			AddressField:    asIPv4,
-		}
-	} else {
-		pa = PortAddress{
-			NetworkProtocol: TransportTypeUDPIPV6,
-			AddressLength:   16,
-			AddressField:    e.Address,
-		}
-	}
-	portBytes, err := pa.MarshalBinary()
-	if err != nil {
-		return nil, err
-	}
-	if err := binary.Write(&bytes, binary.BigEndian, portBytes); err != nil {
-		return nil, err
-	}
-	return bytes.Bytes(), nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // UnicastMasterTable is a table of UnicastMasterEntries
@@ -311,236 +194,61 @@ type UnicastMasterTableNPTLV struct {
 
 // MarshalBinary converts packet to []bytes
 func (p *UnicastMasterTableNPTLV) MarshalBinary() ([]byte, error) {
-	var bytes bytes.Buffer
-	if err := binary.Write(&bytes, binary.BigEndian, p.ManagementTLVHead); err != nil {
-		return nil, err
-	}
-	if err := binary.Write(&bytes, binary.BigEndian, p.UnicastMasterTable.ActualTableSize); err != nil {
-		return nil, err
-	}
-	for _, e := range p.UnicastMasterTable.UnicastMasters {
-		entryBytes, err := e.MarshalBinary()
-		if err != nil {
-			return nil, err
-		}
-		if err := binary.Write(&bytes, binary.BigEndian, entryBytes); err != nil {
-			return nil, err
-		}
-	}
-	return bytes.Bytes(), nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // PortStatsNPRequest prepares request packet for PORT_STATS_NP request
-func PortStatsNPRequest() *Management {
-	headerSize := uint16(binary.Size(ManagementMsgHead{}))
-	tlvHeadSize := uint16(binary.Size(TLVHead{}))
-	// we send request with no portStats data just like pmc does
-	return &Management{
-		ManagementMsgHead: ManagementMsgHead{
-			Header: Header{
-				SdoIDAndMsgType:    NewSdoIDAndMsgType(MessageManagement, 0),
-				Version:            Version,
-				MessageLength:      headerSize + tlvHeadSize + 2,
-				SourcePortIdentity: identity,
-				LogMessageInterval: MgmtLogMessageInterval,
-			},
-			TargetPortIdentity:   DefaultTargetPortIdentity,
-			StartingBoundaryHops: 0,
-			BoundaryHops:         0,
-			ActionField:          GET,
-		},
-		TLV: &ManagementTLVHead{
-			TLVHead: TLVHead{
-				TLVType:     TLVManagement,
-				LengthField: 2,
-			},
-			ManagementID: IDPortStatsNP,
-		},
-	}
-}
+func PortStatsNPRequest() *Management { _ = "STUB: not implemented"; return nil }
+
+// we send request with no portStats data just like pmc does
 
 // PortStatsNP sends PORT_STATS_NP request and returns response
 func (c *MgmtClient) PortStatsNP() (*PortStatsNPTLV, error) {
-	req := PortStatsNPRequest()
-	p, err := c.Communicate(req)
-	if err != nil {
-		return nil, err
-	}
-	tlv, ok := p.TLV.(*PortStatsNPTLV)
-	if !ok {
-		return nil, fmt.Errorf("got unexpected management TLV %T, wanted %T", p.TLV, tlv)
-	}
-	return tlv, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // TimeStatusNPRequest prepares request packet for TIME_STATUS_NP request
-func TimeStatusNPRequest() *Management {
-	headerSize := uint16(binary.Size(ManagementMsgHead{}))
-	tlvHeadSize := uint16(binary.Size(TLVHead{}))
-	// we send request with no TimeStatusNP data just like pmc does
-	return &Management{
-		ManagementMsgHead: ManagementMsgHead{
-			Header: Header{
-				SdoIDAndMsgType:    NewSdoIDAndMsgType(MessageManagement, 0),
-				Version:            Version,
-				MessageLength:      headerSize + tlvHeadSize + 2,
-				SourcePortIdentity: identity,
-				LogMessageInterval: MgmtLogMessageInterval,
-			},
-			TargetPortIdentity:   DefaultTargetPortIdentity,
-			StartingBoundaryHops: 0,
-			BoundaryHops:         0,
-			ActionField:          GET,
-		},
-		TLV: &ManagementTLVHead{
-			TLVHead: TLVHead{
-				TLVType:     TLVManagement,
-				LengthField: 2,
-			},
-			ManagementID: IDTimeStatusNP,
-		},
-	}
-}
+func TimeStatusNPRequest() *Management { _ = "STUB: not implemented"; return nil }
+
+// we send request with no TimeStatusNP data just like pmc does
 
 // TimeStatusNP sends TIME_STATUS_NP request and returns response
 func (c *MgmtClient) TimeStatusNP() (*TimeStatusNPTLV, error) {
-	req := TimeStatusNPRequest()
-	p, err := c.Communicate(req)
-	if err != nil {
-		return nil, err
-	}
-	tlv, ok := p.TLV.(*TimeStatusNPTLV)
-	if !ok {
-		return nil, fmt.Errorf("got unexpected management TLV %T, wanted %T", p.TLV, tlv)
-	}
-	return tlv, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // PortServiceStatsNPRequest prepares request packet for PORT_SERVICE_STATS_NP request
-func PortServiceStatsNPRequest() *Management {
-	headerSize := uint16(binary.Size(ManagementMsgHead{}))
-	tlvHeadSize := uint16(binary.Size(TLVHead{}))
-	// we send request with no portServiceStats data just like pmc does
-	return &Management{
-		ManagementMsgHead: ManagementMsgHead{
-			Header: Header{
-				SdoIDAndMsgType:    NewSdoIDAndMsgType(MessageManagement, 0),
-				Version:            Version,
-				MessageLength:      headerSize + tlvHeadSize + 2,
-				SourcePortIdentity: identity,
-				LogMessageInterval: MgmtLogMessageInterval,
-			},
-			TargetPortIdentity:   DefaultTargetPortIdentity,
-			StartingBoundaryHops: 0,
-			BoundaryHops:         0,
-			ActionField:          GET,
-		},
-		TLV: &ManagementTLVHead{
-			TLVHead: TLVHead{
-				TLVType:     TLVManagement,
-				LengthField: 2,
-			},
-			ManagementID: IDPortServiceStatsNP,
-		},
-	}
-}
+func PortServiceStatsNPRequest() *Management { _ = "STUB: not implemented"; return nil }
+
+// we send request with no portServiceStats data just like pmc does
 
 // PortServiceStatsNP sends PORT_SERVICE_STATS_NP request and returns response
 func (c *MgmtClient) PortServiceStatsNP() (*PortServiceStatsNPTLV, error) {
-	req := PortServiceStatsNPRequest()
-	p, err := c.Communicate(req)
-	if err != nil {
-		return nil, err
-	}
-	tlv, ok := p.TLV.(*PortServiceStatsNPTLV)
-	if !ok {
-		return nil, fmt.Errorf("got unexpected management TLV %T, wanted %T", p.TLV, tlv)
-	}
-	return tlv, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // PortPropertiesNPRequest prepares request packet for PORT_STATS_NP request
-func PortPropertiesNPRequest() *Management {
-	headerSize := uint16(binary.Size(ManagementMsgHead{}))
-	tlvHeadSize := uint16(binary.Size(TLVHead{}))
-	// we send request with no portStats data just like pmc does
-	return &Management{
-		ManagementMsgHead: ManagementMsgHead{
-			Header: Header{
-				SdoIDAndMsgType:    NewSdoIDAndMsgType(MessageManagement, 0),
-				Version:            Version,
-				MessageLength:      headerSize + tlvHeadSize + 2,
-				SourcePortIdentity: identity,
-				LogMessageInterval: MgmtLogMessageInterval,
-			},
-			TargetPortIdentity:   DefaultTargetPortIdentity,
-			StartingBoundaryHops: 0,
-			BoundaryHops:         0,
-			ActionField:          GET,
-		},
-		TLV: &ManagementTLVHead{
-			TLVHead: TLVHead{
-				TLVType:     TLVManagement,
-				LengthField: 2,
-			},
-			ManagementID: IDPortPropertiesNP,
-		},
-	}
-}
+func PortPropertiesNPRequest() *Management { _ = "STUB: not implemented"; return nil }
+
+// we send request with no portStats data just like pmc does
 
 // PortPropertiesNP sends PORT_PROPERTIES_NP request and returns response
 func (c *MgmtClient) PortPropertiesNP() (*PortPropertiesNPTLV, error) {
-	req := PortPropertiesNPRequest()
-	p, err := c.Communicate(req)
-	if err != nil {
-		return nil, err
-	}
-	tlv, ok := p.TLV.(*PortPropertiesNPTLV)
-	if !ok {
-		return nil, fmt.Errorf("got unexpected management TLV %T, wanted %T", p.TLV, tlv)
-	}
-	return tlv, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // UnicastMasterTableNPRequest creates new packet with UNICAST_MASTER_TABLE_NP request
-func UnicastMasterTableNPRequest() *Management {
-	headerSize := uint16(binary.Size(ManagementMsgHead{}))
-	tlvHeadSize := uint16(binary.Size(TLVHead{}))
-	// we send request with no data just like pmc does
-	return &Management{
-		ManagementMsgHead: ManagementMsgHead{
-			Header: Header{
-				SdoIDAndMsgType:    NewSdoIDAndMsgType(MessageManagement, 0),
-				Version:            Version,
-				MessageLength:      headerSize + tlvHeadSize + 2,
-				SourcePortIdentity: identity,
-				LogMessageInterval: MgmtLogMessageInterval,
-			},
-			TargetPortIdentity:   DefaultTargetPortIdentity,
-			StartingBoundaryHops: 0,
-			BoundaryHops:         0,
-			ActionField:          GET,
-		},
-		TLV: &ManagementTLVHead{
-			TLVHead: TLVHead{
-				TLVType:     TLVManagement,
-				LengthField: 2,
-			},
-			ManagementID: IDUnicastMasterTableNP,
-		},
-	}
-}
+func UnicastMasterTableNPRequest() *Management { _ = "STUB: not implemented"; return nil }
+
+// we send request with no data just like pmc does
 
 // UnicastMasterTableNP request UNICAST_MASTER_TABLE_NP from ptp4l, and returns the result
 func (c *MgmtClient) UnicastMasterTableNP() (*UnicastMasterTableNPTLV, error) {
-	req := UnicastMasterTableNPRequest()
-	p, err := c.Communicate(req)
-	if err != nil {
-		return nil, err
-	}
-	tlv, ok := p.TLV.(*UnicastMasterTableNPTLV)
-	if !ok {
-		return nil, fmt.Errorf("got unexpected management TLV %T, wanted %T", p.TLV, tlv)
-	}
-	return tlv, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }

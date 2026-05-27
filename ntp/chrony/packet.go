@@ -17,9 +17,6 @@ limitations under the License.
 package chrony
 
 import (
-	"bytes"
-	"encoding/binary"
-	"fmt"
 	"net"
 	"time"
 )
@@ -55,16 +52,7 @@ const (
 	pktTypeCmdReply   PacketType = 2
 )
 
-func (t PacketType) String() string {
-	switch t {
-	case pktTypeCmdRequest:
-		return "request"
-	case pktTypeCmdReply:
-		return "reply"
-	default:
-		return fmt.Sprintf("unknown (%d)", t)
-	}
-}
+func (t PacketType) String() string { _ = "STUB: not implemented"; return "" }
 
 // request types. Only those we support, there are more
 const (
@@ -184,12 +172,7 @@ var StatusDesc = [20]string{
 	"BADPKTLENGTH",
 }
 
-func (r ResponseStatusType) String() string {
-	if int(r) >= len(StatusDesc) {
-		return fmt.Sprintf("UNKNOWN (%d)", r)
-	}
-	return StatusDesc[r]
-}
+func (r ResponseStatusType) String() string { _ = "STUB: not implemented"; return "" }
 
 // SourceStateDesc provides mapping from SourceStateType to string
 var SourceStateDesc = [6]string{
@@ -201,12 +184,7 @@ var SourceStateDesc = [6]string{
 	"outlier",
 }
 
-func (s SourceStateType) String() string {
-	if int(s) >= len(SourceStateDesc) {
-		return fmt.Sprintf("unknown (%d)", s)
-	}
-	return SourceStateDesc[s]
-}
+func (s SourceStateType) String() string { _ = "STUB: not implemented"; return "" }
 
 // ModeTypeDesc provides mapping from ModeType to string
 var ModeTypeDesc = [3]string{
@@ -215,12 +193,7 @@ var ModeTypeDesc = [3]string{
 	"reference clock",
 }
 
-func (m ModeType) String() string {
-	if int(m) >= len(ModeTypeDesc) {
-		return fmt.Sprintf("unknown (%d)", m)
-	}
-	return ModeTypeDesc[m]
-}
+func (m ModeType) String() string { _ = "STUB: not implemented"; return "" }
 
 // RequestHead is the first (common) part of the request,
 // in a format that can be directly passed to binary.Write
@@ -238,15 +211,19 @@ type RequestHead struct {
 
 // GetCommand returns request packet command
 func (r *RequestHead) GetCommand() CommandType {
-	return r.Command
+	_ = "STUB: not implemented"
+
+	// SetSequence sets request packet sequence number
+	return *new(CommandType)
 }
 
-// SetSequence sets request packet sequence number
 func (r *RequestHead) SetSequence(n uint32) {
-	r.Sequence = n
+	_ = "STUB: not implemented"
+
+	// RequestPacket is an interface to abstract all different outgoing packets
+	return
 }
 
-// RequestPacket is an interface to abstract all different outgoing packets
 type RequestPacket interface {
 	GetCommand() CommandType
 	SetSequence(n uint32)
@@ -353,17 +330,22 @@ type ReplyHead struct {
 
 // GetCommand returns reply packet command
 func (r *ReplyHead) GetCommand() CommandType {
-	return r.Command
+	_ = "STUB: not implemented"
+
+	// GetType returns reply packet type
+	return *new(CommandType)
 }
 
-// GetType returns reply packet type
 func (r *ReplyHead) GetType() ReplyType {
-	return r.Reply
+	_ = "STUB: not implemented"
+
+	// GetStatus returns reply packet status
+	return *new(ReplyType)
 }
 
-// GetStatus returns reply packet status
 func (r *ReplyHead) GetStatus() ResponseStatusType {
-	return r.Status
+	_ = "STUB: not implemented"
+	return *new(ResponseStatusType)
 }
 
 type replySourcesContent struct {
@@ -405,21 +387,7 @@ type SourceData struct {
 	LatestMeasErr  float64
 }
 
-func newSourceData(r *replySourceDataContent) *SourceData {
-	return &SourceData{
-		IPAddr:         &r.IPAddr,
-		Poll:           r.Poll,
-		Stratum:        r.Stratum,
-		State:          r.State,
-		Mode:           r.Mode,
-		Flags:          r.Flags,
-		Reachability:   r.Reachability,
-		SinceSample:    r.SinceSample,
-		OrigLatestMeas: r.OrigLatestMeas.ToFloat(),
-		LatestMeas:     r.LatestMeas.ToFloat(),
-		LatestMeasErr:  r.LatestMeasErr.ToFloat(),
-	}
-}
+func newSourceData(r *replySourceDataContent) *SourceData { _ = "STUB: not implemented"; return nil }
 
 // ReplySourceData is a usable version of 'source data' reply for given source id
 type ReplySourceData struct {
@@ -462,24 +430,7 @@ type Tracking struct {
 	LastUpdateInterval float64
 }
 
-func newTracking(r *replyTrackingContent) *Tracking {
-	return &Tracking{
-		RefID:              r.RefID,
-		IPAddr:             r.IPAddr.ToNetIP(),
-		Stratum:            r.Stratum,
-		LeapStatus:         r.LeapStatus,
-		RefTime:            r.RefTime.ToTime(),
-		CurrentCorrection:  r.CurrentCorrection.ToFloat(),
-		LastOffset:         r.LastOffset.ToFloat(),
-		RMSOffset:          r.RMSOffset.ToFloat(),
-		FreqPPM:            r.FreqPPM.ToFloat(),
-		ResidFreqPPM:       r.ResidFreqPPM.ToFloat(),
-		SkewPPM:            r.SkewPPM.ToFloat(),
-		RootDelay:          r.RootDelay.ToFloat(),
-		RootDispersion:     r.RootDispersion.ToFloat(),
-		LastUpdateInterval: r.LastUpdateInterval.ToFloat(),
-	}
-}
+func newTracking(r *replyTrackingContent) *Tracking { _ = "STUB: not implemented"; return nil }
 
 // ReplyTracking has usable 'tracking' response
 type ReplyTracking struct {
@@ -514,20 +465,7 @@ type SourceStats struct {
 	EstimatedOffsetErr float64
 }
 
-func newSourceStats(r *replySourceStatsContent) *SourceStats {
-	return &SourceStats{
-		RefID:              r.RefID,
-		IPAddr:             &r.IPAddr,
-		NSamples:           r.NSamples,
-		NRuns:              r.NRuns,
-		SpanSeconds:        r.SpanSeconds,
-		StandardDeviation:  r.StandardDeviation.ToFloat(),
-		ResidFreqPPM:       r.ResidFreqPPM.ToFloat(),
-		SkewPPM:            r.SkewPPM.ToFloat(),
-		EstimatedOffset:    r.EstimatedOffset.ToFloat(),
-		EstimatedOffsetErr: r.EstimatedOffsetErr.ToFloat(),
-	}
-}
+func newSourceStats(r *replySourceStatsContent) *SourceStats { _ = "STUB: not implemented"; return nil }
 
 // ReplySourceStats has usable 'sourcestats' response
 type ReplySourceStats struct {
@@ -591,34 +529,7 @@ type NTPData struct {
 	TotalValidCount uint32
 }
 
-func newNTPData(r *replyNTPDataContent) *NTPData {
-	return &NTPData{
-		RemoteAddr:      r.RemoteAddr.ToNetIP(),
-		LocalAddr:       r.LocalAddr.ToNetIP(),
-		RemotePort:      r.RemotePort,
-		Leap:            r.Leap,
-		Version:         r.Version,
-		Mode:            r.Mode,
-		Stratum:         r.Stratum,
-		Poll:            r.Poll,
-		Precision:       r.Precision,
-		RootDelay:       r.RootDelay.ToFloat(),
-		RootDispersion:  r.RootDispersion.ToFloat(),
-		RefID:           r.RefID,
-		RefTime:         r.RefTime.ToTime(),
-		Offset:          r.Offset.ToFloat(),
-		PeerDelay:       r.PeerDelay.ToFloat(),
-		PeerDispersion:  r.PeerDispersion.ToFloat(),
-		ResponseTime:    r.ResponseTime.ToFloat(),
-		JitterAsymmetry: r.JitterAsymmetry.ToFloat(),
-		Flags:           r.Flags,
-		TXTssChar:       r.TXTssChar,
-		RXTssChar:       r.RXTssChar,
-		TotalTXCount:    r.TotalTXCount,
-		TotalRXCount:    r.TotalRXCount,
-		TotalValidCount: r.TotalValidCount,
-	}
-}
+func newNTPData(r *replyNTPDataContent) *NTPData { _ = "STUB: not implemented"; return nil }
 
 // ReplyNTPData is a what end user will get in 'ntp data' response
 type ReplyNTPData struct {
@@ -668,40 +579,7 @@ type NTPData2 struct {
 	TotalHWRXts     uint32
 }
 
-func newNTPData2(r *replyNTPData2Content) *NTPData2 {
-	return &NTPData2{
-		NTPData: NTPData{
-			RemoteAddr:      r.RemoteAddr.ToNetIP(),
-			LocalAddr:       r.LocalAddr.ToNetIP(),
-			RemotePort:      r.RemotePort,
-			Leap:            r.Leap,
-			Version:         r.Version,
-			Mode:            r.Mode,
-			Stratum:         r.Stratum,
-			Poll:            r.Poll,
-			Precision:       r.Precision,
-			RootDelay:       r.RootDelay.ToFloat(),
-			RootDispersion:  r.RootDispersion.ToFloat(),
-			RefID:           r.RefID,
-			RefTime:         r.RefTime.ToTime(),
-			Offset:          r.Offset.ToFloat(),
-			PeerDelay:       r.PeerDelay.ToFloat(),
-			PeerDispersion:  r.PeerDispersion.ToFloat(),
-			ResponseTime:    r.ResponseTime.ToFloat(),
-			JitterAsymmetry: r.JitterAsymmetry.ToFloat(),
-			Flags:           r.Flags,
-			TXTssChar:       r.TXTssChar,
-			RXTssChar:       r.RXTssChar,
-			TotalTXCount:    r.TotalTXCount,
-			TotalRXCount:    r.TotalRXCount,
-			TotalValidCount: r.TotalValidCount,
-		},
-		TotalKernelTXts: r.TotalKernelTXts,
-		TotalKernelRXts: r.TotalKernelRXts,
-		TotalHWTXts:     r.TotalHWTXts,
-		TotalHWRXts:     r.TotalHWRXts,
-	}
-}
+func newNTPData2(r *replyNTPData2Content) *NTPData2 { _ = "STUB: not implemented"; return nil }
 
 // ReplyNTPData2 is a what end user will get in 'ntp data' response
 type ReplyNTPData2 struct {
@@ -719,17 +597,9 @@ type NTPSourceName struct {
 }
 
 func newNTPSourceName(r *replyNTPSourceNameContent) *NTPSourceName {
+	_ = "STUB: not implemented"
 	// Find the first null terminator to avoid reading garbage
-	nullIndex := bytes.IndexByte(r.Name[:], 0)
-	if nullIndex >= 0 {
-		return &NTPSourceName{
-			Name: string(r.Name[:nullIndex]),
-		}
-	}
-
-	return &NTPSourceName{
-		Name: string(r.Name[:]),
-	}
+	return nil
 }
 
 // ReplyNTPSourceName is a what end user will get in 'sourcename' response
@@ -870,136 +740,42 @@ type ReplySelectData struct {
 	SelectData
 }
 
-func newSelectData(r *replySelectData) *SelectData {
-	return &SelectData{
-		RefID:          r.RefID,
-		IPAddr:         r.IPAddr.ToNetIP(),
-		StateChar:      r.StateChar,
-		Authentication: r.Authentication,
-		Leap:           r.Leap,
-		ConfOptions:    r.ConfOptions,
-		EFFOptions:     r.EFFOptions,
-		LastSampleAgo:  r.LastSampleAgo,
-		Score:          r.Score.ToFloat(),
-		LoLimit:        r.LoLimit.ToFloat(),
-		HiLimit:        r.HiLimit.ToFloat(),
-	}
-}
+func newSelectData(r *replySelectData) *SelectData { _ = "STUB: not implemented"; return nil }
 
 // here go request constructors
 
 // NewSourcesPacket creates new packet to request number of sources (peers)
-func NewSourcesPacket() *RequestSources {
-	return &RequestSources{
-		RequestHead: RequestHead{
-			Version: protoVersionNumber,
-			PKTType: pktTypeCmdRequest,
-			Command: reqNSources,
-		},
-		data: [maxDataLen]uint8{},
-	}
-}
+func NewSourcesPacket() *RequestSources { _ = "STUB: not implemented"; return nil }
 
 // NewTrackingPacket creates new packet to request 'tracking' information
-func NewTrackingPacket() *RequestTracking {
-	return &RequestTracking{
-		RequestHead: RequestHead{
-			Version: protoVersionNumber,
-			PKTType: pktTypeCmdRequest,
-			Command: reqTracking,
-		},
-		data: [maxDataLen]uint8{},
-	}
-}
+func NewTrackingPacket() *RequestTracking { _ = "STUB: not implemented"; return nil }
 
 // NewSourceStatsPacket creates a new packet to request 'sourcestats' information
 func NewSourceStatsPacket(sourceID int32) *RequestSourceStats {
-	return &RequestSourceStats{
-		RequestHead: RequestHead{
-			Version: protoVersionNumber,
-			PKTType: pktTypeCmdRequest,
-			Command: reqSourceStats,
-		},
-		Index: sourceID,
-		data:  [maxDataLen - 4]uint8{},
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // NewSourceDataPacket creates new packet to request 'source data' information about source with given ID
-func NewSourceDataPacket(sourceID int32) *RequestSourceData {
-	return &RequestSourceData{
-		RequestHead: RequestHead{
-			Version: protoVersionNumber,
-			PKTType: pktTypeCmdRequest,
-			Command: reqSourceData,
-		},
-		Index: sourceID,
-		data:  [maxDataLen - 4]uint8{},
-	}
-}
+func NewSourceDataPacket(sourceID int32) *RequestSourceData { _ = "STUB: not implemented"; return nil }
 
 // NewNTPDataPacket creates new packet to request 'ntp data' information for given peer IP
-func NewNTPDataPacket(ip *IPAddr) *RequestNTPData {
-	return &RequestNTPData{
-		RequestHead: RequestHead{
-			Version: protoVersionNumber,
-			PKTType: pktTypeCmdRequest,
-			Command: reqNTPData,
-		},
-		IPAddr: *ip,
-		data:   [maxDataLen - 16]uint8{},
-	}
-}
+func NewNTPDataPacket(ip *IPAddr) *RequestNTPData { _ = "STUB: not implemented"; return nil }
 
 // NewNTPSourceNamePacket creates new packet to request 'source name' information for given peer IP
 func NewNTPSourceNamePacket(ip *IPAddr) *RequestNTPSourceName {
-	return &RequestNTPSourceName{
-		RequestHead: RequestHead{
-			Version: protoVersionNumber,
-			PKTType: pktTypeCmdRequest,
-			Command: reqNTPSourceName,
-		},
-		IPAddr: *ip,
-		data:   [maxDataLen - 16]uint8{},
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // NewServerStatsPacket creates new packet to request 'serverstats' information
-func NewServerStatsPacket() *RequestServerStats {
-	return &RequestServerStats{
-		RequestHead: RequestHead{
-			Version: protoVersionNumber,
-			PKTType: pktTypeCmdRequest,
-			Command: reqServerStats,
-		},
-		data: [maxDataLen]uint8{},
-	}
-}
+func NewServerStatsPacket() *RequestServerStats { _ = "STUB: not implemented"; return nil }
 
 // NewActivityPacket creates new packet to request 'activity' information
-func NewActivityPacket() *RequestActivity {
-	return &RequestActivity{
-		RequestHead: RequestHead{
-			Version: protoVersionNumber,
-			PKTType: pktTypeCmdRequest,
-			Command: reqActivity,
-		},
-		data: [maxDataLen]uint8{},
-	}
-}
+func NewActivityPacket() *RequestActivity { _ = "STUB: not implemented"; return nil }
 
 // NewSelectDataPacket creates new packet to request 'selectdata' information
-func NewSelectDataPacket(sourceID int32) *RequestSelectData {
-	return &RequestSelectData{
-		RequestHead: RequestHead{
-			Version: protoVersionNumber,
-			PKTType: pktTypeCmdRequest,
-			Command: reqSelectData,
-		},
-		Index: sourceID,
-		data:  [maxDataLen - 4]uint8{},
-	}
-}
+func NewSelectDataPacket(sourceID int32) *RequestSelectData { _ = "STUB: not implemented"; return nil }
 
 // possible clock sources
 const (
@@ -1032,148 +808,6 @@ var ClockSourceDesc = [10]string{
 // decodePacket decodes bytes to valid response packet.
 // an easy way to test this is to use 'testchrony' tool we have.
 func decodePacket(response []byte) (ResponsePacket, error) {
-	var err error
-	r := bytes.NewReader(response)
-	head := new(ReplyHead)
-	if err = binary.Read(r, binary.BigEndian, head); err != nil {
-		return nil, err
-	}
-	Logger.Printf("response head: %+v", head)
-	if head.Status != sttSuccess {
-		return nil, fmt.Errorf("got status %s (%d)", head.Status, head.Status)
-	}
-	switch head.Reply {
-	case RpyNSources:
-		data := new(replySourcesContent)
-		if err = binary.Read(r, binary.BigEndian, data); err != nil {
-			return nil, err
-		}
-		Logger.Printf("response data: %+v", data)
-		return &ReplySources{
-			ReplyHead: *head,
-			NSources:  int(data.NSources),
-		}, nil
-	case RpySourceData:
-		data := new(replySourceDataContent)
-		if err = binary.Read(r, binary.BigEndian, data); err != nil {
-			return nil, err
-		}
-		Logger.Printf("response data: %+v", data)
-		return &ReplySourceData{
-			ReplyHead:  *head,
-			SourceData: *newSourceData(data),
-		}, nil
-	case RpyTracking:
-		data := new(replyTrackingContent)
-		if err = binary.Read(r, binary.BigEndian, data); err != nil {
-			return nil, err
-		}
-		Logger.Printf("response data: %+v", data)
-		return &ReplyTracking{
-			ReplyHead: *head,
-			Tracking:  *newTracking(data),
-		}, nil
-	case RpySourceStats:
-		data := new(replySourceStatsContent)
-		if err = binary.Read(r, binary.BigEndian, data); err != nil {
-			return nil, err
-		}
-		Logger.Printf("response data: %+v", data)
-		return &ReplySourceStats{
-			ReplyHead:   *head,
-			SourceStats: *newSourceStats(data),
-		}, nil
-	case RpyActivity:
-		data := new(Activity)
-		if err = binary.Read(r, binary.BigEndian, data); err != nil {
-			return nil, err
-		}
-		Logger.Printf("response data: %+v", data)
-		return &ReplyActivity{
-			ReplyHead: *head,
-			Activity:  *data,
-		}, nil
-	case RpyServerStats:
-		data := new(ServerStats)
-		if err = binary.Read(r, binary.BigEndian, data); err != nil {
-			return nil, err
-		}
-		Logger.Printf("response data: %+v", data)
-		return &ReplyServerStats{
-			ReplyHead:   *head,
-			ServerStats: *data,
-		}, nil
-	case RpyNTPData:
-		data := new(replyNTPDataContent)
-		if err = binary.Read(r, binary.BigEndian, data); err != nil {
-			return nil, err
-		}
-		Logger.Printf("response data: %+v", data)
-		return &ReplyNTPData{
-			ReplyHead: *head,
-			NTPData:   *newNTPData(data),
-		}, nil
-	case RpyNTPData2:
-		data := new(replyNTPData2Content)
-		if err = binary.Read(r, binary.BigEndian, data); err != nil {
-			return nil, err
-		}
-		Logger.Printf("response data: %+v", data)
-		return &ReplyNTPData2{
-			ReplyHead: *head,
-			NTPData2:  *newNTPData2(data),
-		}, nil
-	case RpyNTPSourceName:
-		data := new(replyNTPSourceNameContent)
-		if err = binary.Read(r, binary.BigEndian, data); err != nil {
-			return nil, err
-		}
-		Logger.Printf("response data: %+v", data)
-		return &ReplyNTPSourceName{
-			ReplyHead:     *head,
-			NTPSourceName: *newNTPSourceName(data),
-		}, nil
-	case RpyServerStats2:
-		data := new(ServerStats2)
-		if err = binary.Read(r, binary.BigEndian, data); err != nil {
-			return nil, err
-		}
-		Logger.Printf("response data: %+v", data)
-		return &ReplyServerStats2{
-			ReplyHead:    *head,
-			ServerStats2: *data,
-		}, nil
-	case RpyServerStats3:
-		data := new(ServerStats3)
-		if err = binary.Read(r, binary.BigEndian, data); err != nil {
-			return nil, err
-		}
-		Logger.Printf("response data: %+v", data)
-		return &ReplyServerStats3{
-			ReplyHead:    *head,
-			ServerStats3: *data,
-		}, nil
-	case RpyServerStats4:
-		data := new(ServerStats4)
-		if err = binary.Read(r, binary.BigEndian, data); err != nil {
-			return nil, err
-		}
-		Logger.Printf("response data: %+v", data)
-		return &ReplyServerStats4{
-			ReplyHead:    *head,
-			ServerStats4: *data,
-		}, nil
-	case RpySelectData:
-		data := new(replySelectData)
-		if err = binary.Read(r, binary.BigEndian, data); err != nil {
-			return nil, err
-		}
-		Logger.Printf("response data: %+v", data)
-		return &ReplySelectData{
-			ReplyHead:  *head,
-			SelectData: *newSelectData(data),
-		}, nil
-	default:
-		return nil, fmt.Errorf("not implemented reply type %d from %+v", head.Reply, head)
-	}
+	_ = "STUB: not implemented"
+	return *new(ResponsePacket), nil
 }

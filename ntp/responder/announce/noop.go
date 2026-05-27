@@ -33,10 +33,10 @@ type NoopAnnounce struct{}
 
 // Advertise is implementing Advertise interface. Doing nothing
 func (n *NoopAnnounce) Advertise([]net.IP) error {
+	_ = "STUB: not implemented"
+
+	// Withdraw is implementing Withdraw interface. Doing nothing
 	return nil
 }
 
-// Withdraw is implementing Withdraw interface. Doing nothing
-func (n *NoopAnnounce) Withdraw() error {
-	return nil
-}
+func (n *NoopAnnounce) Withdraw() error { _ = "STUB: not implemented"; return nil }

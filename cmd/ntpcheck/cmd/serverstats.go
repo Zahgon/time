@@ -17,23 +17,13 @@ limitations under the License.
 package cmd
 
 import (
-	"encoding/json"
-	"fmt"
-
 	log "github.com/sirupsen/logrus"
 	"github.com/spf13/cobra"
 
 	"github.com/facebook/time/cmd/ntpcheck/checker"
 )
 
-func printServerStats(r *checker.ServerStats) error {
-	toPrint, err := json.Marshal(r)
-	if err != nil {
-		return err
-	}
-	fmt.Println(string(toPrint))
-	return nil
-}
+func printServerStats(r *checker.ServerStats) error { _ = "STUB: not implemented"; return nil }
 
 func init() {
 	RootCmd.AddCommand(serverStatsCmd)

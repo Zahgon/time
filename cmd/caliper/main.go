@@ -18,15 +18,10 @@ package main
 
 import (
 	"bytes"
-	"encoding/json"
-	"fmt"
 	"os"
-	"path/filepath"
 	"regexp"
-	"strings"
 
 	"github.com/facebook/time/caliper"
-	log "github.com/sirupsen/logrus"
 	"github.com/spf13/cobra"
 )
 
@@ -91,153 +86,28 @@ func init() {
 	})
 }
 
-func setLogLevel() {
-	switch logLevel {
-	case "debug":
-		log.SetLevel(log.DebugLevel)
-	case "info":
-		log.SetLevel(log.InfoLevel)
-	case "warning":
-		log.SetLevel(log.WarnLevel)
-	case "error":
-		log.SetLevel(log.ErrorLevel)
-	default:
-		log.Fatalf("Unrecognized log level: %v", logLevel)
-	}
-}
+func setLogLevel() { _ = "STUB: not implemented"; return }
 
-func run(_ *cobra.Command, args []string) {
-	setLogLevel()
+func run(_ *cobra.Command, args []string) { _ = "STUB: not implemented"; return }
 
-	torPath := args[0]
+// Parse the TOR file
 
-	if !nameRegexp.MatchString(name) {
-		log.Fatalf(
-			"--name must contain only alphanumeric characters, dots, hyphens, and underscores, got %q", name,
-		)
-	}
+// Detect peaks
 
-	serial = strings.ToUpper(serial)
-	if !serialRegexp.MatchString(serial) {
-		log.Fatalf("--serial must match format PF followed by 6 digits (e.g. PF000142), got %q", serial)
-	}
+// Compute result
 
-	receiverModel := caliper.ReceiverModel(model)
-	switch receiverModel {
-	case caliper.GNSSoF16RxE, caliper.GNSSPoF164RxE:
-	default:
-		log.Fatalf("--model must be one of: %s, %s", caliper.GNSSoF16RxE, caliper.GNSSPoF164RxE)
-	}
+// Ensure output directory exists
 
-	antGen := caliper.AntennaGen(antennaGen)
-	switch antGen {
-	case caliper.Gen2Phase0, caliper.Gen2Phase1, caliper.Gen2Phase2, caliper.Gen2aPhase2:
-	default:
-		log.Fatalf("--antenna-gen must be one of: %s, %s, %s, %s",
-			caliper.Gen2Phase0, caliper.Gen2Phase1, caliper.Gen2Phase2, caliper.Gen2aPhase2)
-	}
+// Write JSON
 
-	// Parse the TOR file
-	log.Infof("Parsing TOR file: %s", torPath)
-	tor, err := caliper.ParseTOR(torPath)
-	if err != nil {
-		log.Fatalf("Failed to parse TOR file: %v", err)
-	}
-	log.Infof("Parsed %d data points, refractive index: %.4f", len(tor.DataPoints), tor.RefractiveIndex)
+// Generate and write full SVG
 
-	// Detect peaks
-	log.Info("Detecting peaks...")
-	peaks, err := caliper.DetectPeaks(tor, launchCableLength)
-	if err != nil {
-		log.Fatalf("Failed to detect peaks: %v", err)
-	}
-	for _, p := range peaks {
-		log.Infof("  %s: distance=%.3f m, amplitude=%.3f dB, time=%.3f ns",
-			p.Label, p.DistanceM, p.AmplitudeDB, p.TimeNs)
-	}
+// Generate and write zoomed SVG (first 50 ns)
 
-	// Compute result
-	result, err := caliper.ComputeResult(
-		tor, peaks, name, serial, receiverModel, antGen, coaxCableLength, launchCableLength,
-	)
-	if err != nil {
-		log.Fatalf("Failed to compute result: %v", err)
-	}
-
-	log.Infof("Delays:")
-	log.Infof("  SMA port offset (FO Out-SMA):   %.3f ns", result.Delays.SMAPortOffsetNs)
-	log.Infof("  RX delay (OA-OB):              %.3f ns", result.Delays.RxDelayNs)
-	log.Infof("  Cable length (OB-OC):            %.3f m", peaks[2].DistanceM-peaks[1].DistanceM)
-	log.Infof("  Cable delay (OB-OC):            %.3f ns", result.Delays.CableDelayNs)
-	log.Infof("  Antenna optical delay (OC-OD):  %.3f ns", result.Delays.AntennaOpticalDelayNs)
-	log.Infof("  Antenna electrical delay:        %.3f ns", result.Delays.AntennaElectricalDelayNs)
-	log.Infof("  System total (antenna-SMA):      %.3f ns", result.Delays.TotalDelayNs)
-	log.Infof("  Coax cable (%.3f m RG58):       %.3f ns", result.Delays.CoaxCableLengthM, result.Delays.CoaxCableDelayNs)
-	log.Infof("  End-to-end delay:                %.3f ns", result.Delays.EndToEndDelayNs)
-
-	// Ensure output directory exists
-	if err := os.MkdirAll(outputDir, 0755); err != nil {
-		log.Fatalf("Failed to create output directory: %v", err)
-	}
-
-	// Write JSON
-	jsonPath := filepath.Join(outputDir, "caliper_"+name+".json")
-	jsonData, err := json.MarshalIndent(result, "", "  ")
-	if err != nil {
-		log.Fatalf("Failed to marshal JSON: %v", err)
-	}
-	jsonData = append(jsonData, '\n')
-	if err := os.WriteFile(jsonPath, jsonData, 0600); err != nil {
-		log.Fatalf("Failed to write JSON: %v", err)
-	}
-	log.Infof("JSON written to %s", jsonPath)
-
-	// Generate and write full SVG
-	svgFullPath := filepath.Join(outputDir, "caliper_"+name+".svg")
-	if err := writeSVG(svgFullPath, func(buf *bytes.Buffer) error {
-		return caliper.GenerateSVG(tor, peaks, result, buf)
-	}); err != nil {
-		log.Fatalf("Failed to write full SVG: %v", err)
-	}
-	log.Infof("Full SVG written to %s", svgFullPath)
-
-	// Generate and write zoomed SVG (first 50 ns)
-	svgZoomedPath := filepath.Join(outputDir, "caliper_"+name+"_50ns.svg")
-	if err := writeSVG(svgZoomedPath, func(buf *bytes.Buffer) error {
-		return caliper.GenerateSVGZoomed(tor, peaks, result, buf, 50)
-	}); err != nil {
-		log.Fatalf("Failed to write zoomed SVG: %v", err)
-	}
-	log.Infof("Zoomed SVG written to %s", svgZoomedPath)
-
-	// Generate and write cable-end SVG (8m before OC to 2m after OD)
-	if len(peaks) >= 4 {
-		ri := tor.RefractiveIndex
-		ocTimeNs := peaks[2].TimeNs
-		odTimeNs := peaks[3].TimeNs
-		marginBeforeNs := 8.0 * ri / caliper.SpeedOfLight * 1e9
-		marginAfterNs := 2.0 * ri / caliper.SpeedOfLight * 1e9
-		cableEndMinNs := ocTimeNs - marginBeforeNs
-		cableEndMaxNs := odTimeNs + marginAfterNs
-
-		svgCableEndPath := filepath.Join(outputDir, "caliper_"+name+"_cable_end.svg")
-		if err := writeSVG(svgCableEndPath, func(buf *bytes.Buffer) error {
-			return caliper.GenerateSVGWindow(tor, peaks, result, buf, cableEndMinNs, cableEndMaxNs)
-		}); err != nil {
-			log.Fatalf("Failed to write cable-end SVG: %v", err)
-		}
-		log.Infof("Cable-end SVG written to %s", svgCableEndPath)
-	}
-}
+// Generate and write cable-end SVG (8m before OC to 2m after OD)
 
 func writeSVG(path string, generate func(*bytes.Buffer) error) error {
-	var buf bytes.Buffer
-	if err := generate(&buf); err != nil {
-		return fmt.Errorf("generating SVG %s: %w", path, err)
-	}
-	if err := os.WriteFile(path, buf.Bytes(), 0600); err != nil {
-		return fmt.Errorf("writing SVG %s: %w", path, err)
-	}
+	_ = "STUB: not implemented"
 	return nil
 }
 

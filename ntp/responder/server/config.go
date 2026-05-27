@@ -17,9 +17,7 @@ limitations under the License.
 package server
 
 import (
-	"fmt"
 	"net"
-	"strings"
 	"time"
 
 	"github.com/facebook/time/timestamp"
@@ -48,40 +46,13 @@ type Config struct {
 type MultiIPs []net.IP
 
 // Set adds check to the runlist
-func (m *MultiIPs) Set(ipaddr string) error {
-	ip := net.ParseIP(ipaddr)
-	if ip == nil {
-		return fmt.Errorf("invalid ip address %s", ip)
-	}
-	*m = append([]net.IP(*m), ip)
-	return nil
-}
+func (m *MultiIPs) Set(ipaddr string) error { _ = "STUB: not implemented"; return nil }
 
 // String returns joined list of checks
-func (m *MultiIPs) String() string {
-	ips := make([]string, 0, len(*m))
-	for _, ip := range *m {
-		ips = append(ips, ip.String())
-	}
-	return strings.Join(ips, ", ")
-}
+func (m *MultiIPs) String() string { _ = "STUB: not implemented"; return "" }
 
 // SetDefault adds all checks to the runlist
-func (m *MultiIPs) SetDefault() {
-	if len(*m) != 0 {
-		return
-	}
-
-	*m = DefaultServerIPs
-}
+func (m *MultiIPs) SetDefault() { _ = "STUB: not implemented"; return }
 
 // Validate checks if config is valid
-func (c *Config) Validate() error {
-	if c.Workers < 1 {
-		return fmt.Errorf("will not start without workers")
-	}
-	if c.TimestampType != timestamp.HWRX && c.TimestampType != timestamp.SWRX {
-		return fmt.Errorf("unsupported timestamp type %s", c.TimestampType)
-	}
-	return nil
-}
+func (c *Config) Validate() error { _ = "STUB: not implemented"; return nil }

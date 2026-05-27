@@ -18,14 +18,8 @@ package metrics
 
 import (
 	"container/list"
-	"encoding/json"
-	"fmt"
-	"math"
 	"net/http"
 	"sync"
-	"time"
-
-	log "github.com/sirupsen/logrus"
 )
 
 // Handler is a handler for a metrics endpoint
@@ -41,50 +35,16 @@ const maxSamples = 60
 
 // RunMetricsServer starts a metrics server on the given port
 func RunMetricsServer(monitoringPort uint, handler *Handler) error {
-	log.Infof("Starting HTTP JSON metrics server - query at localhost:%d/metrics", monitoringPort)
-	server := &http.Server{
-		Addr:         fmt.Sprintf(":%d", monitoringPort),
-		ReadTimeout:  time.Second,
-		WriteTimeout: time.Second,
-	}
-	http.Handle("/metrics", handler)
-	handler.offsets = list.New()
-	return server.ListenAndServe()
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // ObserveOffset sets the value of the ts2phc offset metrics
-func (h *Handler) ObserveOffset(offset float64) {
-	h.offsetsLock.Lock()
-	tmpMaxOffsetAbs := 0.0
-	if h.offsets.Len() >= maxSamples {
-		for h.offsets.Len() >= maxSamples {
-			h.offsets.Remove(h.offsets.Back())
-		}
-	}
-	h.offsets.PushFront(offset)
-	for elem := h.offsets.Front(); elem != nil; elem = elem.Next() {
-		tmpMaxOffsetAbs = max(tmpMaxOffsetAbs, math.Abs(elem.Value.(float64)))
-	}
-	h.maxOffsetAbs = tmpMaxOffsetAbs
-	h.lastUpdate = time.Now().Unix()
-	h.offsetsLock.Unlock()
-}
+func (h *Handler) ObserveOffset(offset float64) { _ = "STUB: not implemented"; return }
 
 func (h *Handler) ServeHTTP(w http.ResponseWriter, _ *http.Request) {
-	js, err := json.Marshal(h.getMetrics())
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
-		return
-	}
-	w.Header().Set("Content-Type", "application/json")
-	if _, err = w.Write(js); err != nil {
-		log.Errorf("Failed to reply to metrics request %v", err)
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
-func (h *Handler) getMetrics() map[string]float64 {
-	return map[string]float64{
-		"offset.abs_max": h.maxOffsetAbs,
-		"last_update":    float64(h.lastUpdate),
-	}
-}
+func (h *Handler) getMetrics() map[string]float64 { _ = "STUB: not implemented"; return nil }

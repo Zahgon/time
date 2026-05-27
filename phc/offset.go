@@ -17,7 +17,6 @@ limitations under the License.
 package phc
 
 import (
-	"fmt"
 	"os"
 	"time"
 
@@ -46,184 +45,82 @@ type SysoffResult struct {
 
 // based on sysoff_estimate from ptp4l sysoff.c
 func sysoffFromExtendedTS(extendedTS [3]PtpClockTime) SysoffResult {
-	t1 := time.Unix(extendedTS[0].Sec, int64(extendedTS[0].Nsec))
-	tp := time.Unix(extendedTS[1].Sec, int64(extendedTS[1].Nsec))
-	t2 := time.Unix(extendedTS[2].Sec, int64(extendedTS[2].Nsec))
-	interval := t2.Sub(t1)
-	timestamp := t1.Add(interval / 2)
-	offset := timestamp.Sub(tp)
-	return SysoffResult{
-		SysTime: timestamp,
-		PHCTime: tp,
-		Delay:   interval,
-		Offset:  offset,
-	}
+	_ = "STUB: not implemented"
+	return *new(SysoffResult)
 }
 
 // SysoffFromPrecise returns SysoffResult from *PTPSysOffsetPrecise . Code based on sysoff_precise from ptp4l sysoff.c
 func SysoffFromPrecise(pre *PTPSysOffsetPrecise) SysoffResult {
-	tp := time.Unix(pre.Device.Sec, int64(pre.Device.Nsec))
-	tr := time.Unix(pre.Monoraw.Sec, int64(pre.Monoraw.Nsec))
-	return SysoffResult{
-		SysTime:    tr,
-		SysClockID: unix.CLOCK_MONOTONIC_RAW,
-		PHCTime:    tp,
-		Delay:      0, // They are measured at the same time
-		Offset:     tr.Sub(tp),
-	}
+	_ = "STUB: not implemented"
+	return *new(SysoffResult)
 }
+
+// They are measured at the same time
 
 // SysoffEstimateBasic logic based on calculate_offset from ptp4l phc_ctl.c
 func SysoffEstimateBasic(ts1, rt, ts2 time.Time) SysoffResult {
-	interval := ts2.Sub(ts1)
-	sysTime := ts1.Add(interval / 2)
-	offset := ts2.Sub(rt) - (interval / 2)
-
-	return SysoffResult{
-		SysTime: sysTime,
-		PHCTime: rt,
-		Delay:   ts2.Sub(ts1),
-		Offset:  offset,
-	}
+	_ = "STUB: not implemented"
+	return *new(SysoffResult)
 }
 
 // BestSample finds a sample which took the least time to be read;
 // the logic is loosely based on sysoff_estimate from ptp4l sysoff.c
 func (extended *PTPSysOffsetExtended) BestSample() SysoffResult {
-	best := sysoffFromExtendedTS(extended.Ts[0])
-	for i := 1; i < int(extended.Samples); i++ {
-		sysoff := sysoffFromExtendedTS(extended.Ts[i])
-		if sysoff.Delay < best.Delay {
-			best = sysoff
-		}
-	}
-	best.SysClockID = int(extended.ClockID)
-	return best
+	_ = "STUB: not implemented"
+	return *new(SysoffResult)
 }
 
 // TimeAndOffsetFromDevice returns time we got from phc device + offset
 func TimeAndOffsetFromDevice(device string, method TimeMethod) (SysoffResult, error) {
-	f, err := os.Open(device)
-	if err != nil {
-		return SysoffResult{}, err
-	}
-	defer f.Close()
-	dev := FromFile(f)
-
-	switch method {
-	case MethodSyscallClockGettime:
-		var ts unix.Timespec
-		ts1 := time.Now()
-		err = unix.ClockGettime(dev.ClockID(), &ts)
-		ts2 := time.Now()
-		if err != nil {
-			return SysoffResult{}, fmt.Errorf("failed clock_gettime: %w", err)
-		}
-
-		return SysoffEstimateBasic(ts1, time.Unix(ts.Unix()), ts2), nil
-	case MethodIoctlSysOffsetExtended:
-		extended, err := dev.ReadSysoffExtended()
-		if err != nil {
-			return SysoffResult{}, err
-		}
-		return extended.BestSample(), nil
-	case MethodIoctlSysOffsetExtendedRealTimeClock:
-		extended, err := dev.ReadSysoffExtendedRealTimeClock1()
-		if err != nil {
-			return SysoffResult{}, err
-		}
-		return extended.BestSample(), nil
-	case MethodIoctlSysOffsetPrecise:
-		precise, err := dev.ReadSysoffPrecise()
-		if err != nil {
-			return SysoffResult{}, err
-		}
-		return SysoffFromPrecise(precise), nil
-	}
-	return SysoffResult{}, fmt.Errorf("unknown method to get PHC time %q", method)
+	_ = "STUB: not implemented"
+	return *new(SysoffResult), nil
 }
 
 // generics in standard library can't come soon enough...
-func abs(value time.Duration) time.Duration {
-	if value < 0 {
-		return -value
-	}
-	return value
-}
+func abs(value time.Duration) time.Duration { _ = "STUB: not implemented"; return *new(time.Duration) }
 
 // Sub returns the estimated difference between two PHC SYS_OFFSET_EXTENDED readings
 func (extended *PTPSysOffsetExtended) Sub(a *PTPSysOffsetExtended) (time.Duration, error) {
-	return offsetBetweenExtendedReadings(a, extended)
+	_ = "STUB: not implemented"
+	return *new(time.Duration), nil
 }
 
 // Sub returns the estimated difference between two PHC SYS_OFFSET_PRECISE readings
 func (precise *PTPSysOffsetPrecise) Sub(a *PTPSysOffsetPrecise) time.Duration {
-	return offsetBetweenPreciseReadings(a, precise)
+	_ = "STUB: not implemented"
+	return *new(time.Duration)
 }
 
 // offsetBetweenExtendedReadings returns estimated difference between two PHC SYS_OFFSET_EXTENDED readings
 func offsetBetweenExtendedReadings(extendedA, extendedB *PTPSysOffsetExtended) (time.Duration, error) {
+	_ = "STUB: not implemented"
 	// SYS_OFFSET_EXTENDED can provide different system clock, we can compare samples with same system clock id
-	if extendedA.ClockID != extendedB.ClockID {
-		return 0, fmt.Errorf("different system clock ids")
-	}
-	// we expect both probes to have same number of measures
-	numProbes := int(extendedA.Samples)
-	if int(extendedB.Samples) < numProbes {
-		numProbes = int(extendedB.Samples)
-	}
-	// calculate sys time midpoint from both samples
-	sysoffA := sysoffFromExtendedTS(extendedA.Ts[0])
-	sysoffB := sysoffFromExtendedTS(extendedB.Ts[0])
-	// offset between sys time midpoints
-	sysOffset := sysoffB.SysTime.Sub(sysoffA.SysTime)
-	// compensate difference between PHC time by difference in system time
-	phcOffset := sysoffB.PHCTime.Sub(sysoffA.PHCTime) - sysOffset
-	shortest := phcOffset
-	// look for smallest difference between system time midpoints
-	for i := 1; i < numProbes; i++ {
-		sysoffA = sysoffFromExtendedTS(extendedA.Ts[i])
-		sysoffB = sysoffFromExtendedTS(extendedB.Ts[i])
-		sysOffset = sysoffB.SysTime.Sub(sysoffA.SysTime)
-		phcOffset = sysoffB.PHCTime.Sub(sysoffA.PHCTime) - sysOffset
-
-		if abs(phcOffset) < abs(shortest) {
-			shortest = phcOffset
-		}
-	}
-	return shortest, nil
+	return *new(time.Duration), nil
 }
+
+// we expect both probes to have same number of measures
+
+// calculate sys time midpoint from both samples
+
+// offset between sys time midpoints
+
+// compensate difference between PHC time by difference in system time
+
+// look for smallest difference between system time midpoints
 
 // offsetBetweenPreciseReadings returns estimated difference between two PHC SYS_OFFSET_PRECISE readings
 func offsetBetweenPreciseReadings(preciseA, preciseB *PTPSysOffsetPrecise) time.Duration {
+	_ = "STUB: not implemented"
 	// calculate sys time midpoint from both samples
-	sysoffA := SysoffFromPrecise(preciseA)
-	sysoffB := SysoffFromPrecise(preciseB)
-	// offset between sys time midpoints
-	sysOffset := sysoffB.SysTime.Sub(sysoffA.SysTime)
-	// compensate difference between PHC time by difference in system time
-	phcOffset := sysoffB.PHCTime.Sub(sysoffA.PHCTime) - sysOffset
-	return phcOffset
+	return *new(time.Duration)
 }
+
+// offset between sys time midpoints
+
+// compensate difference between PHC time by difference in system time
 
 // OffsetBetweenDevices returns estimated difference between two PHC devices
 func OffsetBetweenDevices(deviceA, deviceB *os.File) (time.Duration, error) {
-	adev, bdev := FromFile(deviceA), FromFile(deviceB)
-	preciseA, err := adev.ReadSysoffPrecise()
-	if err == nil {
-		preciseB, err := bdev.ReadSysoffPrecise()
-		if err != nil {
-			return 0, err
-		}
-		return preciseB.Sub(preciseA), nil
-	}
-	extendedA, err := adev.ReadSysoffExtended()
-	if err != nil {
-		return 0, err
-	}
-	extendedB, err := bdev.ReadSysoffExtended()
-	if err != nil {
-		return 0, err
-	}
-	return extendedB.Sub(extendedA)
+	_ = "STUB: not implemented"
+	return *new(time.Duration), nil
 }

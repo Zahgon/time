@@ -17,14 +17,7 @@ limitations under the License.
 package checker
 
 import (
-	"bufio"
 	"net"
-	"os"
-	"regexp"
-	"time"
-
-	"github.com/facebook/time/ntp/chrony"
-	log "github.com/sirupsen/logrus"
 )
 
 // Runner is something that can produce NTPCheckResult
@@ -42,97 +35,21 @@ const (
 
 const netFile = "/proc/net/udp6"
 
-func getPublicServer(f flavour) string {
-	if f == flavourChrony {
-		return "[::1]:323"
-	}
-	return "[::1]:123"
-}
+func getPublicServer(f flavour) string { _ = "STUB: not implemented"; return "" }
 
-func getPrivateServer(f flavour) string {
-	if f == flavourChrony {
-		return chrony.ChronySocketPath
-	}
-	return "[::1]:123"
-}
+func getPrivateServer(f flavour) string { _ = "STUB: not implemented"; return "" }
 
-func isChronyListening(netFilePath string) bool {
-	f, err := os.Open(netFilePath)
-	if err != nil {
-		return false
-	}
-	defer f.Close()
+func isChronyListening(netFilePath string) bool { _ = "STUB: not implemented"; return false }
 
-	scanner := bufio.NewScanner(f)
-	r := regexp.MustCompile(chrony.ChronyPortV6Regexp)
-	for scanner.Scan() {
-		if r.MatchString(scanner.Text()) {
-			return true
-		}
-	}
-	return false
-}
+func getFlavour() flavour { _ = "STUB: not implemented"; return *new(flavour) }
 
-func getFlavour() flavour {
-	if isChronyListening(netFile) {
-		log.Debug("Will use chrony protocol")
-		return flavourChrony
-	}
-	log.Debug("Will use ntp control protocol")
-	return flavourNTPD
-}
-
-func getChecker(f flavour, conn net.Conn) Runner {
-	if f == flavourChrony {
-		return NewChronyCheck(conn)
-	}
-	return NewNTPCheck(conn)
-}
+func getChecker(f flavour, conn net.Conn) Runner { _ = "STUB: not implemented"; return *new(Runner) }
 
 // RunCheck is a simple wrapper to connect to address and run NTPCheck.Run()
-func RunCheck(address string) (*NTPCheckResult, error) {
-	timeout := 5 * time.Second
-	deadline := time.Now().Add(timeout)
-	flavour := getFlavour()
-	if address == "" {
-		address = getPublicServer(flavour)
-	}
-	conn, err := net.DialTimeout("udp", address, timeout)
-	if err != nil {
-		return nil, err
-	}
-	defer conn.Close()
-	if err := conn.SetReadDeadline(deadline); err != nil {
-		return nil, err
-	}
-	checker := getChecker(flavour, conn)
-	log.Debugf("connected to %s", address)
-	return checker.Run()
-}
+func RunCheck(address string) (*NTPCheckResult, error) { _ = "STUB: not implemented"; return nil, nil }
 
 // RunServerStats is a simple wrapper to connect to address and run NTPCheck.ServerStats()
 func RunServerStats(address string) (*ServerStats, error) {
-	var err error
-	var conn net.Conn
-	timeout := 5 * time.Second
-	deadline := time.Now().Add(timeout)
-	flavour := getFlavour()
-	if address == "" {
-		address = getPrivateServer(flavour)
-	}
-	if flavour == flavourChrony {
-		conn, err = dialUnix(address)
-	} else {
-		conn, err = net.DialTimeout("udp", address, timeout)
-	}
-	if err != nil {
-		return nil, err
-	}
-	defer conn.Close()
-	if err := conn.SetReadDeadline(deadline); err != nil {
-		return nil, err
-	}
-	checker := getChecker(flavour, conn)
-	log.Debugf("connected to %s", address)
-	return checker.ServerStats()
+	_ = "STUB: not implemented"
+	return nil, nil
 }

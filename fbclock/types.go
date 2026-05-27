@@ -17,7 +17,6 @@ limitations under the License.
 package fbclock
 
 import (
-	"math"
 	"os"
 	"time"
 )
@@ -80,37 +79,21 @@ type StatsCollector struct {
 
 // Stats returns collected stats
 func (s *StatsCollector) Stats() Stats {
-	return s.stats
+	_ = "STUB: not implemented"
+
+	// Close cleans up Shm resources
+	return *new(Stats)
 }
 
-// Close cleans up Shm resources
-func (s *Shm) Close() error {
-	if s.File != nil {
-		return s.File.Close()
-	}
-	return nil
-}
+func (s *Shm) Close() error { _ = "STUB: not implemented"; return nil }
 
 const pow2_16 = float64(1 << 16) //nolint:revive
 
 // FloatAsUint32 stores float as multiplier of 2**16
-func FloatAsUint32(val float64) uint32 {
-	valAsUint := pow2_16 * val
-	if valAsUint > math.MaxUint32 {
-		valAsUint = math.MaxUint32
-	}
-	return uint32(valAsUint)
-}
+func FloatAsUint32(val float64) uint32 { _ = "STUB: not implemented"; return 0 }
 
 // Uint32AsFloat restores float that was stored as a multiplier of 2**16
-func Uint32AsFloat(val uint32) float64 {
-	return float64(val) / pow2_16
-}
+func Uint32AsFloat(val uint32) float64 { _ = "STUB: not implemented"; return 0 }
 
 // Uint64ToUint32 converts uint64 to uint32, capping at MaxUint32
-func Uint64ToUint32(val uint64) uint32 {
-	if val > math.MaxUint32 {
-		val = math.MaxUint32
-	}
-	return uint32(val)
-}
+func Uint64ToUint32(val uint64) uint32 { _ = "STUB: not implemented"; return 0 }

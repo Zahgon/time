@@ -17,10 +17,6 @@ limitations under the License.
 package cmd
 
 import (
-	"encoding/json"
-	"fmt"
-	"math"
-
 	log "github.com/sirupsen/logrus"
 	"github.com/spf13/cobra"
 
@@ -28,32 +24,7 @@ import (
 )
 
 func printStats(r *checker.NTPCheckResult, legacy bool) error {
-	type ntpStatsLegacy struct {
-		checker.NTPStats
-		SystemNTPStat float64 `json:"system.ntp_stat"`
-	}
-
-	output, err := checker.NewNTPStats(r)
-	if err != nil {
-		return err
-	}
-	if legacy {
-		extraOutput := ntpStatsLegacy{
-			NTPStats:      *output,
-			SystemNTPStat: math.Abs(output.Offset),
-		}
-		toPrint, err := json.Marshal(extraOutput)
-		if err != nil {
-			return err
-		}
-		fmt.Println(string(toPrint))
-		return nil
-	}
-	toPrint, err := json.Marshal(output)
-	if err != nil {
-		return err
-	}
-	fmt.Println(string(toPrint))
+	_ = "STUB: not implemented"
 	return nil
 }
 

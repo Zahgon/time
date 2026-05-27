@@ -17,8 +17,6 @@ limitations under the License.
 package clock
 
 import (
-	"fmt"
-	"net"
 	"time"
 
 	osc "github.com/facebook/time/oscillatord"
@@ -35,34 +33,10 @@ type oscillatorState struct {
 // https://datatracker.ietf.org/doc/html/rfc8173#section-7.6.2.4
 // https://datatracker.ietf.org/doc/html/rfc8173#section-7.6.2.5
 func oscillatorStateFromStatus(status *osc.Status) *oscillatorState {
-	c := &oscillatorState{
-		ClockClass: ClockClassUncalibrated,
-		Offset:     0,
-	}
-
-	// Safety check in case oscillatord returns an empty struct
-	if status.Clock.Class > 0 {
-		c.ClockClass = ptp.ClockClass(status.Clock.Class)
-		c.Offset = status.Clock.Offset
-	}
-
-	return c
+	_ = "STUB: not implemented"
+	return nil
 }
 
-func oscillatord() (*oscillatorState, error) {
-	conn, err := net.Dial("tcp", fmt.Sprintf("127.0.0.1:%d", osc.MonitoringPort))
-	if err != nil {
-		return nil, err
-	}
-	defer conn.Close()
-	deadline := time.Now().Add(timeout)
-	if err = conn.SetDeadline(deadline); err != nil {
-		return nil, err
-	}
+// Safety check in case oscillatord returns an empty struct
 
-	status, err := osc.ReadStatus(conn)
-	if err != nil {
-		return nil, err
-	}
-	return oscillatorStateFromStatus(status), nil
-}
+func oscillatord() (*oscillatorState, error) { _ = "STUB: not implemented"; return nil, nil }

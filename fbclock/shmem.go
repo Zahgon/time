@@ -33,11 +33,8 @@ package fbclock
 import "C"
 
 import (
-	"fmt"
 	"os"
 	"unsafe"
-
-	"golang.org/x/sys/unix"
 )
 
 // PTPPath is the path we set for PTP device
@@ -45,152 +42,69 @@ const PTPPath = C.FBCLOCK_PTPPATH
 
 // OpenShm opens POSIX shared memory
 func OpenShm(path string, flags int, permissions os.FileMode) (*Shm, error) {
-	var err error
+	_ = "STUB: not implemented"
+
 	// store old umask, set it to 0.
 	// otherwise our creating flags might be affected by umask
 	// and shmem won't be readable by all users.
-	oldUmask := C.umask(0)
-	// make sure we return umask back to original value
-	defer C.umask(oldUmask)
-	file, err := os.OpenFile(path, flags, permissions)
-	if err != nil {
-		return nil, err
-	}
-	return &Shm{File: file, Path: path}, nil
+	return nil, nil
 }
+
+// make sure we return umask back to original value
 
 // OpenFBClockShmCustom returns opened POSIX shared mem used by fbclock,
 // with custom path and version specified
-func OpenFBClockShmCustom(path string) (*Shm, error) {
-	return OpenFBClockShmCustomVer(path, 1)
-}
+func OpenFBClockShmCustom(path string) (*Shm, error) { _ = "STUB: not implemented"; return nil, nil }
 
 // OpenFBClockShmCustomVer returns opened POSIX shared mem used by fbclock,
 // with custom path and version specified
 func OpenFBClockShmCustomVer(path string, version int) (*Shm, error) {
-	shm, err := OpenShm(
-		path,
-		C.O_CREAT|C.O_RDWR,
-		C.S_IRUSR|C.S_IWUSR|C.S_IRGRP|C.S_IROTH,
-	)
-	if err != nil {
-		return nil, err
-	}
-	size := int64(C.FBCLOCK_SHMDATA_SIZE)
-	if version == 2 {
-		size = int64(C.FBCLOCK_SHMDATA_V2_SIZE)
-	}
-	if err := shm.File.Truncate(size); err != nil {
-		shm.Close()
-		return nil, err
-	}
-	shm.Version = version
-	return shm, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // OpenFBClockSHM returns opened POSIX shared mem used by fbclock
-func OpenFBClockSHM() (*Shm, error) {
-	return OpenFBClockShmCustom(C.FBCLOCK_PATH)
-}
+func OpenFBClockSHM() (*Shm, error) { _ = "STUB: not implemented"; return nil, nil }
 
 // OpenFBClockSHMv2 returns opened POSIX shared mem used by fbclock
-func OpenFBClockSHMv2() (*Shm, error) {
-	return OpenFBClockShmCustomVer(C.FBCLOCK_PATH_V2, 2)
-}
+func OpenFBClockSHMv2() (*Shm, error) { _ = "STUB: not implemented"; return nil, nil }
 
 // StoreFBClockData will store fbclock data in shared mem,
 // fd param should be open file descriptor of that shared mem.
-func StoreFBClockData(fd uintptr, d Data) error {
-	cData := &C.fbclock_clockdata{
-		ingress_time_ns:        C.int64_t(d.IngressTimeNS),
-		error_bound_ns:         C.uint32_t(Uint64ToUint32(d.ErrorBoundNS)),
-		holdover_multiplier_ns: C.uint32_t(FloatAsUint32(d.HoldoverMultiplierNS)),
-		clock_smearing_start_s: C.uint64_t(d.SmearingStartS),
-		clock_smearing_end_s:   C.uint64_t(d.SmearingEndS),
-		utc_offset_pre_s:       C.int32_t(d.UTCOffsetPreS),
-		utc_offset_post_s:      C.int32_t(d.UTCOffsetPostS),
-	}
-	// fbclock_clockdata_store_data comes from fbclock.c
-	res := C.fbclock_clockdata_store_data(C.uint(fd), cData)
-	if res != 0 {
-		return fmt.Errorf("failed to store data: %s", strerror(res))
-	}
-	return nil
-}
+func StoreFBClockData(fd uintptr, d Data) error { _ = "STUB: not implemented"; return nil }
+
+// fbclock_clockdata_store_data comes from fbclock.c
 
 // MmapShmpData mmaps open file as fbclock shared memory. Used in tests only.
 func MmapShmpData(fd uintptr) (unsafe.Pointer, error) {
-	data, err := unix.Mmap(int(fd), 0, C.FBCLOCK_SHMDATA_SIZE, unix.PROT_READ, unix.MAP_SHARED)
-	if err != nil {
-		return nil, err
-	}
-	return unsafe.Pointer(&data[0]), nil
+	_ = "STUB: not implemented"
+	return *new(unsafe.Pointer), nil
 }
 
 // ReadFBClockData will read Data from mmaped fbclock shared memory. Used in tests only
 func ReadFBClockData(shmp unsafe.Pointer) (*Data, error) {
-	cData := &C.fbclock_clockdata{}
-	shmpData := (*C.fbclock_shmdata)(shmp)
-	// fbclock_clockdata_load_data comes from fbclock.c
-	res := C.fbclock_clockdata_load_data(shmpData, cData)
-	if res != 0 {
-		return nil, fmt.Errorf("failed to store data: %s", strerror(res))
-	}
-	return &Data{
-		IngressTimeNS:        int64(cData.ingress_time_ns),
-		ErrorBoundNS:         uint64(cData.error_bound_ns),
-		HoldoverMultiplierNS: Uint32AsFloat(uint32(cData.holdover_multiplier_ns)),
-	}, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
+
+// fbclock_clockdata_load_data comes from fbclock.c
 
 // MmapShmpDataV2 mmaps open file as fbclock shared memory. Used in tests only.
 func MmapShmpDataV2(fd uintptr) (unsafe.Pointer, error) {
-	data, err := unix.Mmap(int(fd), 0, C.FBCLOCK_SHMDATA_V2_SIZE, unix.PROT_READ, unix.MAP_SHARED)
-	if err != nil {
-		return nil, err
-	}
-	return unsafe.Pointer(&data[0]), nil
+	_ = "STUB: not implemented"
+	return *new(unsafe.Pointer), nil
 }
 
 // StoreFBClockDataV2 will store fbclock data in shared mem,
 // fd param should be open file descriptor of that shared mem.
-func StoreFBClockDataV2(fd uintptr, d DataV2) error {
-	cData := &C.fbclock_clockdata_v2{
-		ingress_time_ns:        C.int64_t(d.IngressTimeNS),
-		error_bound_ns:         C.uint32_t(Uint64ToUint32(d.ErrorBoundNS)),
-		holdover_multiplier_ns: C.uint32_t(FloatAsUint32(d.HoldoverMultiplierNS)),
-		clock_smearing_start_s: C.uint64_t(d.SmearingStartS),
-		utc_offset_pre_s:       C.int16_t(d.UTCOffsetPreS),
-		utc_offset_post_s:      C.int16_t(d.UTCOffsetPostS),
-		clockId:                C.uint32_t(d.ClockID),
-		phc_time_ns:            C.int64_t(d.PHCTimeNS),
-		sysclock_time_ns:       C.int64_t(d.SysclockTimeNS),
-		coef_ppb:               C.int64_t(d.CoefPPB),
-	}
-	// fbclock_clockdata_store_data comes from fbclock.c
-	res := C.fbclock_clockdata_store_data_v2(C.uint(fd), cData)
-	if res != 0 {
-		return fmt.Errorf("failed to store data: %s", strerror(res))
-	}
-	return nil
-}
+func StoreFBClockDataV2(fd uintptr, d DataV2) error { _ = "STUB: not implemented"; return nil }
+
+// fbclock_clockdata_store_data comes from fbclock.c
 
 // ReadFBClockDataV2 will read Data from mmaped fbclock shared memory. Used in tests only
 func ReadFBClockDataV2(shmp unsafe.Pointer) (*DataV2, error) {
-	cData := &C.fbclock_clockdata_v2{}
-	shmpData := (*C.fbclock_shmdata_v2)(shmp)
-	// fbclock_clockdata_load_data comes from fbclock.c
-	res := C.fbclock_clockdata_load_data_v2(shmpData, cData)
-	if res != 0 {
-		return nil, fmt.Errorf("failed to store data: %s", strerror(res))
-	}
-	return &DataV2{
-		IngressTimeNS:        int64(cData.ingress_time_ns),
-		ErrorBoundNS:         uint64(cData.error_bound_ns),
-		HoldoverMultiplierNS: Uint32AsFloat(uint32(cData.holdover_multiplier_ns)),
-		PHCTimeNS:            int64(cData.phc_time_ns),
-		SysclockTimeNS:       int64(cData.sysclock_time_ns),
-		ClockID:              uint32(cData.clockId),
-		CoefPPB:              int64(cData.coef_ppb),
-	}, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
+
+// fbclock_clockdata_load_data comes from fbclock.c

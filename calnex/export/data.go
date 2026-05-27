@@ -16,11 +16,6 @@ limitations under the License.
 
 package export
 
-import (
-	"strconv"
-	"strings"
-)
-
 // Entry is an entire line
 type Entry struct {
 	Float  *FloatData  `json:"double"`
@@ -48,20 +43,6 @@ type NormalData struct {
 
 // entryFromCSV generates Entry from CSV
 func entryFromCSV(csvLine []string, channel, target, protocol, source string) (*Entry, error) {
-	timestamp, err := strconv.ParseInt(strings.Split(csvLine[0], ".")[0], 10, 64)
-	if err != nil {
-		return nil, err
-	}
-
-	intdata := &IntData{Time: int(timestamp)}
-
-	s, err := strconv.ParseFloat(csvLine[1], 64)
-	if err != nil {
-		return nil, err
-	}
-	floatdata := &FloatData{Value: s}
-
-	normaldata := &NormalData{Channel: channel, Target: target, Protocol: protocol, Source: source}
-
-	return &Entry{Float: floatdata, Int: intdata, Normal: normaldata}, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }

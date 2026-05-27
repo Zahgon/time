@@ -17,10 +17,7 @@ limitations under the License.
 package cmd
 
 import (
-	"fmt"
-	"math"
 	"os"
-	"time"
 
 	"github.com/fatih/color"
 	log "github.com/sirupsen/logrus"
@@ -28,7 +25,6 @@ import (
 	"golang.org/x/exp/constraints"
 
 	"github.com/facebook/time/cmd/ptpcheck/checker"
-	"github.com/facebook/time/phc"
 )
 
 // flag
@@ -53,195 +49,65 @@ var failString = color.RedString("[FAIL]")
 
 var statusToColor = []string{okString, warnString, failString}
 
-func fmtThreshold(warnThreshold any) string {
-	return color.BlueString("%v", warnThreshold)
-}
+func fmtThreshold(warnThreshold any) string { _ = "STUB: not implemented"; return "" }
 
 func checkAgainstThresholdPositive[T constraints.Signed](name string, value, warnThreshold, failThreshold T, explanation string) (status, string) {
-	var zero T // can't use 0 as untyped const, so use zero value for each type
-	if value <= zero {
-		return FAIL, fmt.Sprintf(
-			"%s is %s, we expect it to be positive and within %s%s",
-			name,
-			color.RedString("%v", value),
-			fmtThreshold(warnThreshold),
-			". "+explanation,
-		)
-	}
-	return checkAgainstThreshold(name, value, warnThreshold, failThreshold, explanation)
+	_ = "STUB: not implemented"
+	// can't use 0 as untyped const, so use zero value for each type
+	return *new(status), ""
 }
 
 func checkAgainstThresholdNonZero[T constraints.Ordered](name string, value, warnThreshold, failThreshold T, explanation string) (status, string) {
-	var zero T // can't use 0 as untyped const, so use zero value for each type
-	if value == zero {
-		return FAIL, fmt.Sprintf(
-			"%s is %s, we expect it to be non-zero and within %s%s",
-			name,
-			color.RedString("%v", value),
-			fmtThreshold(warnThreshold),
-			". "+explanation,
-		)
-	}
-	return checkAgainstThreshold(name, value, warnThreshold, failThreshold, explanation)
+	_ = "STUB: not implemented"
+	// can't use 0 as untyped const, so use zero value for each type
+	return *new(status), ""
 }
 
 // generic function to check value against some thresholds
 func checkAgainstThreshold[T constraints.Ordered](name string, value, warnThreshold, failThreshold T, explanation string) (status, string) {
-	msgTemplate := "%s is %s, we expect it to be within %s%s"
-	thresholdStr := fmtThreshold(warnThreshold)
-
-	if value > failThreshold {
-		return FAIL, fmt.Sprintf(
-			msgTemplate,
-			name,
-			color.RedString("%v", value),
-			thresholdStr,
-			". "+explanation,
-		)
-	}
-	if value > warnThreshold {
-		return WARN, fmt.Sprintf(
-			msgTemplate,
-			name,
-			color.YellowString("%v", value),
-			thresholdStr,
-			". "+explanation,
-		)
-	}
-	return OK, fmt.Sprintf(
-		msgTemplate,
-		name,
-		color.GreenString("%v", value),
-		thresholdStr,
-		"",
-	)
+	_ = "STUB: not implemented"
+	return *new(status), ""
 }
 
 func checkGMPresent(r *checker.PTPCheckResult) (status, string) {
-	if !r.GrandmasterPresent {
-		return FAIL, "GM is not present"
-	}
-	return OK, "GM is present"
+	_ = "STUB: not implemented"
+	return *new(status), ""
 }
 
 func checkSyncActive(r *checker.PTPCheckResult) (status, string) {
-	if r.IngressTimeNS == 0 {
-		return WARN, "No ingress time data available"
-	}
-	phcTime, err := phc.Time(diagIfaceFlag, phc.MethodIoctlSysOffsetPrecise)
-	if err != nil {
-		phcTime, err = phc.Time(diagIfaceFlag, phc.MethodIoctlSysOffsetExtended)
-	}
-	if err != nil {
-		return WARN, fmt.Sprintf("No PHC time data available: %v", err)
-	}
-	// We expect to get sync messages at least every second
-	const warnThreshold = time.Second
-	const failThreshold = 5 * time.Second
-	lastSync := time.Unix(0, r.IngressTimeNS)
-	since := phcTime.Sub(lastSync)
-	if since < 0 {
-		return FAIL, fmt.Sprintf("Last synchronization (%v) happened in the future compared to now (%v)", lastSync, phcTime)
-	}
-	return checkAgainstThreshold(
-		"Period since last ingress",
-		since,
-		warnThreshold,
-		failThreshold,
-		"We expect to receive SYNC messages from GM very often",
-	)
+	_ = "STUB: not implemented"
+	return *new(status), ""
 }
+
+// We expect to get sync messages at least every second
 
 func checkOffset(r *checker.PTPCheckResult) (status, string) {
+	_ = "STUB: not implemented"
 	// We expect our clock difference from server to be no more than 250us.
-	const warnThreshold = 250 * time.Microsecond
-	// If offset is > 1ms something is very very wrong
-	const failThreshold = time.Millisecond
-	return checkAgainstThresholdNonZero(
-		"GM offset",
-		time.Duration(math.Abs(r.OffsetFromMasterNS)),
-		warnThreshold,
-		failThreshold,
-		"Offset is the difference between our clock and remote server (time error).",
-	)
+	return *new(status), ""
 }
+
+// If offset is > 1ms something is very very wrong
+
 func checkPathDelay(r *checker.PTPCheckResult) (status, string) {
+	_ = "STUB: not implemented"
 	// We expect GM to be within same region, so path delay should be relatively small
-	const warnThreshold = 100 * time.Millisecond
-	// If path delay is > 250ms it's really weird
-	const failThreshold = 250 * time.Millisecond
-	return checkAgainstThresholdPositive(
-		"GM mean path delay",
-		time.Duration(r.MeanPathDelayNS),
-		warnThreshold,
-		failThreshold,
-		"Mean path delay is measured network delay between us and GM",
-	)
+	return *new(status), ""
 }
+
+// If path delay is > 250ms it's really weird
 
 func portServiceStatsDiagnosers(r *checker.PTPCheckResult) []diagnoser {
+	_ = "STUB: not implemented"
 	// counters are reset on ptp4l restart
-	var maxPacketsLoss uint64 = 100
-
-	type l struct {
-		name        string
-		value       uint64
-		threshold   uint64
-		explanation string
-	}
-	checks := []l{
-		{
-			name:        "Sync timeout count",
-			value:       r.PortServiceStats.SyncTimeout,
-			threshold:   maxPacketsLoss,
-			explanation: "We expect to not skip sync packets",
-		},
-		{
-			name:        "Announce timeout count",
-			value:       r.PortServiceStats.AnnounceTimeout,
-			threshold:   maxPacketsLoss,
-			explanation: "We expect to not skip announce packets",
-		},
-		{
-			name:        "Sync mismatch count",
-			value:       r.PortServiceStats.SyncMismatch,
-			threshold:   maxPacketsLoss,
-			explanation: "We expect sync packets to arrive in correct order",
-		},
-		{
-			name:        "FollowUp mismatch count",
-			value:       r.PortServiceStats.FollowupMismatch,
-			threshold:   maxPacketsLoss,
-			explanation: "We expect FollowUp packets to arrive in correct order",
-		},
-	}
-	result := make([]diagnoser, 0, len(checks))
-	for _, check := range checks {
-		var f diagnoser
-		check := check // capture loop variable
-		f = func(_ *checker.PTPCheckResult) (status, string) {
-			return checkAgainstThreshold(
-				check.name,
-				check.value,
-				check.threshold,
-				10*check.threshold,
-				check.explanation,
-			)
-		}
-		result = append(result, f)
-	}
-	return result
+	return nil
 }
+
+// capture loop variable
 
 // expandDiagnosers returns extra diagnosers based on the checker.PTPCheckResult content.
 // For example, if PORT_SERVICE_STATS_NP TLV is supported by ptp4l, we run tests against it.
-func expandDiagnosers(r *checker.PTPCheckResult) []diagnoser {
-	extra := []diagnoser{}
-	if r.PortServiceStats == nil {
-		return extra
-	}
-	return portServiceStatsDiagnosers(r)
-}
+func expandDiagnosers(r *checker.PTPCheckResult) []diagnoser { _ = "STUB: not implemented"; return nil }
 
 var diagnosers = []diagnoser{
 	checkGMPresent,
@@ -251,28 +117,11 @@ var diagnosers = []diagnoser{
 }
 
 func runDiagnosers(r *checker.PTPCheckResult, toRun []diagnoser) int {
-	failed := 0
-	for _, check := range toRun {
-		status, msg := check(r)
-		if status != OK {
-			failed++
-		}
-		switch status {
-		case CRITICAL:
-			fmt.Printf("%s %s\n", failString, msg)
-			return 127
-		default:
-			fmt.Printf("%s %s\n", statusToColor[status], msg)
-		}
-	}
-	return failed
+	_ = "STUB: not implemented"
+	return 0
 }
 
-func runAllDiagnosers(r *checker.PTPCheckResult) int {
-	extra := expandDiagnosers(r)
-	toRun := append(diagnosers, extra...)
-	return runDiagnosers(r, toRun)
-}
+func runAllDiagnosers(r *checker.PTPCheckResult) int { _ = "STUB: not implemented"; return 0 }
 
 func init() {
 	RootCmd.AddCommand(diagCmd)

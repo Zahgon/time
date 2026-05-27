@@ -18,7 +18,6 @@ package linearizability
 
 import (
 	"context"
-	"fmt"
 
 	"github.com/facebook/time/fbclock/stats"
 )
@@ -43,13 +42,8 @@ var b2i = map[bool]int64{false: 0, true: 1}
 
 // ProcessMonitoringResults returns map of metrics based on TestResults
 func ProcessMonitoringResults(prefix string, results map[string]TestResult, s stats.Server) {
-	failed := 0
-	for _, tr := range results {
-		good, err := tr.Good()
-		if err != nil || !good {
-			failed++
-		}
-	}
-	// there must be at least one result and all results must have failed
-	s.SetCounter(fmt.Sprintf("%sfailed", prefix), b2i[len(results) != 0 && len(results) == failed])
+	_ = "STUB: not implemented"
+	return
 }
+
+// there must be at least one result and all results must have failed

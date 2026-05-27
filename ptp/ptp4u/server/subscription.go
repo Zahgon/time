@@ -21,13 +21,10 @@ package server
 
 import (
 	"context"
-	"encoding/binary"
 	"sync"
 	"time"
 
 	ptp "github.com/facebook/time/ptp/protocol"
-	"github.com/facebook/time/timestamp"
-	log "github.com/sirupsen/logrus"
 	"golang.org/x/sys/unix"
 )
 
@@ -63,373 +60,134 @@ type SubscriptionClient struct {
 
 // NewSubscriptionClient gets minimal required arguments to create a subscription
 func NewSubscriptionClient(q chan *SubscriptionClient, gq chan *SubscriptionClient, eclisa, gclisa unix.Sockaddr, st ptp.MessageType, sc *Config, i time.Duration, e time.Time) *SubscriptionClient {
-	s := &SubscriptionClient{
-		eclisa:           eclisa,
-		gclisa:           gclisa,
-		subscriptionType: st,
-		interval:         i,
-		expire:           e,
-		queue:            q,
-		signalingQueue:   gq,
-		serverConfig:     sc,
-		stop:             make(chan bool, 1),
-	}
-	s.initSync()
-	s.initFollowup()
-	s.initAnnounce()
-	s.initDelayResp()
-	s.initSignaling()
-
-	return s
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // Start launches the subscription timers and exit on expire
-func (sc *SubscriptionClient) Start(ctx context.Context) {
-	log.Infof("Starting a new %s subscription for %s", sc.subscriptionType, timestamp.SockaddrToIP(sc.eclisa))
-	sc.setRunning(true)
+func (sc *SubscriptionClient) Start(ctx context.Context) { _ = "STUB: not implemented"; return }
 
-	// Send first message right away
-	if sc.subscriptionType != ptp.MessageDelayResp && sc.subscriptionType != ptp.MessageDelayReq {
-		sc.Once()
-	}
+// Send first message right away
 
-	sc.runningInterval = sc.interval
-	sc.intervalTicker = time.NewTicker(sc.runningInterval)
+// check if interval changed, maybe update our ticker
 
-	defer log.Infof("Subscription %s is over for %s", sc.subscriptionType, timestamp.SockaddrToIP(sc.eclisa))
-	if sc.subscriptionType != ptp.MessageDelayReq {
-		defer sc.sendSignalingCancel()
-	}
-	defer sc.intervalTicker.Stop()
-	defer sc.setRunning(false)
-
-	for {
-		select {
-		case <-ctx.Done():
-			return
-		case <-sc.stop:
-			return
-		case <-sc.intervalTicker.C:
-			if sc.Expired() {
-				return
-			}
-
-			// check if interval changed, maybe update our ticker
-			if sc.runningInterval != sc.interval {
-				sc.runningInterval = sc.interval
-				sc.intervalTicker.Reset(sc.runningInterval)
-			}
-			if sc.subscriptionType != ptp.MessageDelayResp && sc.subscriptionType != ptp.MessageDelayReq {
-				// Add myself to the worker queue
-				sc.Once()
-			}
-		}
-	}
-}
+// Add myself to the worker queue
 
 // Once adds itself to the worker queue once
 func (sc *SubscriptionClient) Once() {
-	sc.queue <- sc
+	_ = "STUB: not implemented"
+
+	// OnceSignaling adds itself to the worker signaling queue once
+	return
 }
 
-// OnceSignaling adds itself to the worker signaling queue once
-func (sc *SubscriptionClient) OnceSignaling() {
-	sc.signalingQueue <- sc
-}
+func (sc *SubscriptionClient) OnceSignaling() { _ = "STUB: not implemented"; return }
 
 // Expired checks if the subscription expired or not
-func (sc *SubscriptionClient) Expired() bool {
-	sc.Lock()
-	defer sc.Unlock()
-	return time.Now().After(sc.expire)
-}
+func (sc *SubscriptionClient) Expired() bool { _ = "STUB: not implemented"; return false }
 
 // Stop stops the subscription
-func (sc *SubscriptionClient) Stop() {
-	sc.Lock()
-	defer sc.Unlock()
-	// Make sure we mark subscription as expired
-	sc.expire = time.Now()
-	// And demand subscription stop
-	if sc.running {
-		sc.stop <- true
-	}
-}
+func (sc *SubscriptionClient) Stop() { _ = "STUB: not implemented"; return }
+
+// Make sure we mark subscription as expired
+
+// And demand subscription stop
 
 // setRunning atomically sets running
-func (sc *SubscriptionClient) setRunning(running bool) {
-	sc.Lock()
-	defer sc.Unlock()
-	sc.running = running
-}
+func (sc *SubscriptionClient) setRunning(running bool) { _ = "STUB: not implemented"; return }
 
 // SetExpire atomically sets expire
-func (sc *SubscriptionClient) SetExpire(expire time.Time) {
-	sc.Lock()
-	defer sc.Unlock()
-	sc.expire = expire
-}
+func (sc *SubscriptionClient) SetExpire(expire time.Time) { _ = "STUB: not implemented"; return }
 
 // SetInterval atomically sets interval
 func (sc *SubscriptionClient) SetInterval(interval time.Duration) {
-	sc.Lock()
-	defer sc.Unlock()
-	sc.interval = interval
+	_ = "STUB: not implemented"
+	return
 }
 
 // SetGclisa atomically sets gclisa
-func (sc *SubscriptionClient) SetGclisa(gclisa unix.Sockaddr) {
-	sc.Lock()
-	defer sc.Unlock()
-	sc.gclisa = gclisa
-}
+func (sc *SubscriptionClient) SetGclisa(gclisa unix.Sockaddr) { _ = "STUB: not implemented"; return }
 
 // Running returns the running bool
-func (sc *SubscriptionClient) Running() bool {
-	sc.Lock()
-	defer sc.Unlock()
-	return sc.running
-}
+func (sc *SubscriptionClient) Running() bool { _ = "STUB: not implemented"; return false }
 
 // IncSequenceID adds 1 to a sequence id
-func (sc *SubscriptionClient) IncSequenceID() {
-	sc.sequenceID++
-}
+func (sc *SubscriptionClient) IncSequenceID() { _ = "STUB: not implemented"; return }
 
-func (sc *SubscriptionClient) initSync() {
-	sc.syncP = &ptp.SyncDelayReq{
-		Header: ptp.Header{
-			SdoIDAndMsgType: ptp.NewSdoIDAndMsgType(ptp.MessageSync, 0),
-			Version:         ptp.Version,
-			MessageLength:   uint16(binary.Size(ptp.Header{}) + binary.Size(ptp.SyncDelayReqBody{})), //#nosec G115
-			DomainNumber:    uint8(sc.serverConfig.DomainNumber),
-			FlagField:       ptp.FlagUnicast | ptp.FlagTwoStep,
-			SequenceID:      0,
-			SourcePortIdentity: ptp.PortIdentity{
-				PortNumber:    1,
-				ClockIdentity: sc.serverConfig.clockIdentity,
-			},
-			LogMessageInterval: 0x7f,
-			ControlField:       0,
-		},
-	}
-}
+func (sc *SubscriptionClient) initSync() { _ = "STUB: not implemented"; return }
+
+//#nosec G115
 
 // UpdateSync updates ptp Sync packet
-func (sc *SubscriptionClient) UpdateSync() {
-	sc.syncP.SequenceID = sc.sequenceID
-}
+func (sc *SubscriptionClient) UpdateSync() { _ = "STUB: not implemented"; return }
 
 // UpdateSyncDelayReq updates ptp SyncDelayReq packet
 func (sc *SubscriptionClient) UpdateSyncDelayReq(received time.Time, seq uint16) {
-	sc.syncP.SequenceID = seq
-	sc.syncP.OriginTimestamp = ptp.NewTimestamp(received)
+	_ = "STUB: not implemented"
+	return
 }
 
 // Sync returns ptp Sync packet
-func (sc *SubscriptionClient) Sync() *ptp.SyncDelayReq {
-	return sc.syncP
-}
+func (sc *SubscriptionClient) Sync() *ptp.SyncDelayReq { _ = "STUB: not implemented"; return nil }
 
-func (sc *SubscriptionClient) initFollowup() {
-	sc.followupP = &ptp.FollowUp{
-		Header: ptp.Header{
-			SdoIDAndMsgType: ptp.NewSdoIDAndMsgType(ptp.MessageFollowUp, 0),
-			Version:         ptp.Version,
-			MessageLength:   uint16(binary.Size(ptp.FollowUp{})),
-			DomainNumber:    uint8(sc.serverConfig.DomainNumber),
-			FlagField:       ptp.FlagUnicast,
-			SequenceID:      0,
-			SourcePortIdentity: ptp.PortIdentity{
-				PortNumber:    1,
-				ClockIdentity: sc.serverConfig.clockIdentity,
-			},
-			LogMessageInterval: 0,
-			ControlField:       2,
-		},
-		FollowUpBody: ptp.FollowUpBody{
-			PreciseOriginTimestamp: ptp.NewTimestamp(time.Now()),
-		},
-	}
-}
+func (sc *SubscriptionClient) initFollowup() { _ = "STUB: not implemented"; return }
 
 // UpdateFollowup updates ptp Follow Up packet
-func (sc *SubscriptionClient) UpdateFollowup(hwts time.Time) {
-	i, _ := ptp.NewLogInterval(sc.interval)
-	sc.followupP.SequenceID = sc.sequenceID
-	sc.followupP.LogMessageInterval = i
-	sc.followupP.PreciseOriginTimestamp = ptp.NewTimestamp(hwts)
-}
+func (sc *SubscriptionClient) UpdateFollowup(hwts time.Time) { _ = "STUB: not implemented"; return }
 
 // Followup returns ptp Follow Up packet
-func (sc *SubscriptionClient) Followup() *ptp.FollowUp {
-	return sc.followupP
-}
+func (sc *SubscriptionClient) Followup() *ptp.FollowUp { _ = "STUB: not implemented"; return nil }
 
-func (sc *SubscriptionClient) initAnnounce() {
-	sc.announceP = &ptp.Announce{
-		Header: ptp.Header{
-			SdoIDAndMsgType: ptp.NewSdoIDAndMsgType(ptp.MessageAnnounce, 0),
-			Version:         ptp.Version,
-			MessageLength:   uint16(binary.Size(ptp.Header{}) + binary.Size(ptp.AnnounceBody{})),
-			DomainNumber:    uint8(sc.serverConfig.DomainNumber),
-			FlagField:       ptp.FlagUnicast | ptp.FlagPTPTimescale,
-			SequenceID:      0,
-			SourcePortIdentity: ptp.PortIdentity{
-				PortNumber:    1,
-				ClockIdentity: sc.serverConfig.clockIdentity,
-			},
-			LogMessageInterval: 0,
-			ControlField:       5,
-		},
-		AnnounceBody: ptp.AnnounceBody{
-			CurrentUTCOffset:     0,
-			Reserved:             0,
-			GrandmasterPriority1: 128,
-			GrandmasterClockQuality: ptp.ClockQuality{
-				ClockClass:              0,
-				ClockAccuracy:           0,
-				OffsetScaledLogVariance: 23008,
-			},
-			GrandmasterPriority2: 128,
-			GrandmasterIdentity:  sc.serverConfig.clockIdentity,
-			StepsRemoved:         0,
-			TimeSource:           ptp.TimeSourceGNSS,
-		},
-	}
-}
+func (sc *SubscriptionClient) initAnnounce() { _ = "STUB: not implemented"; return }
 
 // UpdateAnnounce updates ptp Announce packet
-func (sc *SubscriptionClient) UpdateAnnounce() {
-	i, _ := ptp.NewLogInterval(sc.interval)
-	sc.announceP.SequenceID = sc.sequenceID
-	sc.announceP.LogMessageInterval = i
-	sc.announceP.CurrentUTCOffset = int16(sc.serverConfig.UTCOffset.Seconds())
-	sc.announceP.GrandmasterClockQuality.ClockClass = sc.serverConfig.ClockClass
-	sc.announceP.GrandmasterClockQuality.ClockAccuracy = sc.serverConfig.ClockAccuracy
-}
+func (sc *SubscriptionClient) UpdateAnnounce() { _ = "STUB: not implemented"; return }
 
 // UpdateAnnounceDelayReq updates ptp Announce Delay Req payload
 func (sc *SubscriptionClient) UpdateAnnounceDelayReq(cf ptp.Correction, seq uint16) {
-	sc.announceP.SequenceID = seq
-	sc.announceP.CurrentUTCOffset = int16(sc.serverConfig.UTCOffset.Seconds())
-	sc.announceP.GrandmasterClockQuality.ClockClass = sc.serverConfig.ClockClass
-	sc.announceP.GrandmasterClockQuality.ClockAccuracy = sc.serverConfig.ClockAccuracy
-	sc.announceP.CorrectionField = cf
+	_ = "STUB: not implemented"
+	return
 }
 
 // UpdateAnnounceFollowUp updates ptp Announce Follow Up payload
 func (sc *SubscriptionClient) UpdateAnnounceFollowUp(transmitted time.Time) {
-	sc.announceP.OriginTimestamp = ptp.NewTimestamp(transmitted)
+	_ = "STUB: not implemented"
+	return
 }
 
 // Announce returns ptp Announce packet
-func (sc *SubscriptionClient) Announce() *ptp.Announce {
-	return sc.announceP
-}
+func (sc *SubscriptionClient) Announce() *ptp.Announce { _ = "STUB: not implemented"; return nil }
 
-func (sc *SubscriptionClient) initDelayResp() {
-	sc.delayRespP = &ptp.DelayResp{
-		Header: ptp.Header{
-			SdoIDAndMsgType: ptp.NewSdoIDAndMsgType(ptp.MessageDelayResp, 0),
-			Version:         ptp.Version,
-			MessageLength:   uint16(binary.Size(ptp.DelayResp{})),
-			DomainNumber:    uint8(sc.serverConfig.DomainNumber),
-			FlagField:       ptp.FlagUnicast,
-			SequenceID:      0,
-			SourcePortIdentity: ptp.PortIdentity{
-				PortNumber:    1,
-				ClockIdentity: sc.serverConfig.clockIdentity,
-			},
-			LogMessageInterval: 0x7f,
-			ControlField:       3,
-			CorrectionField:    0,
-		},
-		DelayRespBody: ptp.DelayRespBody{},
-	}
-}
+func (sc *SubscriptionClient) initDelayResp() { _ = "STUB: not implemented"; return }
 
 // UpdateDelayResp updates ptp Delay Response packet
 func (sc *SubscriptionClient) UpdateDelayResp(h *ptp.Header, received time.Time) {
-	sc.delayRespP.SequenceID = h.SequenceID
-	sc.delayRespP.CorrectionField = h.CorrectionField
-	sc.delayRespP.DelayRespBody = ptp.DelayRespBody{
-		ReceiveTimestamp:       ptp.NewTimestamp(received),
-		RequestingPortIdentity: h.SourcePortIdentity,
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
 // DelayResp returns ptp Delay Response packet
-func (sc *SubscriptionClient) DelayResp() *ptp.DelayResp {
-	return sc.delayRespP
-}
+func (sc *SubscriptionClient) DelayResp() *ptp.DelayResp { _ = "STUB: not implemented"; return nil }
 
-func (sc *SubscriptionClient) initSignaling() {
-	sc.signaling = &ptp.Signaling{
-		Header: ptp.Header{
-			Version:       ptp.Version,
-			MessageLength: uint16(binary.Size(ptp.Header{}) + binary.Size(ptp.PortIdentity{}) + binary.Size(ptp.GrantUnicastTransmissionTLV{})),
-			FlagField:     ptp.FlagUnicast,
-			SourcePortIdentity: ptp.PortIdentity{
-				PortNumber:    1,
-				ClockIdentity: sc.serverConfig.clockIdentity,
-			},
-		},
-		TargetPortIdentity: ptp.PortIdentity{},
-		TLVs:               []ptp.TLV{},
-	}
-}
+func (sc *SubscriptionClient) initSignaling() { _ = "STUB: not implemented"; return }
 
 // UpdateSignalingGrant updates ptp Signaling packet granting the requested subscription
 func (sc *SubscriptionClient) UpdateSignalingGrant(sg *ptp.Signaling, mt ptp.UnicastMsgTypeAndFlags, interval ptp.LogInterval, duration uint32) {
-	sc.signaling.MessageLength = uint16(binary.Size(ptp.Header{}) + binary.Size(ptp.PortIdentity{}) + binary.Size(ptp.GrantUnicastTransmissionTLV{}))
-	sc.signaling.SdoIDAndMsgType = sg.SdoIDAndMsgType
-	sc.signaling.DomainNumber = sg.DomainNumber
-	sc.signaling.MinorSdoID = sg.MinorSdoID
-	sc.signaling.CorrectionField = sg.CorrectionField
-	sc.signaling.MessageTypeSpecific = sg.MessageTypeSpecific
-	sc.signaling.SequenceID = sg.SequenceID
-	sc.signaling.ControlField = sg.ControlField
-	sc.signaling.LogMessageInterval = sg.LogMessageInterval
-
-	sc.signaling.TargetPortIdentity = sg.SourcePortIdentity
-	sc.signaling.TLVs = []ptp.TLV{
-		&ptp.GrantUnicastTransmissionTLV{
-			TLVHead:               ptp.TLVHead{TLVType: ptp.TLVGrantUnicastTransmission, LengthField: uint16(binary.Size(ptp.GrantUnicastTransmissionTLV{}) - binary.Size(ptp.TLVHead{}))},
-			Reserved:              0,
-			Renewal:               1,
-			MsgTypeAndReserved:    mt,
-			LogInterMessagePeriod: interval,
-			DurationField:         duration,
-		},
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
 // UpdateSignalingCancel updates ptp Signaling packet canceling the requested subscription
-func (sc *SubscriptionClient) UpdateSignalingCancel() {
-	sc.signaling.MessageLength = uint16(binary.Size(ptp.Header{}) + binary.Size(ptp.PortIdentity{}) + binary.Size(ptp.CancelUnicastTransmissionTLV{}))
-	sc.signaling.TLVs = []ptp.TLV{
-		&ptp.CancelUnicastTransmissionTLV{
-			TLVHead:         ptp.TLVHead{TLVType: ptp.TLVCancelUnicastTransmission, LengthField: uint16(binary.Size(ptp.CancelUnicastTransmissionTLV{}) - binary.Size(ptp.TLVHead{}))},
-			Reserved:        0,
-			MsgTypeAndFlags: ptp.NewUnicastMsgTypeAndFlags(sc.subscriptionType, 0),
-		},
-	}
-}
+func (sc *SubscriptionClient) UpdateSignalingCancel() { _ = "STUB: not implemented"; return }
 
 // Signaling returns ptp Signaling packet granting the requested subscription
-func (sc *SubscriptionClient) Signaling() *ptp.Signaling {
-	return sc.signaling
-}
+func (sc *SubscriptionClient) Signaling() *ptp.Signaling { _ = "STUB: not implemented"; return nil }
 
 // sendSignalingGrant sends a Unicast Grant message
 func (sc *SubscriptionClient) sendSignalingGrant(sg *ptp.Signaling, mt ptp.UnicastMsgTypeAndFlags, interval ptp.LogInterval, duration uint32) {
-	sc.UpdateSignalingGrant(sg, mt, interval, duration)
-	sc.OnceSignaling()
+	_ = "STUB: not implemented"
+	return
 }
 
 // sendSignalingCancel sends a Unicast Cancel message
-func (sc *SubscriptionClient) sendSignalingCancel() {
-	sc.UpdateSignalingCancel()
-	sc.OnceSignaling()
-}
+func (sc *SubscriptionClient) sendSignalingCancel() { _ = "STUB: not implemented"; return }

@@ -18,10 +18,6 @@ package checks
 
 import (
 	"context"
-	"fmt"
-	"time"
-
-	"github.com/facebook/time/calnex/api"
 )
 
 // PSU check
@@ -31,33 +27,18 @@ type PSU struct {
 
 // Name returns the name of the check
 func (p *PSU) Name() string {
-	return "PSU"
+	_ = "STUB: not implemented"
+
+	// Run executes the check
+	return ""
 }
 
-// Run executes the check
-func (p *PSU) Run(target string, insecureTLS bool) error {
-	api := api.NewAPI(target, insecureTLS, 10*time.Second)
-
-	pu, err := api.PowerSupplyStatus()
-	if err != nil {
-		return err
-	}
-
-	if !pu.PowerSupplyGood {
-		for i, psu := range pu.Supplies {
-			if !psu.StatusGood {
-				return fmt.Errorf("psu: failed power supply #%d: %s", i, psu.Name)
-			}
-		}
-		return fmt.Errorf("psu: failed power supply")
-	}
-
-	return nil
-}
+func (p *PSU) Run(target string, insecureTLS bool) error { _ = "STUB: not implemented"; return nil }
 
 // Remediate the check
 func (p *PSU) Remediate(ctx context.Context) (string, error) {
-	return p.Remediation.Remediate(ctx)
+	_ = "STUB: not implemented"
+	return "", nil
 }
 
 // PSURemediation is an open source remediation for PSU check
@@ -65,5 +46,6 @@ type PSURemediation struct{}
 
 // Remediate remediates the PSU check failure
 func (a PSURemediation) Remediate(_ context.Context) (string, error) {
-	return "Replace failed PSU", nil
+	_ = "STUB: not implemented"
+	return "", nil
 }

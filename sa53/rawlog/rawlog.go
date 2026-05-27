@@ -25,7 +25,6 @@ package rawlog
 
 import (
 	"bufio"
-	"fmt"
 	"io"
 	"sync"
 	"time"
@@ -41,34 +40,30 @@ type Logger struct {
 
 // NewLogger wraps w in a buffered writer and emits a "MARK sa53 poll start"
 // line so the file always begins with a recognizable header.
-func NewLogger(w io.Writer) *Logger {
-	l := &Logger{w: bufio.NewWriter(w)}
-	l.line("MARK", []byte("sa53 poll start"))
-	return l
-}
+func NewLogger(w io.Writer) *Logger { _ = "STUB: not implemented"; return nil }
 
-func (l *Logger) line(tag string, b []byte) {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	fmt.Fprintf(l.w, "%d %s %q %x\n", time.Now().UnixNano(), tag, b, b)
-}
+func (l *Logger) line(tag string, b []byte) { _ = "STUB: not implemented"; return }
 
 // Mark records a free-form annotation. Useful for marking sample boundaries.
-func (l *Logger) Mark(msg string) { l.line("MARK", []byte(msg)) }
+func (l *Logger) Mark(msg string) { _ = "STUB: not implemented"; return }
 
 // TX records bytes written to the SA53.
-func (l *Logger) TX(b []byte) { l.line("TX", b) }
+func (l *Logger) TX(b []byte) {
+	_ = "STUB: not implemented"
 
-// RX records bytes read from the SA53.
-func (l *Logger) RX(b []byte) { l.line("RX", b) }
-
-// Close flushes the internal buffer. The underlying writer is not closed
-// here; the caller owns its lifecycle.
-func (l *Logger) Close() error {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	return l.w.Flush()
+	// RX records bytes read from the SA53.
+	return
 }
+
+func (l *Logger) RX(b []byte) {
+	_ = "STUB: not implemented"
+
+	// Close flushes the internal buffer. The underlying writer is not closed
+	// here; the caller owns its lifecycle.
+	return
+}
+
+func (l *Logger) Close() error { _ = "STUB: not implemented"; return nil }
 
 // LoggingPort wraps a SerialReadWriter so every byte is also recorded to the
 // Logger. Read/Write/SetReadTimeout are pass-through; the side-effect is the
@@ -81,25 +76,15 @@ type LoggingPort struct {
 // NewLoggingPort returns a SerialReadWriter that tees TX and RX bytes into
 // l. l must not be nil; callers that don't want logging should not wrap.
 func NewLoggingPort(p protocol.SerialReadWriter, l *Logger) *LoggingPort {
-	return &LoggingPort{p: p, log: l}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // Read passes through to the underlying port and records non-empty reads.
-func (lp *LoggingPort) Read(b []byte) (int, error) {
-	n, err := lp.p.Read(b)
-	if n > 0 {
-		lp.log.RX(b[:n])
-	}
-	return n, err
-}
+func (lp *LoggingPort) Read(b []byte) (int, error) { _ = "STUB: not implemented"; return 0, nil }
 
 // Write passes through to the underlying port and records every write.
-func (lp *LoggingPort) Write(b []byte) (int, error) {
-	lp.log.TX(b)
-	return lp.p.Write(b)
-}
+func (lp *LoggingPort) Write(b []byte) (int, error) { _ = "STUB: not implemented"; return 0, nil }
 
 // SetReadTimeout passes through to the underlying port.
-func (lp *LoggingPort) SetReadTimeout(d time.Duration) error {
-	return lp.p.SetReadTimeout(d)
-}
+func (lp *LoggingPort) SetReadTimeout(d time.Duration) error { _ = "STUB: not implemented"; return nil }

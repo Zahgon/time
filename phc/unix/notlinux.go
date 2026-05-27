@@ -18,10 +18,6 @@ limitations under the License.
 
 package unix
 
-import (
-	"errors"
-)
-
 // Timex is a simplified version for non-linux platforms.
 // On Linux this is an alias for unix.Timex which has many more fields.
 type Timex struct {
@@ -41,64 +37,59 @@ const (
 )
 
 // FdToClockID is not supported on non-linux.
-func FdToClockID(_ int) int32 { return 0 }
+func FdToClockID(_ int) int32 {
+	_ = "STUB: not implemented"
 
-// ClockAdjtime is not supported on non-linux.
-func ClockAdjtime(_ int32, _ *Timex) (int, error) {
-	return 0, errors.New("clock adjtime is unsupported on this platform")
+	// ClockAdjtime is not supported on non-linux.
+	return 0
 }
+
+func ClockAdjtime(_ int32, _ *Timex) (int, error) { _ = "STUB: not implemented"; return 0, nil }
 
 // Adjtimex is not supported on non-linux.
-func Adjtimex(_ *Timex) (int, error) {
-	return 0, errors.New("adjtimex is unsupported on this platform")
-}
+func Adjtimex(_ *Timex) (int, error) { _ = "STUB: not implemented"; return 0, nil }
 
 // ClockSettime is not supported on non-linux.
-func ClockSettime(_ int32, _ *Timespec) error {
-	return errors.New("clock settime is unsupported on this platform")
-}
+func ClockSettime(_ int32, _ *Timespec) error { _ = "STUB: not implemented"; return nil }
 
 // IoctlPtpSysOffsetExtendedClock is not supported on non-linux.
 func IoctlPtpSysOffsetExtendedClock(_ int, _ uint32, _ uint) (*PtpSysOffsetExtended, error) {
-	return nil, errors.New("unsupported on this platform")
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // IoctlPtpSysOffsetPrecise is not supported on non-linux.
 func IoctlPtpSysOffsetPrecise(_ int) (*PtpSysOffsetPrecise, error) {
-	return nil, errors.New("unsupported on this platform")
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // IoctlPtpClockGetcaps is not supported on non-linux.
-func IoctlPtpClockGetcaps(_ int) (*PtpClockCaps, error) {
-	return nil, errors.New("unsupported on this platform")
-}
+func IoctlPtpClockGetcaps(_ int) (*PtpClockCaps, error) { _ = "STUB: not implemented"; return nil, nil }
 
 // IoctlPtpPinSetfunc is not supported on non-linux.
-func IoctlPtpPinSetfunc(_ int, _ *PtpPinDesc) error {
-	return errors.New("unsupported on this platform")
-}
+func IoctlPtpPinSetfunc(_ int, _ *PtpPinDesc) error { _ = "STUB: not implemented"; return nil }
 
 // IoctlPtpPeroutRequest is not supported on non-linux.
-func IoctlPtpPeroutRequest(_ int, _ *PtpPeroutRequest) error {
-	return errors.New("unsupported on this platform")
-}
+func IoctlPtpPeroutRequest(_ int, _ *PtpPeroutRequest) error { _ = "STUB: not implemented"; return nil }
 
 // IoctlPtpExttsRequest is not supported on non-linux.
-func IoctlPtpExttsRequest(_ int, _ *PtpExttsRequest) error {
-	return errors.New("unsupported on this platform")
-}
+func IoctlPtpExttsRequest(_ int, _ *PtpExttsRequest) error { _ = "STUB: not implemented"; return nil }
 
 // IoctlGetEthtoolTsInfo is not supported on non-linux.
 func IoctlGetEthtoolTsInfo(_ int, _ string) (*EthtoolTsInfo, error) {
-	return nil, errors.New("unsupported on this platform")
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // IoctlGetHwTstamp is not supported on non-linux.
 func IoctlGetHwTstamp(_ int, _ string) (*HwTstampConfig, error) {
-	return nil, errors.New("unsupported on this platform")
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // IoctlPtpPinGetfunc is not supported on non-linux.
 func IoctlPtpPinGetfunc(_ int, _ uint) (*PtpPinDesc, error) {
-	return nil, errors.New("unsupported on this platform")
+	_ = "STUB: not implemented"
+	return nil, nil
 }

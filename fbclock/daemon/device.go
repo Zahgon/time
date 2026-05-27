@@ -17,14 +17,7 @@ limitations under the License.
 package daemon
 
 import (
-	"fmt"
-	"os"
-	"path/filepath"
-
 	"github.com/facebook/time/fbclock"
-	"github.com/facebook/time/phc"
-
-	log "github.com/sirupsen/logrus"
 )
 
 // ManagedPTPDevicePath is the path we will set up a copy of iface's PHC device,
@@ -33,39 +26,11 @@ const ManagedPTPDevicePath = string(fbclock.PTPPath)
 
 // SetupDeviceDir creates a PHC device path from the interface name
 func SetupDeviceDir(iface string) error {
+	_ = "STUB: not implemented"
 	// explicitly convert to string to prevent GOPLS from panicking here
-	target := ManagedPTPDevicePath
-	dir := filepath.Dir(target)
-	wantMode := os.ModeCharDevice | os.ModeDevice | 0644
-
-	device, err := phc.IfaceToPHCDevice(iface)
-	if err != nil {
-		return fmt.Errorf("getting PHC device from iface %q: %w", iface, err)
-	}
-
-	devInfo, err := os.Stat(device)
-	if err != nil {
-		return fmt.Errorf("getting PTP device %q info: %w", device, err)
-	}
-
-	if err := os.MkdirAll(dir, 0755); err != nil {
-		return fmt.Errorf("preparing dir %s: %w", dir, err)
-	}
-	// check if it's already there
-	if targetInfo, err := os.Stat(target); err == nil {
-		if os.SameFile(devInfo, targetInfo) && targetInfo.Mode() == wantMode {
-			log.Debugf("Device %s already exists, nothing to link", target)
-			return nil
-		}
-		// remove the wrong file
-		if err := os.RemoveAll(target); err != nil {
-			log.Debugf("Removing %s", target)
-			return fmt.Errorf("removing target file %q: %w", target, err)
-		}
-	}
-	log.Debugf("Linking %s to %s", device, target)
-	if err := os.Link(device, target); err != nil {
-		return fmt.Errorf("linking device %s to %s: %w", device, target, err)
-	}
-	return os.Chmod(target, wantMode)
+	return nil
 }
+
+// check if it's already there
+
+// remove the wrong file

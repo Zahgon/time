@@ -18,13 +18,6 @@ package protocol
 
 // all references are given for IEEE 1588-2019 Standard
 
-import (
-	"bytes"
-	"encoding"
-	"encoding/binary"
-	"fmt"
-)
-
 // what version of PTP protocol we implement
 const (
 	MajorVersion     uint8 = 2
@@ -91,61 +84,21 @@ const headerSize = 34 // bytes
 
 // unmarshalHeader is not a Header.UnmarshalBinary to prevent all packets
 // from having default (and incomplete) UnmarshalBinary implementation through embedding
-func unmarshalHeader(p *Header, b []byte) {
-	p.SdoIDAndMsgType = SdoIDAndMsgType(b[0])
-	p.Version = b[1]
-	p.MessageLength = binary.BigEndian.Uint16(b[2:])
-	p.DomainNumber = b[4]
-	p.MinorSdoID = b[5]
-	p.FlagField = binary.BigEndian.Uint16(b[6:])
-	p.CorrectionField = Correction(binary.BigEndian.Uint64(b[8:]))
-	p.MessageTypeSpecific = binary.BigEndian.Uint32(b[16:])
-	p.SourcePortIdentity.ClockIdentity = ClockIdentity(binary.BigEndian.Uint64(b[20:]))
-	p.SourcePortIdentity.PortNumber = binary.BigEndian.Uint16(b[28:])
-	p.SequenceID = binary.BigEndian.Uint16(b[30:])
-	p.ControlField = b[32]
-	p.LogMessageInterval = LogInterval(b[33])
-}
+func unmarshalHeader(p *Header, b []byte) { _ = "STUB: not implemented"; return }
 
 // MessageType returns MessageType
-func (p *Header) MessageType() MessageType {
-	return p.SdoIDAndMsgType.MsgType()
-}
+func (p *Header) MessageType() MessageType { _ = "STUB: not implemented"; return *new(MessageType) }
 
 // SetSequence populates sequence field
-func (p *Header) SetSequence(sequence uint16) {
-	p.SequenceID = sequence
-}
+func (p *Header) SetSequence(sequence uint16) { _ = "STUB: not implemented"; return }
 
-func (p *Header) SetDomainNumber(domainNumber uint8) {
-	p.DomainNumber = domainNumber
-}
+func (p *Header) SetDomainNumber(domainNumber uint8) { _ = "STUB: not implemented"; return }
 
-func checkPacketLength(p *Header, l int) error {
-	if int(p.MessageLength) > l {
-		return fmt.Errorf("cannot decode message of length %d from %d bytes", p.MessageLength, l)
-	}
-	return nil
-}
+func checkPacketLength(p *Header, l int) error { _ = "STUB: not implemented"; return nil }
 
 // headerMarshalBinaryTo is not a Header.MarshalBinaryTo to prevent all packets
 // from having default (and incomplete) MarshalBinaryTo implementation through embedding
-func headerMarshalBinaryTo(p *Header, b []byte) int {
-	b[0] = byte(p.SdoIDAndMsgType)
-	b[1] = p.Version
-	binary.BigEndian.PutUint16(b[2:], p.MessageLength)
-	b[4] = p.DomainNumber
-	b[5] = p.MinorSdoID
-	binary.BigEndian.PutUint16(b[6:], p.FlagField)
-	binary.BigEndian.PutUint64(b[8:], uint64(p.CorrectionField))
-	binary.BigEndian.PutUint32(b[16:], p.MessageTypeSpecific)
-	binary.BigEndian.PutUint64(b[20:], uint64(p.SourcePortIdentity.ClockIdentity))
-	binary.BigEndian.PutUint16(b[28:], p.SourcePortIdentity.PortNumber)
-	binary.BigEndian.PutUint16(b[30:], p.SequenceID)
-	b[32] = p.ControlField
-	b[33] = byte(p.LogMessageInterval)
-	return headerSize
-}
+func headerMarshalBinaryTo(p *Header, b []byte) int { _ = "STUB: not implemented"; return 0 }
 
 // flags used in FlagField as per Table 37 Values of flagField
 const (
@@ -191,67 +144,21 @@ type Announce struct {
 }
 
 // MarshalBinaryTo marshals bytes to Announce
-func (p *Announce) MarshalBinaryTo(b []byte) (int, error) {
-	if len(b) < headerSize+30 {
-		return 0, fmt.Errorf("not enough buffer to write Announce")
-	}
-	n := headerMarshalBinaryTo(&p.Header, b)
-	copy(b[n:], p.OriginTimestamp.Seconds[:]) //uint48
-	binary.BigEndian.PutUint32(b[n+6:], p.OriginTimestamp.Nanoseconds)
-	binary.BigEndian.PutUint16(b[n+10:], uint16(p.CurrentUTCOffset))
-	b[n+12] = p.Reserved
-	b[n+13] = p.GrandmasterPriority1
-	b[n+14] = byte(p.GrandmasterClockQuality.ClockClass)
-	b[n+15] = byte(p.GrandmasterClockQuality.ClockAccuracy)
-	binary.BigEndian.PutUint16(b[n+16:], p.GrandmasterClockQuality.OffsetScaledLogVariance)
-	b[n+18] = p.GrandmasterPriority2
-	binary.BigEndian.PutUint64(b[n+19:], uint64(p.GrandmasterIdentity))
-	binary.BigEndian.PutUint16(b[n+27:], p.StepsRemoved)
-	b[n+29] = byte(p.TimeSource)
-	// marshal TLVs if present
-	pos := n + 30
-	tlvLen, err := writeTLVs(p.TLVs, b[pos:])
-	return pos + tlvLen, err
-}
+func (p *Announce) MarshalBinaryTo(b []byte) (int, error) { _ = "STUB: not implemented"; return 0, nil }
+
+//uint48
+
+// marshal TLVs if present
 
 // UnmarshalBinary unmarshals bytes to Announce
-func (p *Announce) UnmarshalBinary(b []byte) error {
-	if len(b) < headerSize+30 {
-		return fmt.Errorf("not enough data to decode Announce")
-	}
-	unmarshalHeader(&p.Header, b)
-	if err := checkPacketLength(&p.Header, len(b)); err != nil {
-		return err
-	}
-	n := headerSize
-	copy(p.OriginTimestamp.Seconds[:], b[n:]) //uint48
-	p.OriginTimestamp.Nanoseconds = binary.BigEndian.Uint32(b[n+6:])
-	p.CurrentUTCOffset = int16(binary.BigEndian.Uint16(b[n+10:]))
-	p.Reserved = b[n+12]
-	p.GrandmasterPriority1 = b[n+13]
-	p.GrandmasterClockQuality.ClockClass = ClockClass(b[n+14])
-	p.GrandmasterClockQuality.ClockAccuracy = ClockAccuracy(b[n+15])
-	p.GrandmasterClockQuality.OffsetScaledLogVariance = binary.BigEndian.Uint16(b[n+16:])
-	p.GrandmasterPriority2 = b[n+18]
-	p.GrandmasterIdentity = ClockIdentity(binary.BigEndian.Uint64(b[n+19:]))
-	p.StepsRemoved = binary.BigEndian.Uint16(b[n+27:])
-	p.TimeSource = TimeSource(b[n+29])
-	pos := n + 30
-	// unmarshal TLVs if present
-	var err error
-	p.TLVs, err = readTLVs(p.TLVs, int(p.MessageLength)-pos, b[pos:])
-	if err != nil {
-		return err
-	}
-	return nil
-}
+func (p *Announce) UnmarshalBinary(b []byte) error { _ = "STUB: not implemented"; return nil }
+
+//uint48
+
+// unmarshal TLVs if present
 
 // MarshalBinary converts packet to []bytes
-func (p *Announce) MarshalBinary() ([]byte, error) {
-	buf := make([]byte, 508)
-	n, err := p.MarshalBinaryTo(buf)
-	return buf[:n], err
-}
+func (p *Announce) MarshalBinary() ([]byte, error) { _ = "STUB: not implemented"; return nil, nil }
 
 // SyncDelayReqBody Table 44 Sync and Delay_Req message fields
 type SyncDelayReqBody struct {
@@ -267,41 +174,19 @@ type SyncDelayReq struct {
 
 // MarshalBinaryTo marshals bytes to SyncDelayReq
 func (p *SyncDelayReq) MarshalBinaryTo(b []byte) (int, error) {
-	if len(b) < headerSize+10 {
-		return 0, fmt.Errorf("not enough buffer to write SyncDelayReq")
-	}
-	n := headerMarshalBinaryTo(&p.Header, b)
-	copy(b[n:], p.OriginTimestamp.Seconds[:]) //uint48
-	binary.BigEndian.PutUint32(b[n+6:], p.OriginTimestamp.Nanoseconds)
-	pos := n + 10
-	tlvLen, err := writeTLVs(p.TLVs, b[pos:])
-	return pos + tlvLen, err
+	_ = "STUB: not implemented"
+	return 0, nil
 }
+
+//uint48
 
 // MarshalBinary converts packet to []bytes
-func (p *SyncDelayReq) MarshalBinary() ([]byte, error) {
-	buf := make([]byte, 64)
-	n, err := p.MarshalBinaryTo(buf)
-	return buf[:n], err
-}
+func (p *SyncDelayReq) MarshalBinary() ([]byte, error) { _ = "STUB: not implemented"; return nil, nil }
 
 // UnmarshalBinary unmarshals bytes to SyncDelayReq
-func (p *SyncDelayReq) UnmarshalBinary(b []byte) error {
-	if len(b) < headerSize+10 {
-		return fmt.Errorf("not enough data to decode SyncDelayReq")
-	}
-	unmarshalHeader(&p.Header, b)
-	if err := checkPacketLength(&p.Header, len(b)); err != nil {
-		return err
-	}
-	copy(p.OriginTimestamp.Seconds[:], b[headerSize:]) //uint48
-	p.OriginTimestamp.Nanoseconds = binary.BigEndian.Uint32(b[headerSize+6:])
+func (p *SyncDelayReq) UnmarshalBinary(b []byte) error { _ = "STUB: not implemented"; return nil }
 
-	pos := headerSize + 10
-	var err error
-	p.TLVs, err = readTLVs(p.TLVs, int(p.MessageLength)-pos, b[pos:])
-	return err
-}
+//uint48
 
 // FollowUpBody Table 45 Follow_Up message fields
 type FollowUpBody struct {
@@ -315,36 +200,17 @@ type FollowUp struct {
 }
 
 // MarshalBinaryTo marshals bytes to FollowUp
-func (p *FollowUp) MarshalBinaryTo(b []byte) (int, error) {
-	if len(b) < headerSize+10 {
-		return 0, fmt.Errorf("not enough buffer to write FollowUp")
-	}
-	n := headerMarshalBinaryTo(&p.Header, b)
-	copy(b[n:], p.PreciseOriginTimestamp.Seconds[:]) //uint48
-	binary.BigEndian.PutUint32(b[n+6:], p.PreciseOriginTimestamp.Nanoseconds)
-	return n + 10, nil
-}
+func (p *FollowUp) MarshalBinaryTo(b []byte) (int, error) { _ = "STUB: not implemented"; return 0, nil }
+
+//uint48
 
 // MarshalBinary converts packet to []bytes
-func (p *FollowUp) MarshalBinary() ([]byte, error) {
-	buf := make([]byte, 44)
-	n, err := p.MarshalBinaryTo(buf)
-	return buf[:n], err
-}
+func (p *FollowUp) MarshalBinary() ([]byte, error) { _ = "STUB: not implemented"; return nil, nil }
 
 // UnmarshalBinary unmarshals bytes to FollowUp
-func (p *FollowUp) UnmarshalBinary(b []byte) error {
-	if len(b) < headerSize+10 {
-		return fmt.Errorf("not enough data to decode FollowUp")
-	}
-	unmarshalHeader(&p.Header, b)
-	if err := checkPacketLength(&p.Header, len(b)); err != nil {
-		return err
-	}
-	copy(p.PreciseOriginTimestamp.Seconds[:], b[headerSize:]) //uint48
-	p.PreciseOriginTimestamp.Nanoseconds = binary.BigEndian.Uint32(b[headerSize+6:])
-	return nil
-}
+func (p *FollowUp) UnmarshalBinary(b []byte) error { _ = "STUB: not implemented"; return nil }
+
+//uint48
 
 // DelayRespBody Table 46 Delay_Resp message fields
 type DelayRespBody struct {
@@ -360,39 +226,19 @@ type DelayResp struct {
 
 // MarshalBinaryTo marshals bytes to DelayResp
 func (p *DelayResp) MarshalBinaryTo(b []byte) (int, error) {
-	if len(b) < headerSize+20 {
-		return 0, fmt.Errorf("not enough buffer to write DelayResp")
-	}
-	n := headerMarshalBinaryTo(&p.Header, b)
-	copy(b[n:], p.ReceiveTimestamp.Seconds[:]) //uint48
-	binary.BigEndian.PutUint32(b[n+6:], p.ReceiveTimestamp.Nanoseconds)
-	binary.BigEndian.PutUint64(b[n+10:], uint64(p.RequestingPortIdentity.ClockIdentity))
-	binary.BigEndian.PutUint16(b[n+18:], p.RequestingPortIdentity.PortNumber)
-	return n + 20, nil
+	_ = "STUB: not implemented"
+	return 0, nil
 }
+
+//uint48
 
 // MarshalBinary converts packet to []bytes
-func (p *DelayResp) MarshalBinary() ([]byte, error) {
-	buf := make([]byte, 54)
-	n, err := p.MarshalBinaryTo(buf)
-	return buf[:n], err
-}
+func (p *DelayResp) MarshalBinary() ([]byte, error) { _ = "STUB: not implemented"; return nil, nil }
 
 // UnmarshalBinary unmarshals bytes to DelayResp
-func (p *DelayResp) UnmarshalBinary(b []byte) error {
-	if len(b) < headerSize+20 {
-		return fmt.Errorf("not enough data to decode DelayResp")
-	}
-	unmarshalHeader(&p.Header, b)
-	if err := checkPacketLength(&p.Header, len(b)); err != nil {
-		return err
-	}
-	copy(p.ReceiveTimestamp.Seconds[:], b[headerSize:]) //uint48
-	p.ReceiveTimestamp.Nanoseconds = binary.BigEndian.Uint32(b[headerSize+6:])
-	p.RequestingPortIdentity.ClockIdentity = ClockIdentity(binary.BigEndian.Uint64(b[headerSize+10:]))
-	p.RequestingPortIdentity.PortNumber = binary.BigEndian.Uint16(b[headerSize+18:])
-	return nil
-}
+func (p *DelayResp) UnmarshalBinary(b []byte) error { _ = "STUB: not implemented"; return nil }
+
+//uint48
 
 // PDelayReqBody Table 47 Pdelay_Req message fields
 type PDelayReqBody struct {
@@ -432,66 +278,27 @@ type PDelayRespFollowUp struct {
 
 // ReqPDelay builds a Pdelay_Req packet
 func ReqPDelay(clockID ClockIdentity, portID uint16, seq uint16) *PDelayReq {
-	return &PDelayReq{
-		Header: Header{
-			SdoIDAndMsgType: NewSdoIDAndMsgType(MessagePDelayReq, 0),
-			Version:         Version,
-			SequenceID:      seq,
-			MessageLength:   headerSize + uint16(binary.Size(PDelayReqBody{})), //#nosec G115
-			FlagField:       0,
-			SourcePortIdentity: PortIdentity{
-				PortNumber:    portID,
-				ClockIdentity: clockID,
-			},
-			LogMessageInterval: 0x7f,
-		},
-		PDelayReqBody: PDelayReqBody{},
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
+
+//#nosec G115
 
 // RespPDelay builds a Pdelay_Resp packet
 func RespPDelay(clockID ClockIdentity, portID uint16, seq uint16, reqReceiptTS Timestamp, reqPortID PortIdentity) *PDelayResp {
-	return &PDelayResp{
-		Header: Header{
-			SdoIDAndMsgType: NewSdoIDAndMsgType(MessagePDelayResp, 0),
-			Version:         Version,
-			SequenceID:      seq,
-			MessageLength:   headerSize + uint16(binary.Size(PDelayRespBody{})), //#nosec G115
-			FlagField:       FlagTwoStep,
-			SourcePortIdentity: PortIdentity{
-				PortNumber:    portID,
-				ClockIdentity: clockID,
-			},
-			LogMessageInterval: 0x7f,
-		},
-		PDelayRespBody: PDelayRespBody{
-			RequestReceiptTimestamp: reqReceiptTS,
-			RequestingPortIdentity:  reqPortID,
-		},
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
+
+//#nosec G115
 
 // RespFollowUpPDelay builds a Pdelay_Resp_Follow_Up packet
 func RespFollowUpPDelay(clockID ClockIdentity, portID uint16, seq uint16, respOriginTS Timestamp, reqPortID PortIdentity) *PDelayRespFollowUp {
-	return &PDelayRespFollowUp{
-		Header: Header{
-			SdoIDAndMsgType: NewSdoIDAndMsgType(MessagePDelayRespFollowUp, 0),
-			Version:         Version,
-			SequenceID:      seq,
-			MessageLength:   headerSize + uint16(binary.Size(PDelayRespFollowUpBody{})), //#nosec G115
-			FlagField:       0,
-			SourcePortIdentity: PortIdentity{
-				PortNumber:    portID,
-				ClockIdentity: clockID,
-			},
-			LogMessageInterval: 0x7f,
-		},
-		PDelayRespFollowUpBody: PDelayRespFollowUpBody{
-			ResponseOriginTimestamp: respOriginTS,
-			RequestingPortIdentity:  reqPortID,
-		},
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
+
+//#nosec G115
 
 // Packet is an interface to abstract all different packets
 type Packet interface {
@@ -506,78 +313,27 @@ type BinaryMarshalerTo interface {
 
 // BytesTo marshalls packets that support this optimized marshalling into []byte
 func BytesTo(p BinaryMarshalerTo, buf []byte) (int, error) {
-	n, err := p.MarshalBinaryTo(buf)
-	if err != nil {
-		return 0, err
-	}
-	// add two zero bytes
-	buf[n] = 0x0
-	buf[n+1] = 0x0
-	return n + 2, nil
+	_ = "STUB: not implemented"
+	return 0, nil
 }
+
+// add two zero bytes
 
 // Bytes converts any packet to []bytes
 func Bytes(p Packet) ([]byte, error) {
+	_ = "STUB: not implemented"
 	// interface smuggling
-	if pp, ok := p.(encoding.BinaryMarshaler); ok {
-		b, err := pp.MarshalBinary()
-		return append(b, twoZeros...), err
-	}
-	var bytes bytes.Buffer
-	err := binary.Write(&bytes, binary.BigEndian, p)
-	if err != nil {
-		return nil, err
-	}
-	err = binary.Write(&bytes, binary.BigEndian, twoZeros)
-	return bytes.Bytes(), err
+	return nil, nil
 }
 
 // FromBytes parses []byte into any packet
 func FromBytes(rawBytes []byte, p Packet) error {
+	_ = "STUB: not implemented"
 	// interface smuggling
-	if pp, ok := p.(encoding.BinaryUnmarshaler); ok {
-		return pp.UnmarshalBinary(rawBytes)
-	}
-	reader := bytes.NewReader(rawBytes)
-	return binary.Read(reader, binary.BigEndian, p)
+	return nil
 }
 
 // DecodePacket provides single entry point to try and decode any []bytes to PTPv2 packet.
 // It can be used for easy integration with anything that provides UDP packet payload as bytes.
 // Resulting Packet user can then either switch based on MessageType(), or just with type switch.
-func DecodePacket(b []byte) (Packet, error) {
-	r := bytes.NewReader(b)
-	head := &Header{}
-	if err := binary.Read(r, binary.BigEndian, head); err != nil {
-		return nil, err
-	}
-	msgType := head.MessageType()
-	var p Packet
-	switch msgType {
-	case MessageSync, MessageDelayReq:
-		p = &SyncDelayReq{}
-	case MessagePDelayReq:
-		p = &PDelayReq{}
-	case MessagePDelayResp:
-		p = &PDelayResp{}
-	case MessageFollowUp:
-		p = &FollowUp{}
-	case MessageDelayResp:
-		p = &DelayResp{}
-	case MessagePDelayRespFollowUp:
-		p = &PDelayRespFollowUp{}
-	case MessageAnnounce:
-		p = &Announce{}
-	case MessageSignaling:
-		p = &Signaling{}
-	case MessageManagement:
-		return decodeMgmtPacket(b)
-	default:
-		return nil, fmt.Errorf("unsupported type %s", msgType)
-	}
-
-	if err := FromBytes(b, p); err != nil {
-		return nil, err
-	}
-	return p, nil
-}
+func DecodePacket(b []byte) (Packet, error) { _ = "STUB: not implemented"; return *new(Packet), nil }

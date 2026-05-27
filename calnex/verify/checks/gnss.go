@@ -18,10 +18,6 @@ package checks
 
 import (
 	"context"
-	"fmt"
-	"time"
-
-	"github.com/facebook/time/calnex/api"
 )
 
 // GNSS check
@@ -31,28 +27,18 @@ type GNSS struct {
 
 // Name returns the name of the check
 func (p *GNSS) Name() string {
-	return "GNSS"
+	_ = "STUB: not implemented"
+
+	// Run executes the check
+	return ""
 }
 
-// Run executes the check
-func (p *GNSS) Run(target string, insecureTLS bool) error {
-	api := api.NewAPI(target, insecureTLS, 10*time.Second)
-
-	g, err := api.GnssStatus()
-	if err != nil {
-		return err
-	}
-
-	if g.LockedSatellites < 4 {
-		return fmt.Errorf("gnss: not enough satellites")
-	}
-
-	return nil
-}
+func (p *GNSS) Run(target string, insecureTLS bool) error { _ = "STUB: not implemented"; return nil }
 
 // Remediate the check
 func (p *GNSS) Remediate(ctx context.Context) (string, error) {
-	return p.Remediation.Remediate(ctx)
+	_ = "STUB: not implemented"
+	return "", nil
 }
 
 // GNSSRemediation is an open source remediation for GNSS check
@@ -60,5 +46,6 @@ type GNSSRemediation struct{}
 
 // Remediate remediates the GNSS check failure
 func (a GNSSRemediation) Remediate(_ context.Context) (string, error) {
-	return "Check antenna cabling", nil
+	_ = "STUB: not implemented"
+	return "", nil
 }

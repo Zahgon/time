@@ -17,52 +17,15 @@ limitations under the License.
 package cmd
 
 import (
-	"fmt"
 	"time"
 
-	"github.com/facebook/time/phc/unix"
 	"github.com/spf13/cobra"
 )
 
-func getRawMonotonic() float64 {
-	var ts unix.Timespec
-	_ = unix.ClockGettime(unix.CLOCK_MONOTONIC_RAW, &ts)
-	return float64(ts.Sec) + float64(ts.Nsec)/float64(1e9)
-}
+func getRawMonotonic() float64 { _ = "STUB: not implemented"; return 0 }
 
 // track reports wall time / mono time difference on stdout
-func track(interval time.Duration) {
-	fmt.Println("Wall timestamp\t\t\tWall difference\tMono difference\tMono raw diff\tOffset mono\tOffset mono raw")
-	startTime := time.Now()
-	rawStart := getRawMonotonic()
-
-	var prevWallElapsed time.Duration
-	var prevMonoElapsed time.Duration
-	for {
-		now := time.Now()
-		nowMonotonic := getRawMonotonic()
-
-		wallElapsed := now.Truncate(0).Sub(startTime.Truncate(0))
-		monoElapsed := now.Sub(startTime)
-		wallElapsedS := float64(wallElapsed) / float64(time.Second)
-		monoElapsedS := float64(monoElapsed) / float64(time.Second)
-		monoRawElapsedS := nowMonotonic - rawStart
-		offsetMonoUs := float64(wallElapsed-monoElapsed) / float64(time.Microsecond)
-		offsetMonoRawUs := float64(wallElapsed)/float64(time.Microsecond) - monoRawElapsedS*float64(1e6)
-		fmt.Printf("[%s]\t%.7fs\t%.7fs\t%.7fs\t%.2fus\t\t%.2fus\n", now.Format(time.RFC3339), wallElapsedS, monoElapsedS, monoRawElapsedS, offsetMonoUs, offsetMonoRawUs)
-
-		if (prevWallElapsed != 0) && int64(wallElapsed-prevWallElapsed) < 1000*int64(time.Millisecond) {
-			fmt.Println("^^^ BANG! Wall time goes back")
-		}
-		if (prevMonoElapsed != 0) && int64(monoElapsed-prevMonoElapsed) < 1000*int64(time.Millisecond) {
-			fmt.Println("^^^ BANG! Monotonic time goes back")
-		}
-		prevWallElapsed = wallElapsed
-		prevMonoElapsed = monoElapsed
-
-		time.Sleep(interval)
-	}
-}
+func track(interval time.Duration) { _ = "STUB: not implemented"; return }
 
 var trackInterval time.Duration
 

@@ -18,16 +18,9 @@ package api
 
 import (
 	"bytes"
-	"crypto/tls"
-	"encoding/csv"
-	"encoding/json"
 	"errors"
-	"fmt"
-	"io"
 	"net/http"
 	"os"
-	"path"
-	"strings"
 	"time"
 
 	"github.com/go-ini/ini"
@@ -331,68 +324,34 @@ var channelFromInt = map[int]Channel{
 }
 
 // ChannelFromInt returns channel from int
-func ChannelFromInt(value int) (*Channel, error) {
-	c, ok := channelFromInt[value]
-	if !ok {
-		return nil, ErrBadChannel
-	}
-	return &c, nil
-}
+func ChannelFromInt(value int) (*Channel, error) { _ = "STUB: not implemented"; return nil, nil }
 
 // ChannelFromString returns channel from string
-func ChannelFromString(value string) (*Channel, error) {
-	c := Channel(strings.ToUpper(value))
-	if _, ok := channelCalnexToInt[c]; !ok {
-		return nil, ErrBadChannel
-	}
-	return &c, nil
-}
+func ChannelFromString(value string) (*Channel, error) { _ = "STUB: not implemented"; return nil, nil }
 
 // UnmarshalText channel from string version
-func (c *Channel) UnmarshalText(value []byte) error {
-	channel, err := ChannelFromString(string(value))
-	if err != nil {
-		return err
-	}
-	*c = *channel
-	return nil
-}
+func (c *Channel) UnmarshalText(value []byte) error { _ = "STUB: not implemented"; return nil }
 
 // Calnex returns calnex friendly channel name like 1 or 7
-func (c Channel) Calnex() int {
-	return channelCalnexToInt[c]
-}
+func (c Channel) Calnex() int { _ = "STUB: not implemented"; return 0 }
 
 // CalnexAPI returns channel name in API format like "ch2"
-func (c Channel) CalnexAPI() string {
-	return fmt.Sprintf("ch%d", c.Calnex())
-}
+func (c Channel) CalnexAPI() string { _ = "STUB: not implemented"; return "" }
 
 // Set Channel to Channels
-func (cs *Channels) Set(channel string) error {
-	c, err := ChannelFromString(channel)
-	if err != nil {
-		return err
-	}
-	*cs = append(*cs, *c)
-	return nil
-}
+func (cs *Channels) Set(channel string) error { _ = "STUB: not implemented"; return nil }
 
 // String returns all channels
-func (cs *Channels) String() string {
-	channels := make([]string, 0, len(*cs))
-	for _, c := range *cs {
-		channels = append(channels, string(c))
-	}
-	return strings.Join(channels, ", ")
-}
+func (cs *Channels) String() string { _ = "STUB: not implemented"; return "" }
 
 // Type is required by the cobra.Value interface
 func (cs *Channels) Type() string {
-	return "channel"
+	_ = "STUB: not implemented"
+
+	// Probe is a Calnex probe protocol
+	return ""
 }
 
-// Probe is a Calnex probe protocol
 type Probe string
 
 // Probe numbers by calnex
@@ -427,47 +386,22 @@ var probeToServerType = map[Probe]string{
 var ErrInternalError = errors.New("500 Internal server error")
 
 // ProbeFromString returns Channel object from String version
-func ProbeFromString(value string) (*Probe, error) {
-	p := Probe(strings.ToUpper(value))
-	if _, ok := probeToCalnexName[p]; !ok {
-		return nil, errBadProbe
-	}
-	return &p, nil
-}
+func ProbeFromString(value string) (*Probe, error) { _ = "STUB: not implemented"; return nil, nil }
 
 // ProbeFromCalnex returns Channel object from String version
-func ProbeFromCalnex(calnex string) (*Probe, error) {
-	p, ok := probeCalnexAPIToProbe[calnex]
-	if !ok {
-		return nil, errBadProbe
-	}
-	return &p, nil
-}
+func ProbeFromCalnex(calnex string) (*Probe, error) { _ = "STUB: not implemented"; return nil, nil }
 
 // UnmarshalText probe from string version
-func (p *Probe) UnmarshalText(value []byte) error {
-	pr, err := ProbeFromString(string(value))
-	if err != nil {
-		return err
-	}
-	*p = *pr
-	return nil
-}
+func (p *Probe) UnmarshalText(value []byte) error { _ = "STUB: not implemented"; return nil }
 
 // CalnexAPI returns probe name (lower case)
-func (p Probe) CalnexAPI() string {
-	return strings.ToLower(string(p))
-}
+func (p Probe) CalnexAPI() string { _ = "STUB: not implemented"; return "" }
 
 // ServerType returns server type like "server_ip" or "master_ip"
-func (p Probe) ServerType() string {
-	return probeToServerType[p]
-}
+func (p Probe) ServerType() string { _ = "STUB: not implemented"; return "" }
 
 // CalnexName returns Calnex Name like "PTP slave" or "NTP client"
-func (p Probe) CalnexName() string {
-	return probeToCalnexName[p]
-}
+func (p Probe) CalnexName() string { _ = "STUB: not implemented"; return "" }
 
 const (
 	// measureURL is a base URL for to the measurement API
@@ -505,541 +439,128 @@ var (
 	errAPI        = errors.New("invalid response from API")
 )
 
-func parseResponse(response string) (string, error) {
-	s := strings.Split(strings.TrimSuffix(response, "\n"), "=")
-	if len(s) != 2 {
-		return "", errAPI
-	}
-
-	return s[1], nil
-}
+func parseResponse(response string) (string, error) { _ = "STUB: not implemented"; return "", nil }
 
 // NewAPI returns an pointer of API struct with default values.
 func NewAPI(source string, insecureTLS bool, timeout time.Duration) *API {
-	return &API{
-		Client: &http.Client{
-			Transport: &http.Transport{
-				TLSClientConfig: &tls.Config{InsecureSkipVerify: insecureTLS},
-			},
-			Timeout: timeout,
-		},
-		source: source,
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // FetchCsv takes channel name (like 1, 2, c, d)
 // it returns list of CSV lines which is []string
 func (a *API) FetchCsv(channel Channel, allData bool) ([][]string, error) {
-	url := fmt.Sprintf(dataURL, a.source, channel, MeasureChannelDatatypeMap[channel], allData)
-	resp, err := a.Client.Get(url)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		return nil, errors.New(http.StatusText(resp.StatusCode))
-	}
-
-	b, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return nil, err
-	}
-
-	// Check for empty response
-	r := &Result{}
-	if err = json.Unmarshal(b, r); err == nil {
-		return nil, errors.New(r.Message)
-	}
-
-	var res [][]string
-	csvReader := csv.NewReader(bytes.NewReader(b))
-	csvReader.Comment = '#'
-	for {
-		csvLine, err := csvReader.Read()
-		if err != nil {
-			if errors.Is(err, io.EOF) {
-				break
-			}
-			return nil, fmt.Errorf("failed to parse csv for data from channel %s: %w", channel, err)
-		}
-		res = append(res, csvLine)
-	}
-	return res, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
+
+// Check for empty response
 
 // FetchChannelProbe returns monitored protocol of the channel
 func (a *API) FetchChannelProbe(channel Channel) (*Probe, error) {
-	pth := path.Join(channel.CalnexAPI(), "ptp_synce", "mode", "probe_type")
-	if MeasureChannelDatatypeMap[channel] == TE {
-		pth = path.Join(channel.CalnexAPI(), "signal_type")
-	}
-	url := fmt.Sprintf(measureURL, a.source, pth)
-
-	resp, err := a.Client.Get(url)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		return nil, errors.New(http.StatusText(resp.StatusCode))
-	}
-
-	b, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return nil, err
-	}
-
-	probe, err := parseResponse(string(b))
-	if err != nil {
-		return nil, err
-	}
-	p, err := ProbeFromCalnex(probe)
-	return p, err
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // FetchChannelTarget returns the measure target of the server monitored on the channel
 func (a *API) FetchChannelTarget(channel Channel, probe Probe) (string, error) {
-	pth := path.Join(channel.CalnexAPI(), "ptp_synce", probe.CalnexAPI(), probe.ServerType())
-	if MeasureChannelDatatypeMap[channel] == TE {
-		pth = path.Join(channel.CalnexAPI(), probe.ServerType())
-	}
-	url := fmt.Sprintf(measureURL, a.source, pth)
-	resp, err := a.Client.Get(url)
-	if err != nil {
-		return "", err
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		return "", errors.New(http.StatusText(resp.StatusCode))
-	}
-
-	b, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return "", err
-	}
-
-	return parseResponse(string(b))
+	_ = "STUB: not implemented"
+	return "", nil
 }
 
 // FetchUsedChannels returns list of channels in use
-func (a *API) FetchUsedChannels() ([]Channel, error) {
-	channels := []Channel{}
-	f, err := a.FetchSettings()
-	if err != nil {
-		return channels, err
-	}
-	for ch := range MeasureChannelDatatypeMap {
-		chInstalled := f.Section("measure").Key(fmt.Sprintf("%s\\installed", ch.CalnexAPI())).String()
-		if chInstalled != "1" {
-			continue
-		}
-
-		chStatus := f.Section("measure").Key(fmt.Sprintf("%s\\used", ch.CalnexAPI())).String()
-		if chStatus == "Yes" {
-			channels = append(channels, ch)
-		}
-	}
-	return channels, err
-}
+func (a *API) FetchUsedChannels() ([]Channel, error) { _ = "STUB: not implemented"; return nil, nil }
 
 // FetchSettings returns the calnex settings
-func (a *API) FetchSettings() (*ini.File, error) {
-	url := fmt.Sprintf(getSettingsURL, a.source)
-	resp, err := a.Client.Get(url)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		return nil, errors.New(http.StatusText(resp.StatusCode))
-	}
-
-	return ini.Load(resp.Body)
-}
+func (a *API) FetchSettings() (*ini.File, error) { _ = "STUB: not implemented"; return nil, nil }
 
 // FetchStatus returns the calnex status
-func (a *API) FetchStatus() (*Status, error) {
-	url := fmt.Sprintf(getStatusURL, a.source)
-	resp, err := a.Client.Get(url)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		return nil, errors.New(http.StatusText(resp.StatusCode))
-	}
-
-	s := &Status{}
-	if err = json.NewDecoder(resp.Body).Decode(s); err != nil {
-		return nil, err
-	}
-
-	return s, nil
-}
+func (a *API) FetchStatus() (*Status, error) { _ = "STUB: not implemented"; return nil, nil }
 
 // FetchInstrumentStatus returns the calnex instrument status
 func (a *API) FetchInstrumentStatus() (*InstrumentStatus, error) {
-	url := fmt.Sprintf(instrumentStatusURL, a.source)
-	resp, err := a.Client.Get(url)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		return nil, errors.New(http.StatusText(resp.StatusCode))
-	}
-	i := &InstrumentStatus{}
-	if err = json.NewDecoder(resp.Body).Decode(i); err != nil {
-		return nil, err
-	}
-	return i, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // FetchProblemReport saves a problem report
 func (a *API) FetchProblemReport(dir string) (string, error) {
-	url := fmt.Sprintf(getProblemReportURL, a.source)
-	resp, err := a.Client.Get(url)
-	if err != nil {
-		return "", err
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		return "", errors.New(http.StatusText(resp.StatusCode))
-	}
-
-	// calnex_problem_report_2021-12-07_10-42-26.tar
-	reportFileName := path.Join(dir, fmt.Sprintf("calnex_problem_report_%s.tar", time.Now().Format("2006-01-02_15-04-05")))
-	reportF, err := os.Create(reportFileName)
-	if err != nil {
-		return "", err
-	}
-	defer reportF.Close()
-
-	_, err = io.Copy(reportF, resp.Body)
-	if err != nil {
-		return "", err
-	}
-
-	return reportFileName, nil
+	_ = "STUB: not implemented"
+	return "", nil
 }
+
+// calnex_problem_report_2021-12-07_10-42-26.tar
 
 // FetchVersion returns current Firmware Version
-func (a *API) FetchVersion() (*Version, error) {
-	url := fmt.Sprintf(versionURL, a.source)
-	resp, err := a.Client.Get(url)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		return nil, errors.New(http.StatusText(resp.StatusCode))
-	}
-
-	v := &Version{}
-	if err = json.NewDecoder(resp.Body).Decode(v); err != nil {
-		return nil, err
-	}
-
-	return v, nil
-}
+func (a *API) FetchVersion() (*Version, error) { _ = "STUB: not implemented"; return nil, nil }
 
 // PushVersion uploads a new Firmware Version to the device
-func (a *API) PushVersion(path string) (*Result, error) {
-	fw, err := os.Open(path)
-	if err != nil {
-		return nil, err
-	}
-	defer fw.Close()
-
-	url := fmt.Sprintf(firmwareURL, a.source)
-	r, err := a.postFile(url, fw)
-	return r, err
-}
+func (a *API) PushVersion(path string) (*Result, error) { _ = "STUB: not implemented"; return nil, nil }
 
 // PushCert uploads a new Certificate to the device
-func (a *API) PushCert(cert []byte) (*Result, error) {
-	url := fmt.Sprintf(certificateURL, a.source)
-	buf := bytes.NewBuffer(cert)
-
-	r, err := a.post(url, buf)
-	return r, err
-}
+func (a *API) PushCert(cert []byte) (*Result, error) { _ = "STUB: not implemented"; return nil, nil }
 
 // PushLicense uploads a new license to the device
-func (a *API) PushLicense(path string) (*Result, error) {
-	license, err := os.Open(path)
-	if err != nil {
-		return nil, err
-	}
-	defer license.Close()
-
-	url := fmt.Sprintf(licenseURL, a.source)
-	buf := &bytes.Buffer{}
-	_, err = buf.ReadFrom(license)
-
-	if err != nil {
-		return nil, err
-	}
-
-	r, err := a.post(url, buf)
-	return r, err
-}
+func (a *API) PushLicense(path string) (*Result, error) { _ = "STUB: not implemented"; return nil, nil }
 
 // PushSettings pushes the calnex settings
-func (a *API) PushSettings(f *ini.File) error {
-	buf, err := ToBuffer(f)
-	if err != nil {
-		return err
-	}
-	url := fmt.Sprintf(setSettingsURL, a.source)
-
-	_, err = a.post(url, buf)
-	return err
-}
+func (a *API) PushSettings(f *ini.File) error { _ = "STUB: not implemented"; return nil }
 
 func (a *API) postFile(url string, content *os.File) (*Result, error) {
-	req, err := http.NewRequest(http.MethodPost, url, content)
-	if err != nil {
-		return nil, err
-	}
-	fi, err := content.Stat()
-	if err != nil {
-		return nil, err
-	}
-	req.ContentLength = fi.Size()
-	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-	req.Body = io.NopCloser(content)
-	req.GetBody = func() (io.ReadCloser, error) { return io.NopCloser(content), nil }
-
-	resp, err := a.Client.Do(req)
-	if err != nil {
-		return nil, fmt.Errorf("failed to send post request with firmware: %w, %s", err, resp.Status)
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode == http.StatusInternalServerError {
-		return nil, ErrInternalError
-	}
-
-	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("failed to upload firmware: %s", resp.Status)
-	}
-
-	r := &Result{}
-	if err = json.NewDecoder(resp.Body).Decode(r); err != nil {
-		s, err := io.ReadAll(resp.Body)
-		if err != nil {
-			return nil, fmt.Errorf("failed to read response: %w", err)
-		}
-		return nil, fmt.Errorf("failed to decode response, body: %s, err: %w", string(s), err)
-	}
-
-	if !r.Result {
-		return nil, errors.New(r.Message)
-	}
-
-	return r, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 func (a *API) post(url string, content *bytes.Buffer) (*Result, error) {
+	_ = "STUB: not implemented"
 	// content must be a bytes.Buffer or anything which supports .Len()
 	// Otherwise Content-Length will not be set.
-	resp, err := a.Client.Post(url, "application/x-www-form-urlencoded", content)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode == http.StatusInternalServerError {
-		return nil, ErrInternalError
-	}
-	r := &Result{}
-	if err = json.NewDecoder(resp.Body).Decode(r); err != nil {
-		return nil, err
-	}
-
-	if resp.StatusCode != http.StatusOK {
-		return r, errors.New(http.StatusText(resp.StatusCode))
-	}
-
-	if !r.Result {
-		return nil, errors.New(r.Message)
-	}
-
-	return r, nil
+	return nil, nil
 }
 
-func (a *API) get(path string) error {
-	url := fmt.Sprintf(path, a.source)
-	resp, err := a.Client.Get(url)
-	if err != nil {
-		return err
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode == http.StatusInternalServerError {
-		return ErrInternalError
-	}
-
-	if resp.StatusCode != http.StatusOK {
-		return errors.New(http.StatusText(resp.StatusCode))
-	}
-
-	r := &Result{}
-	if err = json.NewDecoder(resp.Body).Decode(r); err != nil {
-		return err
-	}
-
-	if !r.Result {
-		return errors.New(r.Message)
-	}
-
-	return nil
-}
+func (a *API) get(path string) error { _ = "STUB: not implemented"; return nil }
 
 // StartMeasure starts measurement
-func (a *API) StartMeasure() error {
-	return a.get(startMeasure)
-}
+func (a *API) StartMeasure() error { _ = "STUB: not implemented"; return nil }
 
 // StopMeasure stops measurement
-func (a *API) StopMeasure() error {
-	return a.get(stopMeasure)
-}
+func (a *API) StopMeasure() error { _ = "STUB: not implemented"; return nil }
 
 // ClearDevice clears device data
 func (a *API) ClearDevice() error {
+	_ = "STUB: not implemented"
 	// check measurement status
-	status, err := a.FetchStatus()
-
-	if err == nil && status.MeasurementActive {
-		// stop measurement if possible
-		_ = a.StopMeasure()
-	}
-	return a.get(clearDeviceURL)
+	return nil
 }
+
+// stop measurement if possible
 
 // Reboot the device
 func (a *API) Reboot() error {
+	_ = "STUB: not implemented"
 	// check measurement status
-	status, err := a.FetchStatus()
-
-	if err == nil && status.MeasurementActive {
-		// stop measurement if possible
-		_ = a.StopMeasure()
-	}
-	return a.get(rebootURL)
+	return nil
 }
+
+// stop measurement if possible
 
 // GnssStatus returns current GNSS status
-func (a *API) GnssStatus() (*GNSS, error) {
-	url := fmt.Sprintf(gnssURL, a.source)
-	resp, err := a.Client.Get(url)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		return nil, errors.New(http.StatusText(resp.StatusCode))
-	}
-
-	g := &GNSS{}
-	if err = json.NewDecoder(resp.Body).Decode(g); err != nil {
-		return nil, err
-	}
-
-	return g, nil
-}
+func (a *API) GnssStatus() (*GNSS, error) { _ = "STUB: not implemented"; return nil, nil }
 
 // PowerSupplyStatus returns current PSU status
 func (a *API) PowerSupplyStatus() (*PowerSupplyStatus, error) {
-	url := fmt.Sprintf(powerSupplyURL, a.source)
-	resp, err := a.Client.Get(url)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		return nil, errors.New(http.StatusText(resp.StatusCode))
-	}
-
-	p := &PowerSupplyStatus{}
-	if err = json.NewDecoder(resp.Body).Decode(p); err != nil {
-		return nil, err
-	}
-
-	return p, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // FetchUptime returns uptime of the device
-func (a *API) FetchUptime() (*Uptime, error) {
-	url := fmt.Sprintf(uptimeURL, a.source)
-	resp, err := a.Client.Get(url)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		return nil, errors.New(http.StatusText(resp.StatusCode))
-	}
-
-	u := &Uptime{}
-	if err = json.NewDecoder(resp.Body).Decode(u); err != nil {
-		return nil, err
-	}
-
-	return u, nil
-}
+func (a *API) FetchUptime() (*Uptime, error) { _ = "STUB: not implemented"; return nil, nil }
 
 // FetchSystemMonitor returns system monitor data
 func (a *API) FetchSystemMonitor() (*SystemMonitor, error) {
-	url := fmt.Sprintf(systemMonitorURL, a.source)
-	resp, err := a.Client.Get(url)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		return nil, errors.New(http.StatusText(resp.StatusCode))
-	}
-
-	s := &SystemMonitor{}
-	if err = json.NewDecoder(resp.Body).Decode(s); err != nil {
-		return nil, err
-	}
-
-	return s, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // RBStatus returns current Rubidium clock status
-func (a *API) RBStatus() (*RBStatus, error) {
-	url := fmt.Sprintf(rbURL, a.source)
-	resp, err := a.Client.Get(url)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		return nil, errors.New(http.StatusText(resp.StatusCode))
-	}
-
-	rb := &RBStatus{}
-	if err = json.NewDecoder(resp.Body).Decode(rb); err != nil {
-		return nil, err
-	}
-
-	return rb, nil
-}
+func (a *API) RBStatus() (*RBStatus, error) { _ = "STUB: not implemented"; return nil, nil }

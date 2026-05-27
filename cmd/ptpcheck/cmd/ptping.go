@@ -17,10 +17,6 @@ limitations under the License.
 package cmd
 
 import (
-	"context"
-	"fmt"
-	"math"
-	"math/rand"
 	"net"
 	"net/netip"
 	"time"
@@ -58,13 +54,7 @@ type timestamps struct {
 	ts time.Time // software timestamp SYNC message received
 }
 
-func (t *timestamps) reset() {
-	t.t1 = time.Time{}
-	t.t2 = time.Time{}
-	t.t3 = time.Time{}
-	t.t4 = time.Time{}
-	t.ts = time.Time{}
-}
+func (t *timestamps) reset() { _ = "STUB: not implemented"; return }
 
 type ptping struct {
 	iface  string
@@ -106,101 +96,24 @@ func (p *ptping) init() error {
 }
 
 // timestamps fills timestamps
-func (p *ptping) timestamps(timeout time.Duration) error {
-	ctx, cancel := context.WithTimeout(context.Background(), timeout)
-	defer cancel()
+func (p *ptping) timestamps(timeout time.Duration) error { _ = "STUB: not implemented"; return nil }
 
-	<-ctx.Done()
-	if p.ts.t4.IsZero() {
-		return fmt.Errorf("timeout waiting")
-	}
-	return nil
-}
-
-func (p *ptping) runReader() error {
-	sync := &ptp.SyncDelayReq{}
-	buf := make([]byte, timestamp.PayloadSizeBytes)
-	oob := make([]byte, timestamp.ControlSizeBytes)
-	for {
-		bbuf, _, rxts, _ := p.eventConn.ReadPacketWithRXTimestampBuf(buf, oob)
-		msgType, err := ptp.ProbeMsgType(buf[:bbuf])
-		if err != nil {
-			return fmt.Errorf("can't read a message type")
-		}
-
-		switch msgType {
-		case ptp.MessageSync, ptp.MessageDelayReq:
-			p.ts.t2 = rxts
-			p.ts.ts = time.Now()
-			if err = ptp.FromBytes(buf[:bbuf], sync); err != nil {
-				return fmt.Errorf("reading sync msg: %w", err)
-			}
-			p.ts.t4 = sync.OriginTimestamp.Time()
-		case ptp.MessageAnnounce:
-			announce := &ptp.Announce{}
-			if err = ptp.FromBytes(buf[:bbuf], announce); err != nil {
-				return fmt.Errorf("reading announce msg: %w", err)
-			}
-			p.ts.t1 = announce.OriginTimestamp.Time()
-		default:
-			log.Infof("got unsupported packet %v:", msgType)
-		}
-	}
-}
+func (p *ptping) runReader() error { _ = "STUB: not implemented"; return nil }
 
 func ptpingOutput(count int, server string, totalRTT time.Duration, ts timestamps) {
-	fw := ts.t4.Sub(ts.t3)
-	bk := ts.t2.Sub(ts.t1)
-	netRTT := fw + bk
-	// if we didn't get a valid T1 or T2, set the reverse latency to 0 (
-	if ts.t1.IsZero() || ts.t2.IsZero() {
-		bk = 0
-	}
-	if bk == 0 {
-		fmt.Printf("%s: seq=%d net=%f (->%s + <-%f)\trtt=%s\n", server, count, math.NaN(), fw, math.NaN(), totalRTT)
-	} else {
-		fmt.Printf("%s: seq=%d net=%s (->%s + <-%s)\trtt=%s\n", server, count, netRTT, fw, bk, totalRTT)
-	}
+	_ = "STUB: not implemented"
+	return
 }
+
+// if we didn't get a valid T1 or T2, set the reverse latency to 0 (
 
 func ptpingRun(iface string, dscp int, server string, count int, timeout time.Duration) error {
-	var err error
-	p := &ptping{
-		iface: iface,
-		dscp:  dscp,
-	}
-
-	p.target, err = client.LookupNetIP(server)
-	if err != nil {
-		return err
-	}
-
-	if err = p.init(); err != nil {
-		return err
-	}
-	// We want to avoid first 10 which may be used by other tools.
-	// Intn(65524) will generate a random number between 0 and 65524
-	portID := uint16(rand.Intn(65524) + 11)
-
-	for c := 1; c <= count; c++ {
-		p.ts.reset()
-		start := time.Now()
-		_, p.ts.t3, err = p.client.SendDelayReq(client.ReqDelay(p.clockID, portID))
-
-		if err != nil {
-			log.Errorf("failed to send request: %s", err)
-			continue
-		}
-
-		if err = p.timestamps(timeout); err != nil {
-			log.Errorf("failed to read sync response: %v", err)
-			continue
-		}
-		totalRTT := p.ts.ts.Sub(start)
-		ptpingOutput(c, server, totalRTT, p.ts)
-	}
+	_ = "STUB: not implemented"
 	return nil
 }
+
+// We want to avoid first 10 which may be used by other tools.
+// Intn(65524) will generate a random number between 0 and 65524
 
 var ptpingCmd = &cobra.Command{
 	Use:        "ptping {server}",

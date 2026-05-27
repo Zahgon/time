@@ -27,7 +27,6 @@ package main
 
 import (
 	"context"
-	"errors"
 	"flag"
 	"fmt"
 	"log/slog"
@@ -39,7 +38,6 @@ import (
 
 	"github.com/facebook/time/ntrip"
 	"github.com/facebook/time/ntripper/stats"
-	"github.com/facebook/time/rtcm"
 )
 
 type config struct {
@@ -111,110 +109,28 @@ func main() {
 	run(ctx, cfg, logger, st)
 }
 
-func setupLogger(level string) *slog.Logger {
-	var lvl slog.Level
-	switch level {
-	case "debug":
-		lvl = slog.LevelDebug
-	case "warn":
-		lvl = slog.LevelWarn
-	case "error":
-		lvl = slog.LevelError
-	default:
-		lvl = slog.LevelInfo
-	}
-	return slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: lvl}))
-}
+func setupLogger(level string) *slog.Logger { _ = "STUB: not implemented"; return nil }
 
 func run(ctx context.Context, cfg config, logger *slog.Logger, st *stats.JSONStats) {
-	for ctx.Err() == nil {
-		err := runOnce(ctx, cfg, logger, st)
-		if err == nil || ctx.Err() != nil {
-			return
-		}
-
-		if errors.Is(err, os.ErrNotExist) {
-			logger.Error("fatal error", "error", err)
-			os.Exit(1)
-		}
-
-		st.SetConnected(0)
-		st.IncReconnects()
-
-		logger.Warn("connection error, reconnecting",
-			"error", err,
-			"interval", cfg.reconnectInterval,
-		)
-		if !sleep(ctx, cfg.reconnectInterval) {
-			return
-		}
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
 // runOnce connects to the socket and caster, then streams data until an error
 // occurs or the context is cancelled.
 func runOnce(ctx context.Context, cfg config, logger *slog.Logger, st *stats.JSONStats) error {
-	sockConn, err := connectSocket(ctx, cfg, logger)
-	if err != nil {
-		return fmt.Errorf("socket: %w", err)
-	}
-	defer sockConn.Close()
-
-	st.SetConnected(1)
-
-	if cfg.dryRun {
-		return printFrames(ctx, sockConn, logger, st)
-	}
-
-	client, err := connectCaster(ctx, cfg, logger)
-	if err != nil {
-		return fmt.Errorf("caster: %w", err)
-	}
-	defer client.Close()
-
-	return streamFrames(ctx, sockConn, client, logger, st)
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func connectSocket(ctx context.Context, cfg config, logger *slog.Logger) (net.Conn, error) {
-	logger.Info("connecting to RTCM socket", "path", cfg.socket)
-	if _, err := os.Stat(cfg.socket); err != nil {
-		return nil, fmt.Errorf("socket %s: %w", cfg.socket, err)
-	}
-	var d net.Dialer
-	conn, err := d.DialContext(ctx, "unix", cfg.socket)
-	if err != nil {
-		return nil, fmt.Errorf("connecting to %s: %w", cfg.socket, err)
-	}
-	logger.Info("connected to RTCM socket", "path", cfg.socket)
-	return conn, nil
+	_ = "STUB: not implemented"
+	return *new(net.Conn), nil
 }
 
 func connectCaster(ctx context.Context, cfg config, logger *slog.Logger) (*ntrip.Client, error) {
-	ntripCfg := ntrip.Config{
-		Caster:     cfg.caster,
-		Mountpoint: cfg.mountpoint,
-		Password:   cfg.password,
-		Username:   cfg.username,
-		UserAgent:  cfg.userAgent,
-	}
-
-	opts := []ntrip.Option{
-		ntrip.WithLogger(logger),
-	}
-
-	if cfg.proxy != "" {
-		opts = append(opts, ntrip.WithProxy(ntrip.ProxyConfig{
-			Address:  cfg.proxy,
-			CertFile: cfg.proxyCert,
-			KeyFile:  cfg.proxyKey,
-		}))
-	}
-
-	client := ntrip.NewClient(ntripCfg, opts...)
-	if err := client.Connect(ctx); err != nil {
-		return nil, err
-	}
-	return client, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 func streamFrames(
@@ -224,64 +140,13 @@ func streamFrames(
 	logger *slog.Logger,
 	st *stats.JSONStats,
 ) error {
-	scanner := rtcm.NewScanner(sockConn)
-	var frameCount uint64
-
-	for scanner.Scan() {
-		if err := ctx.Err(); err != nil {
-			return err
-		}
-
-		frame := scanner.Frame()
-		st.IncFramesReceived()
-
-		if _, err := client.Write(frame.Raw); err != nil {
-			return fmt.Errorf("writing to caster: %w", err)
-		}
-
-		frameCount++
-		if frameCount%100 == 0 {
-			logger.Debug("frames forwarded", "count", frameCount)
-		}
-	}
-
-	if err := scanner.Err(); err != nil {
-		return fmt.Errorf("reading from socket: %w", err)
-	}
-
-	return fmt.Errorf("socket closed (EOF)")
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func printFrames(ctx context.Context, sockConn net.Conn, logger *slog.Logger, st *stats.JSONStats) error {
-	logger.Info("dry-run mode: printing frames to stdout")
-	scanner := rtcm.NewScanner(sockConn)
-	var frameCount uint64
-
-	for scanner.Scan() {
-		if err := ctx.Err(); err != nil {
-			return err
-		}
-
-		frame := scanner.Frame()
-		frameCount++
-		st.IncFramesReceived()
-
-		fmt.Printf("frame=%d type=%d len=%d\n", frameCount, frame.MessageType, len(frame.Raw))
-	}
-
-	if err := scanner.Err(); err != nil {
-		return fmt.Errorf("reading from socket: %w", err)
-	}
-	return fmt.Errorf("socket closed (EOF)")
+	_ = "STUB: not implemented"
+	return nil
 }
 
-func sleep(ctx context.Context, d time.Duration) bool {
-	timer := time.NewTimer(d)
-	defer timer.Stop()
-	select {
-	case <-timer.C:
-		return true
-	case <-ctx.Done():
-		return false
-	}
-}
+func sleep(ctx context.Context, d time.Duration) bool { _ = "STUB: not implemented"; return false }

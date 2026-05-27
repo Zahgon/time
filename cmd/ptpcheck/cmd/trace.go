@@ -17,11 +17,7 @@ limitations under the License.
 package cmd
 
 import (
-	"context"
-	"errors"
 	"fmt"
-	"os"
-	"text/tabwriter"
 	"time"
 
 	log "github.com/sirupsen/logrus"
@@ -47,48 +43,11 @@ func init() {
 }
 
 // reportMeasurements prints all data we collected over the course of communication
-func reportMeasurements(history []*client.MeasurementResult) {
-	w := tabwriter.NewWriter(os.Stdout, 1, 1, 1, ' ', tabwriter.AlignRight|tabwriter.Debug)
-	if len(history) == 0 {
-		fmt.Println("No measurements collected")
-		return
-	}
-	fmt.Println("Collected measurements:")
-	fmt.Fprintf(w, "N\t")
-	for i := range history {
-		fmt.Fprintf(w, "%d \t", i)
-	}
-	fmt.Fprintln(w)
-	fmt.Fprintf(w, "delay\t")
-	for _, d := range history {
-		fmt.Fprintf(w, "%v \t", d.Delay)
-	}
-	fmt.Fprintln(w)
-	fmt.Fprintf(w, "offset\t")
-	for _, d := range history {
-		fmt.Fprintf(w, "%v \t", d.Offset)
-	}
-	fmt.Fprintln(w)
-	w.Flush()
-}
+func reportMeasurements(history []*client.MeasurementResult) { _ = "STUB: not implemented"; return }
 
-func runTrace(cfg *client.Config) error {
-	history := []*client.MeasurementResult{}
-	c := client.New(cfg, func(m *client.MeasurementResult) {
-		log.Infof("current numbers: delay = %v, offset = %v, clientToServerDiff = %v, serverToClientDiff = %v", m.Delay, m.Offset, m.ClientToServerDiff, m.ServerToClientDiff)
-		history = append(history, m)
-	})
-	defer c.Close()
+func runTrace(cfg *client.Config) error { _ = "STUB: not implemented"; return nil }
 
-	err := c.Run()
-	// try to report in any case, we may have collected some data before failure
-	reportMeasurements(history)
-	if err != nil && (!errors.Is(err, context.Canceled) && !errors.Is(err, context.DeadlineExceeded)) {
-		return err
-	}
-	log.Info("done")
-	return nil
-}
+// try to report in any case, we may have collected some data before failure
 
 var traceCmd = &cobra.Command{
 	Use:   "trace",

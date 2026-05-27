@@ -17,12 +17,8 @@ limitations under the License.
 package stats
 
 import (
-	"encoding/json"
-	"fmt"
-	"log/slog"
 	"net/http"
 	"sync/atomic"
-	"time"
 )
 
 // JSONStats serves ntripper metrics as JSON over HTTP.
@@ -35,58 +31,24 @@ type JSONStats struct {
 }
 
 // NewJSONStats creates a new JSONStats instance.
-func NewJSONStats() *JSONStats {
-	return &JSONStats{}
-}
+func NewJSONStats() *JSONStats { _ = "STUB: not implemented"; return nil }
 
 // Start launches the HTTP server and a background goroutine that computes
 // per-second rates.
-func (s *JSONStats) Start(port int) {
-	go s.computeRates()
+func (s *JSONStats) Start(port int) { _ = "STUB: not implemented"; return }
 
-	mux := http.NewServeMux()
-	mux.HandleFunc("/", s.handleRequest)
-	addr := fmt.Sprintf(":%d", port)
-	slog.Info("starting JSON monitoring server", "addr", addr)
-	srv := &http.Server{
-		Addr:         addr,
-		Handler:      mux,
-		ReadTimeout:  5 * time.Second,
-		WriteTimeout: 5 * time.Second,
-	}
-	if err := srv.ListenAndServe(); err != nil {
-		slog.Error("monitoring server failed", "error", err)
-	}
-}
-
-func (s *JSONStats) computeRates() {
-	ticker := time.NewTicker(time.Second)
-	defer ticker.Stop()
-	for range ticker.C {
-		cur := s.framesReceived.Load()
-		prev := s.lastFrames.Swap(cur)
-		s.framesPerSecond.Store(cur - prev)
-	}
-}
+func (s *JSONStats) computeRates() { _ = "STUB: not implemented"; return }
 
 func (s *JSONStats) handleRequest(w http.ResponseWriter, _ *http.Request) {
-	snap := snapshot{
-		FramesPerSecond: s.framesPerSecond.Load(),
-		Connected:       s.connected.Load(),
-		Reconnects:      s.reconnects.Load(),
-	}
-
-	w.Header().Set("Content-Type", "application/json")
-	if err := json.NewEncoder(w).Encode(snap); err != nil {
-		slog.Error("failed to write monitoring response", "error", err)
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
 // IncFramesReceived increments the received frame counter.
-func (s *JSONStats) IncFramesReceived() { s.framesReceived.Add(1) }
+func (s *JSONStats) IncFramesReceived() { _ = "STUB: not implemented"; return }
 
 // SetConnected sets connection status (1=connected, 0=disconnected).
-func (s *JSONStats) SetConnected(v int64) { s.connected.Store(v) }
+func (s *JSONStats) SetConnected(v int64) { _ = "STUB: not implemented"; return }
 
 // IncReconnects increments the reconnect counter.
-func (s *JSONStats) IncReconnects() { s.reconnects.Add(1) }
+func (s *JSONStats) IncReconnects() { _ = "STUB: not implemented"; return }

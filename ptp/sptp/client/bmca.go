@@ -20,34 +20,11 @@ import (
 	"net/netip"
 
 	ptp "github.com/facebook/time/ptp/protocol"
-
-	"github.com/facebook/time/ptp/sptp/bmc"
 )
 
 func bmca(results map[netip.Addr]*RunResult, prios map[ptp.ClockIdentity]int, cfg *Config) *ptp.Announce {
-	if len(results) == 0 {
-		return nil
-	}
-	var best *ptp.Announce
-	for _, result := range results {
-		if result.Measurement == nil || result.Error != nil || result.Measurement.CorrectionFieldRX < 0 || result.Measurement.CorrectionFieldTX < 0 {
-			continue
-		}
-		if best == nil {
-			best = &result.Measurement.Announce
-			continue
-		}
-		a := best
-		b := &result.Measurement.Announce
-		localPrioA := prios[a.GrandmasterIdentity]
-		localPrioB := prios[b.GrandmasterIdentity]
-		if bmc.TelcoDscmp(a, b, localPrioA, localPrioB) < 0 {
-			best = b
-		}
-	}
-	// Never select GM if worse (greater) than MaxClockClass or with clock accuracy worse than MaxClockAccuracy
-	if best == nil || best.GrandmasterClockQuality.ClockClass > cfg.MaxClockClass || best.GrandmasterClockQuality.ClockAccuracy > cfg.MaxClockAccuracy {
-		return nil
-	}
-	return best
+	_ = "STUB: not implemented"
+	return nil
 }
+
+// Never select GM if worse (greater) than MaxClockClass or with clock accuracy worse than MaxClockAccuracy

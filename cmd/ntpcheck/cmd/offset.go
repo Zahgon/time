@@ -17,21 +17,12 @@ limitations under the License.
 package cmd
 
 import (
-	"fmt"
-
 	"github.com/facebook/time/cmd/ntpcheck/checker"
 	log "github.com/sirupsen/logrus"
 	"github.com/spf13/cobra"
 )
 
-func printOffset(r *checker.NTPCheckResult) error {
-	stats, err := checker.NewNTPStats(r)
-	if err != nil {
-		return err
-	}
-	fmt.Printf("%.3f\n", stats.Offset)
-	return nil
-}
+func printOffset(r *checker.NTPCheckResult) error { _ = "STUB: not implemented"; return nil }
 
 func init() {
 	RootCmd.AddCommand(offsetCmd)

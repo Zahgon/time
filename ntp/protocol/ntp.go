@@ -31,38 +31,27 @@ import (
 const NanosecondsToUnix = int64(2_208_988_800_000_000_000)
 
 // Time is converting Unix time to sec and frac NTP format
-func Time(t time.Time) (seconds uint32, fractions uint32) {
-	nsec := t.UnixNano() + NanosecondsToUnix
-	sec := nsec / time.Second.Nanoseconds()
-	return uint32(sec), uint32((nsec - sec*time.Second.Nanoseconds()) << 32 / time.Second.Nanoseconds())
-}
+func Time(t time.Time) (seconds uint32, fractions uint32) { _ = "STUB: not implemented"; return 0, 0 }
 
 // Unix is converting NTP seconds and fractions into Unix time
-func Unix(seconds, fractions uint32) time.Time {
-	secs := int64(seconds) - NanosecondsToUnix/time.Second.Nanoseconds()
-	nanos := (int64(fractions) * time.Second.Nanoseconds()) >> 32 // convert fractional to nanos
-	return time.Unix(secs, nanos)
-}
+func Unix(seconds, fractions uint32) time.Time { _ = "STUB: not implemented"; return *new(time.Time) }
+
+// convert fractional to nanos
 
 // Offset uses NTP algorithm for clock offset
 func Offset(originTime, serverReceiveTime, serverTransmitTime, clientReceiveTime time.Time) int64 {
-	outboundClockDelta := serverReceiveTime.Sub(originTime).Nanoseconds()
-	inboundClockDelta := serverTransmitTime.Sub(clientReceiveTime).Nanoseconds()
-
-	return (outboundClockDelta + inboundClockDelta) / 2
+	_ = "STUB: not implemented"
+	return 0
 }
 
 // RoundTripDelay uses NTP algorithm for roundtrip network delay
 func RoundTripDelay(originTime, serverReceiveTime, serverTransmitTime, clientReceiveTime time.Time) int64 {
-	totalDelay := clientReceiveTime.Sub(originTime).Nanoseconds()
-	serverDelay := serverTransmitTime.Sub(serverReceiveTime).Nanoseconds()
-
-	return (totalDelay - serverDelay)
+	_ = "STUB: not implemented"
+	return 0
 }
 
 // CorrectTime returns the correct time based on computed offset
 func CorrectTime(clientReceiveTime time.Time, offset int64) time.Time {
-	correctTime := clientReceiveTime.Add(time.Duration(offset))
-
-	return correctTime
+	_ = "STUB: not implemented"
+	return *new(time.Time)
 }

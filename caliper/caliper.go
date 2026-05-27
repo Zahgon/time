@@ -16,12 +16,6 @@ limitations under the License.
 
 package caliper
 
-import (
-	"fmt"
-	"math"
-	"time"
-)
-
 // AntennaGen represents antenna generation and phase
 type AntennaGen string
 
@@ -34,14 +28,8 @@ const (
 
 // AntennaElectricalDelayNs returns the electrical delay in nanoseconds for a given antenna generation
 func AntennaElectricalDelayNs(gen AntennaGen) (float64, error) {
-	switch gen {
-	case Gen2Phase0, Gen2Phase1:
-		return 20.5, nil
-	case Gen2Phase2, Gen2aPhase2:
-		return 39.3, nil
-	default:
-		return 0, fmt.Errorf("unknown antenna generation: %q", gen)
-	}
+	_ = "STUB: not implemented"
+	return 0, nil
 }
 
 // ReceiverModel represents the Huber-Suhner GNSS receiver model
@@ -55,35 +43,14 @@ const (
 // SMAPortOffsetNs returns the delay in nanoseconds between the FO Out port
 // (where OA is measured) and the SMA port (where downstream devices connect).
 func SMAPortOffsetNs(model ReceiverModel) (float64, error) {
-	switch model {
-	case GNSSoF16RxE:
-		return 2.0, nil
-	case GNSSPoF164RxE:
-		return 5.0, nil
-	default:
-		return 0, fmt.Errorf("unknown receiver model: %q", model)
-	}
+	_ = "STUB: not implemented"
+	return 0, nil
 }
 
 // PeakDescription returns the descriptions for OA/OB/OC/OD based on receiver model
-func PeakDescription(model ReceiverModel) map[string]string {
-	switch model {
-	case GNSSPoF164RxE:
-		return map[string]string{
-			"OA": "FO Out",
-			"OB": "FO In (LC connector)",
-			"OC": "FC APC connector (antenna)",
-			"OD": "Antenna optical isolator",
-		}
-	default: // GNSSoF16-RxE
-		return map[string]string{
-			"OA": "FO Out (front port)",
-			"OB": "Q-ODC-12 connector (back of unit)",
-			"OC": "Q-ODC-12 connector (antenna)",
-			"OD": "Antenna optical isolator",
-		}
-	}
-}
+func PeakDescription(model ReceiverModel) map[string]string { _ = "STUB: not implemented"; return nil }
+
+// GNSSoF16-RxE
 
 // TracePoint is a single data point in the OTDR trace for the report
 type TracePoint struct {
@@ -152,94 +119,6 @@ func ComputeResult(
 	antennaGen AntennaGen,
 	coaxCableLengthM, launchCableLengthM float64,
 ) (*MeasurementResult, error) {
-	if len(peaks) < 4 {
-		return nil, fmt.Errorf("expected 4 peaks (OA, OB, OC, OD) but got %d", len(peaks))
-	}
-	for _, label := range []string{"OA", "OB", "OC", "OD"} {
-		found := false
-		for _, p := range peaks {
-			if p.Label == label {
-				found = true
-				break
-			}
-		}
-		if !found {
-			return nil, fmt.Errorf("missing expected peak %s", label)
-		}
-	}
-
-	elecDelay, err := AntennaElectricalDelayNs(antennaGen)
-	if err != nil {
-		return nil, err
-	}
-
-	smaOffset, err := SMAPortOffsetNs(model)
-	if err != nil {
-		return nil, err
-	}
-
-	descriptions := PeakDescription(model)
-
-	peakResults := make([]PeakResult, len(peaks))
-	for i, p := range peaks {
-		peakResults[i] = PeakResult{
-			Label:       p.Label,
-			Description: descriptions[p.Label],
-			DistanceM:   p.DistanceM,
-			AmplitudeDB: p.AmplitudeDB,
-			TimeNs:      p.TimeNs,
-		}
-	}
-
-	peakByLabel := make(map[string]Peak, len(peaks))
-	for _, p := range peaks {
-		peakByLabel[p.Label] = p
-	}
-	oa, ob, oc, od := peakByLabel["OA"], peakByLabel["OB"], peakByLabel["OC"], peakByLabel["OD"]
-
-	coaxDelay := CoaxDelayNsPerM * coaxCableLengthM
-	delays := DelayResult{
-		SMAPortOffsetNs:          smaOffset,
-		RxDelayNs:                ob.TimeNs - oa.TimeNs,
-		CableDelayNs:             oc.TimeNs - ob.TimeNs,
-		AntennaOpticalDelayNs:    od.TimeNs - oc.TimeNs,
-		AntennaElectricalDelayNs: elecDelay,
-		CoaxCableLengthM:         coaxCableLengthM,
-		CoaxCableDelayNs:         coaxDelay,
-	}
-	delays.TotalDelayNs = delays.SMAPortOffsetNs + delays.RxDelayNs + delays.CableDelayNs +
-		delays.AntennaOpticalDelayNs + delays.AntennaElectricalDelayNs
-	delays.EndToEndDelayNs = delays.TotalDelayNs + delays.CoaxCableDelayNs
-
-	ri := tor.RefractiveIndex
-	trace := make([]TracePoint, len(tor.DataPoints))
-	for i, dp := range tor.DataPoints {
-		trace[i] = TracePoint{
-			TimeNs:      math.Round(dp.TimeNs(ri)*1000) / 1000,
-			AmplitudeDB: dp.AmplitudeDB,
-		}
-	}
-
-	return &MeasurementResult{
-		DeviceName:   name,
-		SerialNumber: serial,
-		Model:        model,
-		AntennaGen:   antennaGen,
-		TORFile:      tor.DateTime.Format("2006-01-02") + "_" + name + ".tor",
-		DateTime:     tor.DateTime.Format(time.RFC3339),
-		Settings: TORSettings{
-			Wavelength:             tor.Wavelength,
-			PulseWidth:             tor.PulseWidth,
-			RefractiveIndex:        tor.RefractiveIndex,
-			Resolution:             tor.Resolution,
-			Start:                  tor.Start,
-			End:                    tor.End,
-			BackscatterCoefficient: tor.BackscatterCoefficient,
-			Average:                tor.Average,
-			LaunchCableLengthM:     launchCableLengthM,
-		},
-		Peaks:  peakResults,
-		Delays: delays,
-		Trace:  trace,
-	}, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }

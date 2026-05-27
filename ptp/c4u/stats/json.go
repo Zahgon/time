@@ -17,12 +17,7 @@ limitations under the License.
 package stats
 
 import (
-	"encoding/json"
-	"fmt"
 	"net/http"
-	"sync/atomic"
-
-	log "github.com/sirupsen/logrus"
 )
 
 // JSONStats is what we want to report as stats via http
@@ -33,95 +28,49 @@ type JSONStats struct {
 }
 
 // NewJSONStats returns a new JSONStats
-func NewJSONStats() *JSONStats {
-	s := &JSONStats{}
-
-	return s
-}
+func NewJSONStats() *JSONStats { _ = "STUB: not implemented"; return nil }
 
 // Start runs http server and initializes maps
-func (s *JSONStats) Start(monitoringport int) {
-	mux := http.NewServeMux()
-	mux.HandleFunc("/", s.handleRequest)
-	addr := fmt.Sprintf(":%d", monitoringport)
-	log.Infof("Starting http json server on %s", addr)
-	err := http.ListenAndServe(addr, mux)
-	if err != nil {
-		log.Fatalf("Failed to start listener: %v", err)
-	}
-}
+func (s *JSONStats) Start(monitoringport int) { _ = "STUB: not implemented"; return }
 
 // Snapshot the values so they can be reported atomically
-func (s *JSONStats) Snapshot() {
-	s.report.utcOffsetSec = s.utcOffsetSec
-	s.report.phcOffsetNS = s.phcOffsetNS
-	s.report.oscillatorOffsetNS = s.oscillatorOffsetNS
-	s.report.clockAccuracy = s.clockAccuracy
-	s.report.clockAccuracyWorst = s.clockAccuracyWorst
-	s.report.clockClass = s.clockClass
-	s.report.reload = s.reload
-	s.report.dataError = s.dataError
-}
+func (s *JSONStats) Snapshot() { _ = "STUB: not implemented"; return }
 
 // handleRequest is a handler used for all http monitoring requests
 func (s *JSONStats) handleRequest(w http.ResponseWriter, _ *http.Request) {
-	js, err := json.Marshal(s.report.toMap())
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
-		return
-	}
-	w.Header().Set("Content-Type", "application/json")
-	if _, err = w.Write(js); err != nil {
-		log.Errorf("Failed to reply: %v", err)
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
 // IncReload atomically add 1 to the counter
-func (s *JSONStats) IncReload() {
-	atomic.AddInt64(&s.reload, 1)
-}
+func (s *JSONStats) IncReload() { _ = "STUB: not implemented"; return }
 
 // ResetReload atomically sets the counter to 0
-func (s *JSONStats) ResetReload() {
-	atomic.StoreInt64(&s.reload, 0)
-}
+func (s *JSONStats) ResetReload() { _ = "STUB: not implemented"; return }
 
 // IncDataError atomically add 1 to the counter
-func (s *JSONStats) IncDataError() {
-	atomic.AddInt64(&s.dataError, 1)
-}
+func (s *JSONStats) IncDataError() { _ = "STUB: not implemented"; return }
 
 // ResetDataError atomically sets the counter to 0
-func (s *JSONStats) ResetDataError() {
-	atomic.StoreInt64(&s.dataError, 0)
-}
+func (s *JSONStats) ResetDataError() { _ = "STUB: not implemented"; return }
 
 // SetUTCOffsetSec atomically sets the utcoffset
-func (s *JSONStats) SetUTCOffsetSec(utcOffsetSec int64) {
-	atomic.StoreInt64(&s.utcOffsetSec, utcOffsetSec)
-}
+func (s *JSONStats) SetUTCOffsetSec(utcOffsetSec int64) { _ = "STUB: not implemented"; return }
 
 // SetPHCOffsetNS atomically sets the phcoffset
-func (s *JSONStats) SetPHCOffsetNS(phcOffsetNS int64) {
-	atomic.StoreInt64(&s.phcOffsetNS, phcOffsetNS)
-}
+func (s *JSONStats) SetPHCOffsetNS(phcOffsetNS int64) { _ = "STUB: not implemented"; return }
 
 // SetOscillatorOffsetNS atomically sets the oscillatoroffset
 func (s *JSONStats) SetOscillatorOffsetNS(oscillatorOffsetNS int64) {
-	atomic.StoreInt64(&s.oscillatorOffsetNS, oscillatorOffsetNS)
+	_ = "STUB: not implemented"
+	return
 }
 
 // SetClockAccuracyWorst atomically sets the worst clock accuracy (before adjustment to baseline)
-func (s *JSONStats) SetClockAccuracyWorst(clockAccuracy int64) {
-	atomic.StoreInt64(&s.clockAccuracyWorst, clockAccuracy)
-}
+func (s *JSONStats) SetClockAccuracyWorst(clockAccuracy int64) { _ = "STUB: not implemented"; return }
 
 // SetClockAccuracy atomically sets the clock accuracy
-func (s *JSONStats) SetClockAccuracy(clockAccuracy int64) {
-	atomic.StoreInt64(&s.clockAccuracy, clockAccuracy)
-}
+func (s *JSONStats) SetClockAccuracy(clockAccuracy int64) { _ = "STUB: not implemented"; return }
 
 // SetClockClass atomically sets the clock class
-func (s *JSONStats) SetClockClass(clockClass int64) {
-	atomic.StoreInt64(&s.clockClass, clockClass)
-}
+func (s *JSONStats) SetClockClass(clockClass int64) { _ = "STUB: not implemented"; return }

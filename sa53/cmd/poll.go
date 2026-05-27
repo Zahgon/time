@@ -18,13 +18,7 @@ package cmd
 
 import (
 	"context"
-	"encoding/csv"
-	"errors"
-	"fmt"
-	"io"
-	"os"
 	"os/signal"
-	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -32,8 +26,6 @@ import (
 	log "github.com/sirupsen/logrus"
 	"github.com/spf13/cobra"
 
-	"github.com/facebook/time/sa53/detect"
-	"github.com/facebook/time/sa53/preflight"
 	"github.com/facebook/time/sa53/protocol"
 	"github.com/facebook/time/sa53/rawlog"
 )
@@ -118,261 +110,41 @@ var pollCmd = &cobra.Command{
 
 // splitParams trims and drops empty entries so ", ,Temperature" doesn't end
 // up sending {get,} on the wire.
-func splitParams(s string) []string {
-	parts := strings.Split(s, ",")
-	out := make([]string, 0, len(parts))
-	for _, p := range parts {
-		if p = strings.TrimSpace(p); p != "" {
-			out = append(out, p)
-		}
-	}
-	return out
-}
+func splitParams(s string) []string { _ = "STUB: not implemented"; return nil }
 
 // mark is a nil-safe wrapper around (*rawlog.Logger).Mark for callers that
 // only optionally enable raw logging.
-func mark(rl *rawlog.Logger, msg string) {
-	if rl != nil {
-		rl.Mark(msg)
-	}
-}
+func mark(rl *rawlog.Logger, msg string) { _ = "STUB: not implemented"; return }
 
 // detectSA5xCard runs hardware detection and returns true if at least one
 // Celestica/SA5x time card is present. Returns false (with no error) when
 // no SA5x card is found, so callers can exit cleanly. Skipped when the
 // operator has pinned --serial.
-func detectSA5xCard() (bool, error) {
-	if userSetSerial {
-		return true, nil
-	}
-	cards, err := detect.Timecards()
-	if err != nil {
-		return false, fmt.Errorf("cannot detect time cards: %w", err)
-	}
-	for _, c := range cards {
-		if c.IsSA5x() {
-			log.Infof("detected Celestica time card board_id=%s pci=%s", c.BoardID, c.PCIAddr)
-			return true, nil
-		}
-	}
-	log.Info("no Celestica/SA5x time cards found, skipping")
-	return false, nil
-}
+func detectSA5xCard() (bool, error) { _ = "STUB: not implemented"; return false, nil }
 
 func runPoll(ctx context.Context, device, outPath, rawPath string, params []string, interval, duration time.Duration) error {
-	if interval <= 0 {
-		return fmt.Errorf("interval must be > 0, got %s", interval)
-	}
-	if len(params) == 0 {
-		return errors.New("no params specified")
-	}
-	//nolint:contextcheck // detect.Timecards uses its own bounded timeout; signature change is out of scope here
-	ok, err := detectSA5xCard()
-	if err != nil {
-		return err
-	}
-	if !ok {
-		return nil
-	}
-	if err := preflight.Default.Preflight(device); err != nil {
-		return err
-	}
-
-	sa53, err := protocol.Init(device)
-	if err != nil {
-		return err
-	}
-	defer sa53.Close()
-
-	var rl *rawlog.Logger
-	if rawPath != "" {
-		f, err := os.Create(rawPath)
-		if err != nil {
-			return fmt.Errorf("create raw log %s: %w", rawPath, err)
-		}
-		defer func() {
-			if err := f.Close(); err != nil {
-				log.Errorf("close raw log %s: %v", rawPath, err)
-			}
-		}()
-		rl = rawlog.NewLogger(f)
-		defer rl.Close()
-		sa53.WrapPort(func(p protocol.SerialReadWriter) protocol.SerialReadWriter {
-			return rawlog.NewLoggingPort(p, rl)
-		})
-	}
-
-	if err := sa53.SetReadTimeout(pollReadTimeout); err != nil {
-		return fmt.Errorf("set read timeout: %w", err)
-	}
-
-	mark(rl, "drain pre-start")
-	sa53.Drain()
-
-	var out io.Writer = os.Stdout
-	if outPath != "" {
-		f, err := os.Create(outPath)
-		if err != nil {
-			return fmt.Errorf("create %s: %w", outPath, err)
-		}
-		defer func() {
-			if err := f.Close(); err != nil {
-				log.Errorf("close csv %s: %v", outPath, err)
-			}
-		}()
-		out = f
-	}
-
-	w := csv.NewWriter(out)
-	defer w.Flush()
-
-	header := append([]string{"ts_iso", "ts_ns"}, params...)
-	_ = w.Write(header)
-	w.Flush()
-	if err := w.Error(); err != nil {
-		return fmt.Errorf("write header: %w", err)
-	}
-
-	if duration > 0 {
-		var cancel context.CancelFunc
-		ctx, cancel = context.WithTimeout(ctx, duration)
-		defer cancel()
-	}
-
-	ticker := time.NewTicker(interval)
-	defer ticker.Stop()
-
-	count := 0
-	consecutiveAllErrors := 0
-	start := time.Now()
-
-	writeRow := func() error {
-		mark(rl, fmt.Sprintf("sample %d", count+1))
-		row, allErrored := pollOnce(sa53, params, rl)
-		_ = w.Write(row)
-		w.Flush()
-		if err := w.Error(); err != nil {
-			return fmt.Errorf("write row: %w", err)
-		}
-		count++
-		if allErrored {
-			consecutiveAllErrors++
-			if consecutiveAllErrors >= maxConsecutiveAllErrors {
-				return fmt.Errorf("aborting: %d consecutive ticks where every parameter errored", consecutiveAllErrors)
-			}
-		} else {
-			consecutiveAllErrors = 0
-		}
-		if count%10 == 0 {
-			log.Infof("wrote samples count=%d elapsed_s=%.3f", count, time.Since(start).Seconds())
-		}
-		return nil
-	}
-
-	if err := writeRow(); err != nil {
-		return err
-	}
-	for {
-		select {
-		case <-ctx.Done():
-			dest := outPath
-			if dest == "" {
-				dest = "stdout"
-			}
-			log.Infof("capture complete samples=%d out=%s", count, dest)
-			return nil
-		case <-ticker.C:
-			if err := writeRow(); err != nil {
-				return err
-			}
-		}
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
+
+//nolint:contextcheck // detect.Timecards uses its own bounded timeout; signature change is out of scope here
 
 // pollOnce gathers all params for a single tick. Returns the CSV row
 // (ISO timestamp, ns timestamp, then each value or "ERR:<msg>") and
 // allErrored=true if every parameter failed.
 func pollOnce(sa53 *protocol.Mac, params []string, rl *rawlog.Logger) (row []string, allErrored bool) {
-	row = make([]string, 0, len(params)+2)
-	now := time.Now()
-	row = append(row, now.UTC().Format(time.RFC3339Nano))
-	row = append(row, strconv.FormatInt(now.UnixNano(), 10))
-	errCount := 0
-	for _, p := range params {
-		mark(rl, "get "+p)
-		v, err := sa53.Get(p)
-		if err != nil {
-			row = append(row, "ERR:"+err.Error())
-			errCount++
-			// Drain only when bytes might still be in flight. A clean
-			// device error ([!N]) means the response is complete.
-			if !errors.Is(err, protocol.ErrDeviceError) {
-				sa53.Drain()
-			}
-			continue
-		}
-		row = append(row, v)
-	}
-	return row, errCount == len(params)
+	_ = "STUB: not implemented"
+	return nil, false
 }
+
+// Drain only when bytes might still be in flight. A clean
+// device error ([!N]) means the response is complete.
 
 // runPollSingleCmd opens the port, sends a single raw command, prints the
 // response, and returns. Useful for one-off probes like \{swrev?} for
 // firmware version. If rawPath is non-empty, raw TX/RX bytes are tee'd to
 // that file just like the polling path.
-func runPollSingleCmd(device, raw, rawPath string) error {
-	ok, err := detectSA5xCard()
-	if err != nil {
-		return err
-	}
-	if !ok {
-		return nil
-	}
-	if err := preflight.Default.Preflight(device); err != nil {
-		return err
-	}
-	sa53, err := protocol.Init(device)
-	if err != nil {
-		return err
-	}
-	defer sa53.Close()
+func runPollSingleCmd(device, raw, rawPath string) error { _ = "STUB: not implemented"; return nil }
 
-	var rl *rawlog.Logger
-	if rawPath != "" {
-		f, err := os.Create(rawPath)
-		if err != nil {
-			return fmt.Errorf("create raw log %s: %w", rawPath, err)
-		}
-		defer func() {
-			if err := f.Close(); err != nil {
-				log.Errorf("close raw log %s: %v", rawPath, err)
-			}
-		}()
-		rl = rawlog.NewLogger(f)
-		defer rl.Close()
-		sa53.WrapPort(func(p protocol.SerialReadWriter) protocol.SerialReadWriter {
-			return rawlog.NewLoggingPort(p, rl)
-		})
-	}
-
-	if err := sa53.SetReadTimeout(pollReadTimeout); err != nil {
-		return fmt.Errorf("set read timeout: %w", err)
-	}
-	mark(rl, "cmd "+raw)
-	resp, err := sa53.Cmd(raw)
-	if err != nil {
-		return err
-	}
-	val, perr := protocol.ParseValue(resp)
-	if perr == nil {
-		fmt.Println(val)
-		return nil
-	}
-	if errors.Is(perr, protocol.ErrDeviceError) {
-		log.Fatalf("device returned error: %v", perr)
-	}
-	// Non-device parse failure: surface the raw response so the operator
-	// can decode it themselves.
-	fmt.Println(resp)
-	return nil
-}
+// Non-device parse failure: surface the raw response so the operator
+// can decode it themselves.

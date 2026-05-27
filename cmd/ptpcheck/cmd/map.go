@@ -17,77 +17,21 @@ limitations under the License.
 package cmd
 
 import (
-	"fmt"
-	"net"
-	"path/filepath"
-	"strconv"
-	"strings"
-	"unicode"
-
 	"github.com/facebook/time/phc/unix" // a temporary shim for "golang.org/x/sys/unix" until v0.27.0 is cut
 	log "github.com/sirupsen/logrus"
 	"github.com/spf13/cobra"
 )
 
-func ptpDeviceNum(ptpPath string) (int, error) {
-	basePath := filepath.Base(ptpPath)
-	ptpPath = filepath.Join("/dev", basePath)
-	realPath, err := filepath.EvalSymlinks(ptpPath)
-	if err != nil {
-		return 0, err
-	}
-	realBasePath := filepath.Base(realPath)
-	if realBasePath != basePath {
-		log.Infof("%s is %s", ptpPath, realPath)
-	}
-	return strconv.Atoi(strings.TrimLeftFunc(realBasePath, func(r rune) bool {
-		return !unicode.IsNumber(r)
-	}))
-}
+func ptpDeviceNum(ptpPath string) (int, error) { _ = "STUB: not implemented"; return 0, nil }
 
 func printIfaceData(ifname string, tsinfo *unix.EthtoolTsInfo, reverse bool) {
-	if tsinfo.Phc_index < 0 {
-		fmt.Printf("No PHC support for %s\n", ifname)
-		return
-	}
-	if reverse {
-		fmt.Printf("/dev/ptp%d -> %s\n", tsinfo.Phc_index, ifname)
-	} else {
-		fmt.Printf("%s -> /dev/ptp%d\n", ifname, tsinfo.Phc_index)
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
-func getDevice(ifname string) error {
-	tsinfo, err := unix.IoctlGetEthtoolTsInfo(mapIofd, ifname)
-	if err != nil {
-		return fmt.Errorf("%v: IoctlGetEthtoolTsInfo: %w", ifname, err)
-	}
-	printIfaceData(ifname, tsinfo, false)
-	return nil
-}
+func getDevice(ifname string) error { _ = "STUB: not implemented"; return nil }
 
-func getIface(ptpDevice int) error {
-	ifaces, err := net.Interfaces()
-	if err != nil {
-		return err
-	}
-	n := 0
-	for _, iface := range ifaces {
-		tsinfo, err := unix.IoctlGetEthtoolTsInfo(mapIofd, iface.Name)
-		if err != nil {
-			log.Errorf("%v: IoctlGetEthtoolTsInfo: %v", iface.Name, err)
-			continue
-		}
-		if int(tsinfo.Phc_index) == ptpDevice || ptpDevice < 0 {
-			printIfaceData(iface.Name, tsinfo, true)
-			n++
-		}
-	}
-	if ptpDevice >= 0 && n == 0 {
-		return fmt.Errorf("no nic found for /dev/ptp%d", ptpDevice)
-	}
-	return nil
-}
+func getIface(ptpDevice int) error { _ = "STUB: not implemented"; return nil }
 
 var (
 	mapIofd      int

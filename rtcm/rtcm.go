@@ -19,9 +19,7 @@ limitations under the License.
 package rtcm
 
 import (
-	"encoding/binary"
 	"errors"
-	"fmt"
 )
 
 const (
@@ -67,64 +65,17 @@ type Frame struct {
 }
 
 // PayloadLen extracts the 10-bit payload length from a 3-byte RTCM3 header.
-func PayloadLen(header []byte) int {
-	return int(binary.BigEndian.Uint16(header[1:3]) & 0x03FF)
-}
+func PayloadLen(header []byte) int { _ = "STUB: not implemented"; return 0 }
 
 // MessageTypeFromPayload extracts the 12-bit message type from the first
 // two bytes of an RTCM3 payload.
-func MessageTypeFromPayload(payload []byte) uint16 {
-	return (uint16(payload[0]) << 4) | (uint16(payload[1]) >> 4)
-}
+func MessageTypeFromPayload(payload []byte) uint16 { _ = "STUB: not implemented"; return 0 }
 
 // ParseFrame validates and parses a complete RTCM3 frame from raw bytes.
 // The input must contain the full frame including preamble, header, payload, and CRC.
-func ParseFrame(data []byte) (Frame, error) {
-	if len(data) < FrameOverhead {
-		return Frame{}, ErrFrameTooShort
-	}
-	if data[0] != Preamble {
-		return Frame{}, ErrInvalidPreamble
-	}
+func ParseFrame(data []byte) (Frame, error) { _ = "STUB: not implemented"; return *new(Frame), nil }
 
-	payloadLen := PayloadLen(data[:HeaderSize])
-	if payloadLen > MaxPayloadLen {
-		return Frame{}, ErrPayloadTooLarge
-	}
-
-	frameLen := payloadLen + FrameOverhead
-	if len(data) < frameLen {
-		return Frame{}, ErrFrameTooShort
-	}
-
-	// CRC is computed over header + payload (everything except the 3-byte CRC itself).
-	crcData := data[:HeaderSize+payloadLen]
-	crcGot := CRC24Q(crcData)
-
-	crcExpect := uint32(data[frameLen-3])<<16 |
-		uint32(data[frameLen-2])<<8 |
-		uint32(data[frameLen-1])
-	if crcGot != crcExpect {
-		return Frame{}, fmt.Errorf(
-			"%w: computed 0x%06X, expected 0x%06X", ErrCRCMismatch, crcGot, crcExpect,
-		)
-	}
-
-	payload := data[HeaderSize : HeaderSize+payloadLen]
-	var msgType uint16
-	if payloadLen >= 2 {
-		msgType = MessageTypeFromPayload(payload)
-	}
-
-	raw := make([]byte, frameLen)
-	copy(raw, data[:frameLen])
-
-	return Frame{
-		MessageType: msgType,
-		Payload:     payload,
-		Raw:         raw,
-	}, nil
-}
+// CRC is computed over header + payload (everything except the 3-byte CRC itself).
 
 // crc24qTable is the precomputed CRC-24Q lookup table for the RTCM3
 // polynomial 0x1864CFB (used by RTCM 10403.x, SBAS, and other GNSS standards).
@@ -145,10 +96,4 @@ func init() {
 }
 
 // CRC24Q computes the CRC-24Q checksum used in RTCM3 frames.
-func CRC24Q(data []byte) uint32 {
-	var crc uint32
-	for _, b := range data {
-		crc = (crc << 8) ^ crc24qTable[((crc>>16)^uint32(b))&0xFF]
-	}
-	return crc & 0xFFFFFF
-}
+func CRC24Q(data []byte) uint32 { _ = "STUB: not implemented"; return 0 }

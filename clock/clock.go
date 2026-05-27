@@ -17,10 +17,7 @@ limitations under the License.
 package clock
 
 import (
-	"fmt"
 	"time"
-
-	"github.com/facebook/time/phc/unix" // a temporary shim for "golang.org/x/sys/unix" until v0.27.0 is cut
 )
 
 // PPBToTimexPPM is what we use to conver PPB to PPM.
@@ -57,69 +54,40 @@ const (
 
 // FrequencyPPB reads device frequency in PPB
 func FrequencyPPB(clockid int32) (freqPPB float64, state int, err error) {
-	tx := &unix.Timex{}
-	state, err = unix.ClockAdjtime(clockid, tx)
-	// man(2) clock_adjtime
-	freqPPB = float64(tx.Freq) / PPBToTimexPPM
-	return freqPPB, state, err
+	_ = "STUB: not implemented"
+	return 0, 0, nil
 }
+
+// man(2) clock_adjtime
 
 // AdjFreqPPB adjusts clock frequency in PPB
 func AdjFreqPPB(clockid int32, freqPPB float64) (state int, err error) {
-	tx := &unix.Timex{}
+	_ = "STUB: not implemented"
+
 	// this way we can have platform-dependent code isolated
-	setFreq(tx, freqPPB)
-	tx.Modes = AdjFrequency
-	return unix.ClockAdjtime(clockid, tx)
+	return 0, nil
 }
 
 // Step steps clock by given step
 func Step(clockid int32, step time.Duration) (state int, err error) {
-	sign := 1
-	if step < 0 {
-		sign = -1
-		step = step * -1
-	}
-	tx := &unix.Timex{}
-	tx.Modes = AdjSetOffset | AdjNano
-	sec := time.Duration(float64(sign) * (float64(step) / float64(time.Second)))
-	usec := time.Duration(sign) * (step % time.Second)
-	// this way we can have platform-dependent code isolated
-	setTime(tx, sec, usec)
-	/*
-	 * The value of a timeval is the sum of its fields, but the
-	 * field tv_usec must always be non-negative.
-	 */
-	if tx.Time.Usec < 0 {
-		tx.Time.Sec--
-		tx.Time.Usec += 1000000000
-	}
-	return unix.ClockAdjtime(clockid, tx)
+	_ = "STUB: not implemented"
+	return 0, nil
 }
+
+// this way we can have platform-dependent code isolated
+
+/*
+ * The value of a timeval is the sum of its fields, but the
+ * field tv_usec must always be non-negative.
+ */
 
 // MaxFreqPPB returns maximum frequency adjustment supported by the clock
 func MaxFreqPPB(clockid int32) (freqPPB float64, state int, err error) {
-	tx := &unix.Timex{}
-	state, err = unix.ClockAdjtime(clockid, tx)
-	if err != nil {
-		return 0.0, state, err
-	}
-	// man(2) clock_adjtime
-	freqPPB = float64(tx.Tolerance) / PPBToTimexPPM
-	if freqPPB == 0 {
-		freqPPB = 500000
-	}
-	return freqPPB, state, nil
+	_ = "STUB: not implemented"
+	return 0, 0, nil
 }
+
+// man(2) clock_adjtime
 
 // SetSync sets clock status to TIME_OK
-func SetSync(clockid int32) error {
-	tx := &unix.Timex{}
-	tx.Modes = AdjStatus | AdjMaxError
-	state, err := unix.ClockAdjtime(clockid, tx)
-
-	if err == nil && state != unix.TIME_OK {
-		return fmt.Errorf("clock state %d is not TIME_OK after setting sync state", state)
-	}
-	return err
-}
+func SetSync(clockid int32) error { _ = "STUB: not implemented"; return nil }

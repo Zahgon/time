@@ -22,12 +22,7 @@ requests and responses.
 package stats
 
 import (
-	"encoding/json"
-	"fmt"
 	"net/http"
-	"sync/atomic"
-
-	log "github.com/sirupsen/logrus"
 )
 
 // JSONStats implements Stat interface
@@ -45,90 +40,43 @@ type JSONStats struct {
 }
 
 // toMap converts struct to a map
-func (j *JSONStats) toMap() (export map[string]int64) {
-	export = make(map[string]int64)
-
-	export["invalidformat"] = j.invalidFormat
-	export["requests"] = j.requests
-	export["responses"] = j.responses
-	export["listeners"] = j.listeners
-	export["workers"] = j.workers
-	export["readError"] = j.readError
-	export["announce"] = j.announce
-
-	return export
-}
+func (j *JSONStats) toMap() (export map[string]int64) { _ = "STUB: not implemented"; return nil }
 
 // handleRequest is a handler used for all http monitoring requests
 func (j *JSONStats) handleRequest(w http.ResponseWriter, _ *http.Request) {
-	js, err := json.Marshal(j.toMap())
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
-		return
-	}
-	w.Header().Set("Content-Type", "application/json")
-	if _, err = w.Write(js); err != nil {
-		log.Errorf("Failed to reply: %v", err)
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
 // Start with launch 303 thrift and report ODS metrics periodically
-func (j *JSONStats) Start(port int) {
-	http.HandleFunc("/", j.handleRequest)
-	addr := fmt.Sprintf(":%d", port)
-	log.Debugf("Starting http json server on %s", addr)
-	err := http.ListenAndServe(addr, nil)
-	if err != nil {
-		log.Errorf("Failed to start listener: %v", err)
-	}
-}
+func (j *JSONStats) Start(port int) { _ = "STUB: not implemented"; return }
 
 // IncInvalidFormat atomically add 1 to the counter
-func (j *JSONStats) IncInvalidFormat() {
-	atomic.AddInt64(&j.invalidFormat, 1)
-}
+func (j *JSONStats) IncInvalidFormat() { _ = "STUB: not implemented"; return }
 
 // IncRequests atomically add 1 to the counter
-func (j *JSONStats) IncRequests() {
-	atomic.AddInt64(&j.requests, 1)
-}
+func (j *JSONStats) IncRequests() { _ = "STUB: not implemented"; return }
 
 // IncResponses atomically add 1 to the counter
-func (j *JSONStats) IncResponses() {
-	atomic.AddInt64(&j.responses, 1)
-}
+func (j *JSONStats) IncResponses() { _ = "STUB: not implemented"; return }
 
 // IncListeners atomically add 1 to the counter
-func (j *JSONStats) IncListeners() {
-	atomic.AddInt64(&j.listeners, 1)
-}
+func (j *JSONStats) IncListeners() { _ = "STUB: not implemented"; return }
 
 // IncWorkers atomically add 1 to the counter
-func (j *JSONStats) IncWorkers() {
-	atomic.AddInt64(&j.workers, 1)
-}
+func (j *JSONStats) IncWorkers() { _ = "STUB: not implemented"; return }
 
 // IncReadError atomically add 1 to the counter
-func (j *JSONStats) IncReadError() {
-	atomic.AddInt64(&j.readError, 1)
-}
+func (j *JSONStats) IncReadError() { _ = "STUB: not implemented"; return }
 
 // DecListeners atomically removes 1 from the counter
-func (j *JSONStats) DecListeners() {
-	atomic.AddInt64(&j.listeners, -1)
-}
+func (j *JSONStats) DecListeners() { _ = "STUB: not implemented"; return }
 
 // DecWorkers atomically removes 1 from the counter
-func (j *JSONStats) DecWorkers() {
-	atomic.AddInt64(&j.workers, -1)
-}
+func (j *JSONStats) DecWorkers() { _ = "STUB: not implemented"; return }
 
 // SetAnnounce atomically sets counter to 1
-func (j *JSONStats) SetAnnounce() {
-	atomic.StoreInt64(&j.announce, 1)
-}
+func (j *JSONStats) SetAnnounce() { _ = "STUB: not implemented"; return }
 
 // ResetAnnounce atomically sets counter to 0
-func (j *JSONStats) ResetAnnounce() {
-	atomic.StoreInt64(&j.announce, 0)
-}
+func (j *JSONStats) ResetAnnounce() { _ = "STUB: not implemented"; return }

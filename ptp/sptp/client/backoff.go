@@ -18,7 +18,6 @@ package client
 
 import (
 	"errors"
-	"math"
 	"time"
 )
 
@@ -38,43 +37,17 @@ type backoff struct {
 	value   time.Duration
 }
 
-func (b *backoff) active() bool {
-	return b.value != 0
-}
+func (b *backoff) active() bool { _ = "STUB: not implemented"; return false }
 
-func (b *backoff) reset() {
-	b.value = 0
-	b.counter = 0
-}
+func (b *backoff) reset() { _ = "STUB: not implemented"; return }
 
 func (b *backoff) dec(d time.Duration) time.Duration {
-	b.value = b.value - d
-	if b.value < time.Second {
-		b.value = 0
-	}
-	return b.value
+	_ = "STUB: not implemented"
+	return *new(time.Duration)
 }
 
-func (b *backoff) inc() time.Duration {
-	b.counter++
-	switch b.cfg.Mode {
-	case backoffFixed:
-		b.value = time.Duration(b.cfg.Step) * time.Second
-	case backoffLinear:
-		b.value = time.Duration(b.counter) * time.Duration(b.cfg.Step) * time.Second
-	case backoffExponential:
-		b.value = time.Duration(math.Pow(float64(b.cfg.Step), float64(b.counter))) * time.Second
-	default:
-		// do nothing, never active
-		b.counter = 0
-		b.value = 0
-	}
-	if b.value > time.Duration(b.cfg.MaxValue)*time.Second {
-		b.value = time.Duration(b.cfg.MaxValue) * time.Second
-	}
-	return b.value
-}
+func (b *backoff) inc() time.Duration { _ = "STUB: not implemented"; return *new(time.Duration) }
 
-func newBackoff(cfg BackoffConfig) *backoff {
-	return &backoff{cfg: cfg}
-}
+// do nothing, never active
+
+func newBackoff(cfg BackoffConfig) *backoff { _ = "STUB: not implemented"; return nil }

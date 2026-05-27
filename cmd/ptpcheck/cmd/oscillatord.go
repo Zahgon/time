@@ -19,7 +19,6 @@ package cmd
 import (
 	"fmt"
 	"net"
-	"time"
 
 	log "github.com/sirupsen/logrus"
 	"github.com/spf13/cobra"
@@ -42,56 +41,9 @@ func init() {
 	oscillatordCmd.Flags().StringVarP(&oscillatorJSONPrefixFlag, "prefix", "r", "ptp.timecard", "JSON prefix")
 }
 
-func printOscillatord(status *oscillatord.Status) {
-	fmt.Println("Oscillator:")
-	fmt.Printf("\tmodel: %s\n", status.Oscillator.Model)
-	fmt.Printf("\tfine_ctrl: %d\n", status.Oscillator.FineCtrl)
-	fmt.Printf("\tcoarse_ctrl: %d\n", status.Oscillator.CoarseCtrl)
-	fmt.Printf("\tlock: %v\n", status.Oscillator.Lock)
-	fmt.Printf("\ttemperature: %.2fC\n", status.Oscillator.Temperature)
+func printOscillatord(status *oscillatord.Status) { _ = "STUB: not implemented"; return }
 
-	fmt.Println("GNSS:")
-	fmt.Printf("\tfix: %s (%d)\n", status.GNSS.Fix, status.GNSS.Fix)
-	fmt.Printf("\tfixOk: %v\n", status.GNSS.FixOK)
-	fmt.Printf("\tantenna_power: %s (%d)\n", status.GNSS.AntennaPower, status.GNSS.AntennaPower)
-	fmt.Printf("\tantenna_status: %s (%d)\n", status.GNSS.AntennaStatus, status.GNSS.AntennaStatus)
-	fmt.Printf("\tleap_second_change: %s (%d)\n", status.GNSS.LSChange, status.GNSS.LSChange)
-	fmt.Printf("\tleap_seconds: %d\n", status.GNSS.LeapSeconds)
-	fmt.Printf("\tsatellites_count: %d\n", status.GNSS.SatellitesCount)
-	fmt.Printf("\ttime_accuracy: %d\n", status.GNSS.TimeAccuracy)
-
-	fmt.Println("Clock:")
-	fmt.Printf("\tclass: %s (%d)\n", status.Clock.Class, status.Clock.Class)
-	fmt.Printf("\toffset: %dns\n", status.Clock.Offset)
-}
-
-func oscillatordRun(address string, jsonOut bool) error {
-	timeout := 1 * time.Second
-	conn, err := net.Dial("tcp", address)
-	if err != nil {
-		return fmt.Errorf("connecting to oscillatord: %w", err)
-	}
-	defer conn.Close()
-	deadline := time.Now().Add(timeout)
-	if err = conn.SetDeadline(deadline); err != nil {
-		return fmt.Errorf("setting connection deadline: %w", err)
-	}
-
-	status, err := oscillatord.ReadStatus(conn)
-	if err != nil {
-		return err
-	}
-
-	if jsonOut {
-		toPrint, err := status.MonitoringJSON(oscillatorJSONPrefixFlag)
-		fmt.Println(string(toPrint))
-		return err
-	}
-
-	printOscillatord(status)
-
-	return nil
-}
+func oscillatordRun(address string, jsonOut bool) error { _ = "STUB: not implemented"; return nil }
 
 var oscillatordCmd = &cobra.Command{
 	Use:   "oscillatord",

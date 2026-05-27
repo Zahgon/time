@@ -22,10 +22,7 @@ requests and responses.
 package stats
 
 import (
-	"fmt"
-	"strings"
 	"sync"
-	"sync/atomic"
 
 	ptp "github.com/facebook/time/ptp/protocol"
 )
@@ -132,26 +129,16 @@ func (s *relaxedMapInt64) init(cnt int) {
 }
 
 // add increments the counter by v for the given key (assumption that worker runs in 1 thread)
-func (s *relaxedMapInt64) add(key int, v int64) {
-	atomic.AddInt64(&s.m[key], v)
-}
+func (s *relaxedMapInt64) add(key int, v int64) { _ = "STUB: not implemented"; return }
 
 // store sets the counter to v for the given key (assumption that worker runs in 1 thread)
-func (s *relaxedMapInt64) store(key int, v int64) {
-	atomic.SwapInt64(&s.m[key], v)
-}
+func (s *relaxedMapInt64) store(key int, v int64) { _ = "STUB: not implemented"; return }
 
 // get returns current value of counter and atomically re-inits it
-func (s *relaxedMapInt64) get(key int) int64 {
-	return atomic.SwapInt64(&(s.m[key]), 0)
-}
+func (s *relaxedMapInt64) get(key int) int64 { _ = "STUB: not implemented"; return 0 }
 
 // get returns current value of counter and atomically re-inits it
-func (s *relaxedMapInt64) reset() {
-	for k := range s.m {
-		atomic.SwapInt64(&(s.m[k]), 0)
-	}
-}
+func (s *relaxedMapInt64) reset() { _ = "STUB: not implemented"; return }
 
 // syncMapInt64 sync map of PTP messages
 type syncMapInt64 struct {
@@ -165,76 +152,31 @@ func (s *syncMapInt64) init() {
 }
 
 // keys returns slice of keys of the underlying map
-func (s *syncMapInt64) keys() []int {
-	keys := make([]int, 0, len(s.m))
-	s.Lock()
-	for k := range s.m {
-		keys = append(keys, k)
-	}
-	s.Unlock()
-	return keys
-}
+func (s *syncMapInt64) keys() []int { _ = "STUB: not implemented"; return nil }
 
 // load gets the value by the key
-func (s *syncMapInt64) load(key int) int64 {
-	s.Lock()
-	defer s.Unlock()
-	return s.m[key]
-}
+func (s *syncMapInt64) load(key int) int64 { _ = "STUB: not implemented"; return 0 }
 
 // load gets the value by the key
-func (s *syncMapInt64) loadAndClear(key int) int64 {
-	s.Lock()
-	defer s.Unlock()
-	v := s.m[key]
-	s.m[key] = 0
-	return v
-}
+func (s *syncMapInt64) loadAndClear(key int) int64 { _ = "STUB: not implemented"; return 0 }
 
 // inc increments the counter for the given key
-func (s *syncMapInt64) inc(key int) {
-	s.Lock()
-	s.m[key]++
-	s.Unlock()
-}
+func (s *syncMapInt64) inc(key int) { _ = "STUB: not implemented"; return }
 
 // dec decrements the counter for the given key
-func (s *syncMapInt64) dec(key int) {
-	s.Lock()
-	s.m[key]--
-	s.Unlock()
-}
+func (s *syncMapInt64) dec(key int) { _ = "STUB: not implemented"; return }
 
 // store saves the value with the key
-func (s *syncMapInt64) store(key int, value int64) {
-	s.Lock()
-	s.m[key] = value
-	s.Unlock()
-}
+func (s *syncMapInt64) store(key int, value int64) { _ = "STUB: not implemented"; return }
 
 // copy all key-values between maps
-func (s *syncMapInt64) copy(dst *syncMapInt64) {
-	for _, t := range s.keys() {
-		dst.store(t, s.load(t))
-	}
-}
+func (s *syncMapInt64) copy(dst *syncMapInt64) { _ = "STUB: not implemented"; return }
 
 // copy all key-values between maps
-func (s *syncMapInt64) copyAndClear(dst *syncMapInt64) {
-	for _, t := range s.keys() {
-		dst.store(t, s.loadAndClear(t))
-	}
-}
+func (s *syncMapInt64) copyAndClear(dst *syncMapInt64) { _ = "STUB: not implemented"; return }
 
 // reset stats to 0
-func (s *syncMapInt64) reset() {
-	s.Lock()
-	for t := range s.m {
-		s.m[t] = 0
-	}
-
-	s.Unlock()
-}
+func (s *syncMapInt64) reset() { _ = "STUB: not implemented"; return }
 
 type counters struct {
 	rx                syncMapInt64
@@ -271,101 +213,7 @@ func (c *counters) init(rworkers int) {
 	c.rxDrops.init(rworkers)
 }
 
-func (c *counters) reset() {
-	c.subscriptions.reset()
-	c.rx.reset()
-	c.tx.reset()
-	c.rxSignalingGrant.reset()
-	c.rxSignalingCancel.reset()
-	c.txSignalingGrant.reset()
-	c.txSignalingCancel.reset()
-	c.workerQueue.reset()
-	c.workerSubs.reset()
-	c.txtsattempts.reset()
-	c.rxDrops.reset()
-	c.utcoffsetSec = 0
-	c.clockaccuracy = 0
-	c.clockclass = 0
-	c.drain = 0
-	c.reload = 0
-	c.txtsMissing = 0
-	c.minMaxCF = 0
-}
+func (c *counters) reset() { _ = "STUB: not implemented"; return }
 
 // toMap converts counters to a map
-func (c *counters) toMap() (export map[string]int64) {
-	res := make(map[string]int64)
-
-	for _, t := range c.subscriptions.keys() {
-		c := c.subscriptions.load(t)
-		mt := strings.ToLower(ptp.MessageType(t).String())
-		res[fmt.Sprintf("subscriptions.%s", mt)] = c
-	}
-
-	for _, t := range c.rx.keys() {
-		c := c.rx.load(t)
-		mt := strings.ToLower(ptp.MessageType(t).String())
-		res[fmt.Sprintf("rx.%s", mt)] = c
-	}
-
-	for _, t := range c.tx.keys() {
-		c := c.tx.load(t)
-		mt := strings.ToLower(ptp.MessageType(t).String())
-		res[fmt.Sprintf("tx.%s", mt)] = c
-	}
-
-	for _, t := range c.rxSignalingGrant.keys() {
-		c := c.rxSignalingGrant.load(t)
-		mt := strings.ToLower(ptp.MessageType(t).String())
-		res[fmt.Sprintf("rx.signaling.grant.%s", mt)] = c
-	}
-
-	for _, t := range c.rxSignalingCancel.keys() {
-		c := c.rxSignalingCancel.load(t)
-		mt := strings.ToLower(ptp.MessageType(t).String())
-		res[fmt.Sprintf("rx.signaling.cancel.%s", mt)] = c
-	}
-
-	for _, t := range c.txSignalingGrant.keys() {
-		c := c.txSignalingGrant.load(t)
-		mt := strings.ToLower(ptp.MessageType(t).String())
-		res[fmt.Sprintf("tx.signaling.grant.%s", mt)] = c
-	}
-
-	for _, t := range c.txSignalingCancel.keys() {
-		c := c.txSignalingCancel.load(t)
-		mt := strings.ToLower(ptp.MessageType(t).String())
-		res[fmt.Sprintf("tx.signaling.cancel.%s", mt)] = c
-	}
-
-	for _, t := range c.workerQueue.keys() {
-		c := c.workerQueue.load(t)
-		res[fmt.Sprintf("worker.%d.queue", t)] = c
-	}
-
-	for _, t := range c.workerSubs.keys() {
-		c := c.workerSubs.load(t)
-		res[fmt.Sprintf("worker.%d.subscriptions", t)] = c
-	}
-
-	for _, t := range c.txtsattempts.keys() {
-		c := c.txtsattempts.load(t)
-		res[fmt.Sprintf("worker.%d.txtsattempts", t)] = c
-	}
-
-	var drops int64
-	for k := range c.rxDrops.m {
-		drops = max(drops, c.rxDrops.get(k))
-	}
-	res["rxdrops"] = drops
-
-	res["utcoffset_sec"] = c.utcoffsetSec
-	res["clockaccuracy"] = c.clockaccuracy
-	res["clockclass"] = c.clockclass
-	res["drain"] = c.drain
-	res["reload"] = c.reload
-	res["txts.missing"] = c.txtsMissing
-	res["min_max_cf"] = c.minMaxCF
-
-	return res
-}
+func (c *counters) toMap() (export map[string]int64) { _ = "STUB: not implemented"; return nil }

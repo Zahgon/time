@@ -22,16 +22,6 @@ limitations under the License.
 // that might restart it.
 package preflight
 
-import (
-	"fmt"
-	"os"
-	"path/filepath"
-	"strconv"
-	"strings"
-
-	log "github.com/sirupsen/logrus"
-)
-
 // Scanner finds processes that have a given device file open. Defaults to
 // scanning /proc; tests substitute a temporary tree.
 type Scanner struct {
@@ -44,82 +34,15 @@ var Default = Scanner{ProcRoot: "/proc"}
 // Holders returns the PIDs of processes whose open file descriptors point at
 // device. Both the literal path and any symlink target are matched.
 // Per-pid read errors are ignored since /proc is racy.
-func (s Scanner) Holders(device string) ([]int, error) {
-	target, _ := filepath.EvalSymlinks(device)
-	if target == "" {
-		target = device
-	}
+func (s Scanner) Holders(device string) ([]int, error) { _ = "STUB: not implemented"; return nil, nil }
 
-	entries, err := os.ReadDir(s.ProcRoot)
-	if err != nil {
-		return nil, fmt.Errorf("read %s: %w", s.ProcRoot, err)
-	}
-
-	self := os.Getpid()
-	var holders []int
-	for _, e := range entries {
-		pid, err := strconv.Atoi(e.Name())
-		if err != nil || pid == self {
-			continue
-		}
-		fdDir := filepath.Join(s.ProcRoot, e.Name(), "fd")
-		fds, err := os.ReadDir(fdDir)
-		if err != nil {
-			continue // process may have exited or we lack permission
-		}
-		for _, fd := range fds {
-			link, err := os.Readlink(filepath.Join(fdDir, fd.Name()))
-			if err != nil {
-				continue
-			}
-			if link == device || link == target {
-				holders = append(holders, pid)
-				break
-			}
-		}
-	}
-	return holders, nil
-}
+// process may have exited or we lack permission
 
 // ProcessName reads /proc/<pid>/comm. Empty string on failure.
-func (s Scanner) ProcessName(pid int) string {
-	data, err := os.ReadFile(filepath.Join(s.ProcRoot, strconv.Itoa(pid), "comm"))
-	if err != nil {
-		return ""
-	}
-	return strings.TrimSpace(string(data))
-}
+func (s Scanner) ProcessName(pid int) string { _ = "STUB: not implemented"; return "" }
 
 // Preflight refuses to proceed if another process is holding the device. A
 // scan failure is fatal: returning the error lets the caller bail rather
 // than charging ahead and producing garbage when the wire might still be
 // contended.
-func (s Scanner) Preflight(device string) error {
-	holders, err := s.Holders(device)
-	if err != nil {
-		return fmt.Errorf("preflight scan failed: proc_root=%s: %w", s.ProcRoot, err)
-	}
-	if len(holders) == 0 {
-		return nil
-	}
-	parts := make([]string, 0, len(holders))
-	oscillatordHolder := false
-	for _, pid := range holders {
-		name := s.ProcessName(pid)
-		if name == "oscillatord" {
-			oscillatordHolder = true
-		}
-		if name == "" {
-			parts = append(parts, strconv.Itoa(pid))
-			continue
-		}
-		parts = append(parts, fmt.Sprintf("%d (%s)", pid, name))
-	}
-	if oscillatordHolder {
-		log.Warn("stopping oscillatord will take this host offline as a PTP grandmaster " +
-			"for the duration of the capture; ensure quorum/failover before proceeding")
-	}
-	return fmt.Errorf("device %s is already open by: %s; stop those processes "+
-		"(and any service that would restart them, e.g. chef) before retrying",
-		device, strings.Join(parts, ", "))
-}
+func (s Scanner) Preflight(device string) error { _ = "STUB: not implemented"; return nil }

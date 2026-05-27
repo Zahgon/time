@@ -17,9 +17,6 @@ limitations under the License.
 package cmd
 
 import (
-	"fmt"
-	"syscall"
-
 	"github.com/spf13/cobra"
 )
 
@@ -43,45 +40,14 @@ var timexToDesc = map[int]string{
 }
 
 // clockState report system clock state via adjtimex syscall
-func clockState() {
-	if state, err := syscall.Adjtimex(&syscall.Timex{}); err != nil {
-		fmt.Printf("Error calling adjtimex(2): %s", err)
-	} else {
-		if desc, ok := timexToDesc[state]; ok {
-			fmt.Println(desc)
-		} else {
-			fmt.Printf("Error: %v state is not recognized\n", state)
-		}
-	}
-}
+func clockState() { _ = "STUB: not implemented"; return }
 
 // ntpTime prints data similar to 'ntptime' command output
-func ntpTime() {
-	var buf syscall.Timex
-	if state, err := syscall.Adjtimex(&buf); err != nil {
-		fmt.Printf("Error calling adjtimex(2): %s", err)
-	} else {
-		if desc, ok := timexToDesc[state]; ok {
-			fmt.Printf("adjtimex() returns code %d (%s)\n", state, desc)
-		} else {
-			fmt.Printf("Error: %v state is not recognized\n", state)
-		}
+func ntpTime() { _ = "STUB: not implemented"; return }
 
-		var offset float64
-		// 0x2000 is STA_NANO
-		if buf.Status&0x2000 != 0 {
-			offset = float64(buf.Offset) / 1000.0 // ns -> us
-		} else {
-			offset = float64(buf.Offset)
-		}
+// 0x2000 is STA_NANO
 
-		fmt.Printf("  modes 0x%x,\n", buf.Modes)
-		fmt.Printf("  offset %.3f us, frequency %.3f ppm, interval %d s\n", offset, float64(buf.Freq)/65536.0, buf.Shift)
-		fmt.Printf("  maximum error %d us, estimated error %d us,\n", buf.Maxerror, buf.Esterror)
-		fmt.Printf("  status 0x%x,\n", buf.Status)
-		fmt.Printf("  time constant %d, precision %d.000 us, tolerance %d ppm,\n", buf.Constant, buf.Precision, buf.Tolerance/65535)
-	}
-}
+// ns -> us
 
 func init() {
 	// clockstate

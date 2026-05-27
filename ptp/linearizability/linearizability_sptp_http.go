@@ -18,14 +18,9 @@ package linearizability
 
 import (
 	"context"
-	"errors"
-	"fmt"
-	"math"
 	"time"
 
 	ptp "github.com/facebook/time/ptp/protocol"
-	"github.com/facebook/time/ptp/sptp/stats"
-	log "github.com/sirupsen/logrus"
 )
 
 // SPTPHTTPTestResult is what we get after the test run
@@ -37,44 +32,22 @@ type SPTPHTTPTestResult struct {
 }
 
 // Target returns value of server
-func (tr SPTPHTTPTestResult) Target() string {
-	return tr.Config.Server
-}
+func (tr SPTPHTTPTestResult) Target() string { _ = "STUB: not implemented"; return "" }
 
 // Good check if the test passed
-func (tr SPTPHTTPTestResult) Good() (bool, error) {
-	if tr.Error != nil {
-		return false, tr.Error
-	}
-	if math.Abs(tr.Offset) > float64(tr.Config.LinearizabilityTestMaxGMOffset.Nanoseconds()) {
-		if tr.ClockClass != ptp.ClockClass6 {
-			log.Warningf("linearizability test against %v ignored because the clock class is not Locked", tr.Config.Server)
-			return true, nil
-		}
-		return false, nil
-	}
-	return true, nil
-}
+func (tr SPTPHTTPTestResult) Good() (bool, error) { _ = "STUB: not implemented"; return false, nil }
 
 // Explain provides plain text explanation of linearizability test result
-func (tr SPTPHTTPTestResult) Explain() string {
-	msg := fmt.Sprintf("linearizability test against %q", tr.Config.Server)
-	good, err := tr.Good()
-	if good {
-		return fmt.Sprintf("%s passed", msg)
-	}
-	if err != nil {
-		return fmt.Sprintf("%s couldn't be completed because of error: %v", msg, tr.Error)
-	}
-	return fmt.Sprintf("%s failed because the offset %.2fns is > %v", msg, tr.Offset, tr.Config.LinearizabilityTestMaxGMOffset)
-}
+func (tr SPTPHTTPTestResult) Explain() string { _ = "STUB: not implemented"; return "" }
 
 // Err returns an error value of the SPTPHTTPTestResult
 func (tr SPTPHTTPTestResult) Err() error {
-	return tr.Error
+	_ = "STUB: not implemented"
+
+	// SPTPHTTPTestConfig is a configuration for Tester
+	return nil
 }
 
-// SPTPHTTPTestConfig is a configuration for Tester
 type SPTPHTTPTestConfig struct {
 	Server                         string
 	sptpurl                        string
@@ -83,10 +56,12 @@ type SPTPHTTPTestConfig struct {
 
 // Target sets the server to test
 func (p *SPTPHTTPTestConfig) Target(server string) {
-	p.Server = server
+	_ = "STUB: not implemented"
+
+	// SPTPHTTPTester queries sptp http api to get linearizability metrics
+	return
 }
 
-// SPTPHTTPTester queries sptp http api to get linearizability metrics
 type SPTPHTTPTester struct {
 	cfg *SPTPHTTPTestConfig
 
@@ -96,57 +71,22 @@ type SPTPHTTPTester struct {
 
 // NewSPTPHTTPTester initializes a Tester
 func NewSPTPHTTPTester(server string, sptpurl string, linearizabilityTestMaxGMOffset time.Duration) (*SPTPHTTPTester, error) {
-	cfg := &SPTPHTTPTestConfig{
-		Server:                         server,
-		sptpurl:                        sptpurl,
-		LinearizabilityTestMaxGMOffset: linearizabilityTestMaxGMOffset,
-	}
-
-	t := &SPTPHTTPTester{
-		cfg: cfg,
-	}
-	return t, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // Close the connection
 func (lt *SPTPHTTPTester) Close() error {
+	_ = "STUB: not implemented"
+
+	// RunTest performs one Tester run and will exit on completion.
+	// It collects sptp linearizability metrics from sptp http api.
+	// The result of the test will be returned, including any error arising during the test.
+	// Warning: the listener must be started via RunListener before calling this function.
 	return nil
 }
 
-// RunTest performs one Tester run and will exit on completion.
-// It collects sptp linearizability metrics from sptp http api.
-// The result of the test will be returned, including any error arising during the test.
-// Warning: the listener must be started via RunListener before calling this function.
 func (lt *SPTPHTTPTester) RunTest(_ context.Context) TestResult {
-	result := SPTPHTTPTestResult{
-		Config: *lt.cfg,
-		Error:  nil,
-	}
-
-	log.Debugf("test starting %s", lt.cfg.Server)
-	stats, err := stats.FetchStats(lt.cfg.sptpurl)
-	if err != nil {
-		result.Error = err
-		return result
-	}
-
-	found := false
-	for _, s := range stats {
-		if s.GMAddress == lt.cfg.Server {
-			result.Offset = s.Offset
-			result.ClockClass = s.ClockQuality.ClockClass
-			if s.Error != "" {
-				result.Error = errors.New(s.Error)
-			}
-			found = true
-			break
-		}
-	}
-	if !found {
-		result.Error = fmt.Errorf("failed to find offset results for %s ", lt.cfg.Server)
-	}
-	lt.result = &result
-
-	log.Debugf("test done %s", lt.cfg.Server)
-	return result
+	_ = "STUB: not implemented"
+	return *new(TestResult)
 }

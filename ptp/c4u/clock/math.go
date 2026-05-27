@@ -19,41 +19,17 @@ package clock
 import (
 	"fmt"
 	"math"
-	"sort"
 
 	"github.com/Knetic/govaluate"
-	"github.com/eclesh/welford"
 )
 
-func mean(input []float64) float64 {
-	s := welford.New()
-	for _, v := range input {
-		s.Add(v)
-	}
-	return s.Mean()
-}
+func mean(input []float64) float64 { _ = "STUB: not implemented"; return 0 }
 
-func variance(input []float64) float64 {
-	s := welford.New()
-	for _, v := range input {
-		s.Add(v)
-	}
-	return s.Variance()
-}
+func variance(input []float64) float64 { _ = "STUB: not implemented"; return 0 }
 
-func stddev(input []float64) float64 {
-	s := welford.New()
-	for _, v := range input {
-		s.Add(v)
-	}
-	return s.Stddev()
-}
+func stddev(input []float64) float64 { _ = "STUB: not implemented"; return 0 }
 
-func p99(input []float64) float64 {
-	sort.Float64s(input)
-	p1 := len(input) / 100 * 1
-	return input[len(input)-1-p1]
-}
+func p99(input []float64) float64 { _ = "STUB: not implemented"; return 0 }
 
 // once oscillatord supports reporting offset we can add it here
 var supportedVariables = []string{
@@ -62,14 +38,7 @@ var supportedVariables = []string{
 	"oscillatorclass",
 }
 
-func isSupportedVar(varName string) bool {
-	for _, v := range supportedVariables {
-		if v == varName {
-			return true
-		}
-	}
-	return false
-}
+func isSupportedVar(varName string) bool { _ = "STUB: not implemented"; return false }
 
 // all the functions we support in expressions
 var functions = map[string]govaluate.ExpressionFunction{
@@ -119,14 +88,6 @@ var functions = map[string]govaluate.ExpressionFunction{
 }
 
 func prepareExpression(exprStr string) (*govaluate.EvaluableExpression, error) {
-	expr, err := govaluate.NewEvaluableExpressionWithFunctions(exprStr, functions)
-	if err != nil {
-		return nil, err
-	}
-	for _, v := range expr.Vars() {
-		if !isSupportedVar(v) {
-			return nil, fmt.Errorf("unsupported variable %q", v)
-		}
-	}
-	return expr, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }

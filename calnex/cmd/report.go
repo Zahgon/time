@@ -17,9 +17,6 @@ limitations under the License.
 package cmd
 
 import (
-	"time"
-
-	"github.com/facebook/time/calnex/api"
 	log "github.com/sirupsen/logrus"
 	"github.com/spf13/cobra"
 )
@@ -34,18 +31,7 @@ func init() {
 	}
 }
 
-func report() error {
-	api := api.NewAPI(target, insecureTLS, time.Minute)
-
-	reportFileName, err := api.FetchProblemReport(dir)
-	if err != nil {
-		return err
-	}
-
-	log.Infof("Report is captured in: %s", reportFileName)
-
-	return nil
-}
+func report() error { _ = "STUB: not implemented"; return nil }
 
 var reportCmd = &cobra.Command{
 	Use:   "report",

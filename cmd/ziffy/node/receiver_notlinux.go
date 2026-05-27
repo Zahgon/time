@@ -18,10 +18,6 @@ limitations under the License.
 
 package node
 
-import (
-	"errors"
-)
-
 type Receiver struct {
 	Config *Config
 }
@@ -30,18 +26,10 @@ type Sender struct {
 	Config *Config
 }
 
-func (r *Receiver) Start() error {
-	return errors.New("receiver unsupported on non-linux")
-}
+func (r *Receiver) Start() error { _ = "STUB: not implemented"; return nil }
 
-func (s *Sender) Start() ([]*PathInfo, error) {
-	return nil, errors.New("sender unsupported on non-linux")
-}
+func (s *Sender) Start() ([]*PathInfo, error) { _ = "STUB: not implemented"; return nil, nil }
 
-func NewReceiver(...any) (*Receiver, error) {
-	return nil, errors.New("receiver unsupported on non-linux")
-}
+func NewReceiver(...any) (*Receiver, error) { _ = "STUB: not implemented"; return nil, nil }
 
-func NewSender(...any) (*Sender, error) {
-	return nil, errors.New("sender unsupported on non-linux")
-}
+func NewSender(...any) (*Sender, error) { _ = "STUB: not implemented"; return nil, nil }

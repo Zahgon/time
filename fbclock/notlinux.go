@@ -18,33 +18,17 @@ limitations under the License.
 
 package fbclock
 
-import (
-	"errors"
-)
-
 // FBClock is a stub — the C library requires Linux PTP ioctls.
 type FBClock struct{}
 
-func NewFBClockCustom(_ string) (*FBClock, error) {
-	return nil, errors.New("fbclock requires Linux PTP support")
-}
+func NewFBClockCustom(_ string) (*FBClock, error) { _ = "STUB: not implemented"; return nil, nil }
 
-func NewFBClock() (*FBClock, error) {
-	return nil, errors.New("fbclock requires Linux PTP support")
-}
+func NewFBClock() (*FBClock, error) { _ = "STUB: not implemented"; return nil, nil }
 
-func NewFBClockV2() (*FBClock, error) {
-	return nil, errors.New("fbclock requires Linux PTP support")
-}
+func NewFBClockV2() (*FBClock, error) { _ = "STUB: not implemented"; return nil, nil }
 
-func (c *FBClock) Close() error {
-	return nil
-}
+func (c *FBClock) Close() error { _ = "STUB: not implemented"; return nil }
 
-func (c *FBClock) GetTime() (*TrueTime, error) {
-	return nil, errors.New("fbclock requires Linux PTP support")
-}
+func (c *FBClock) GetTime() (*TrueTime, error) { _ = "STUB: not implemented"; return nil, nil }
 
-func (c *FBClock) GetTimeUTC() (*TrueTime, error) {
-	return nil, errors.New("fbclock requires Linux PTP support")
-}
+func (c *FBClock) GetTimeUTC() (*TrueTime, error) { _ = "STUB: not implemented"; return nil, nil }

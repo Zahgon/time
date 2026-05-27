@@ -17,13 +17,6 @@ limitations under the License.
 package cmd
 
 import (
-	"net"
-	"os"
-	"time"
-
-	"crypto/x509"
-	"github.com/facebook/time/calnex/api"
-	"github.com/facebook/time/calnex/cert"
 	log "github.com/sirupsen/logrus"
 	"github.com/spf13/cobra"
 )
@@ -43,42 +36,7 @@ func init() {
 	}
 }
 
-func certFunc() error {
-	api := api.NewAPI(target, insecureTLS, time.Minute)
-	certData, err := os.ReadFile(source)
-	if err != nil {
-		return err
-	}
-
-	bundle, err := cert.Parse(certData)
-	if err != nil {
-		return err
-	}
-
-	err = bundle.Verify(target, x509.VerifyOptions{})
-	if err != nil {
-		return err
-	}
-
-	remoteBundle, err := cert.Fetch(net.JoinHostPort(target, "443"))
-	if err != nil {
-		return err
-	}
-
-	if bundle.Equals(remoteBundle) {
-		log.Debugf("%s: certificate is up to date", target)
-		return nil
-	}
-
-	if !apply {
-		log.Info("dry run. Exiting")
-		return nil
-	}
-
-	r, err := api.PushCert(certData)
-	log.Info(r.Message)
-	return err
-}
+func certFunc() error { _ = "STUB: not implemented"; return nil }
 
 var certCmd = &cobra.Command{
 	Use:   "cert",

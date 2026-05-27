@@ -18,10 +18,6 @@ package checks
 
 import (
 	"context"
-	"fmt"
-	"time"
-
-	"github.com/facebook/time/calnex/api"
 )
 
 // RB is rubidium clock check
@@ -30,34 +26,19 @@ type RB struct {
 }
 
 // Name returns the name of the check
-func (p *RB) Name() string {
-	return "Rubidium clock"
-}
+func (p *RB) Name() string { _ = "STUB: not implemented"; return "" }
 
 // Run executes the check
-func (p *RB) Run(target string, insecureTLS bool) error {
-	api := api.NewAPI(target, insecureTLS, 10*time.Second)
+func (p *RB) Run(target string, insecureTLS bool) error { _ = "STUB: not implemented"; return nil }
 
-	rb, err := api.RBStatus()
-	if err != nil {
-		return err
-	}
+// RBState 5 is "Disciplining"
 
-	if rb.RBState == 5 {
-		// RBState 5 is "Disciplining"
-		return nil
-	}
-
-	if rb.RBState == 7 {
-		// RBState 7 is "Hold-over (Weak GNSS)"
-		return nil
-	}
-	return fmt.Errorf("rubidium clock state is: %s", rb.RBStateName)
-}
+// RBState 7 is "Hold-over (Weak GNSS)"
 
 // Remediate the check
 func (p *RB) Remediate(ctx context.Context) (string, error) {
-	return p.Remediation.Remediate(ctx)
+	_ = "STUB: not implemented"
+	return "", nil
 }
 
 // RBRemediation is an open source remediation for RB check
@@ -65,5 +46,6 @@ type RBRemediation struct{}
 
 // Remediate remediates the RB check failure
 func (a RBRemediation) Remediate(_ context.Context) (string, error) {
-	return "Replace failed unit", nil
+	_ = "STUB: not implemented"
+	return "", nil
 }

@@ -19,11 +19,8 @@ limitations under the License.
 package leapsectz
 
 import (
-	"bytes"
-	"encoding/binary"
 	"errors"
 	"io"
-	"os"
 	"time"
 )
 
@@ -31,16 +28,14 @@ import (
 var leapFile = "/usr/share/zoneinfo/right/UTC"
 
 // LeapFile returns the current default leap second file path
-func LeapFile() string { return leapFile }
+func LeapFile() string {
+	_ = "STUB: not implemented"
 
-// SetLeapFile overrides the default leap second file path. Pass "" to reset.
-func SetLeapFile(path string) {
-	if path == "" {
-		leapFile = "/usr/share/zoneinfo/right/UTC"
-	} else {
-		leapFile = path
-	}
+	// SetLeapFile overrides the default leap second file path. Pass "" to reset.
+	return ""
 }
+
+func SetLeapFile(path string) { _ = "STUB: not implemented"; return }
 
 var errBadData = errors.New("malformed time zone information")
 var errUnsupportedVersion = errors.New("unsupported version")
@@ -69,253 +64,76 @@ type Header struct {
 }
 
 // Time returns when the leap second event occurs
-func (l LeapSecond) Time() time.Time {
-	return time.Unix(int64(l.Tleap-uint64(l.Nleap)+1), 0)
-}
+func (l LeapSecond) Time() time.Time { _ = "STUB: not implemented"; return *new(time.Time) }
 
 // Parse returns the list of leap seconds from srcfile. Pass "" to use default file
-func Parse(srcfile string) ([]LeapSecond, error) {
-	if srcfile == "" {
-		srcfile = leapFile
-	}
-	f, err := os.Open(srcfile)
-	if err != nil {
-		return nil, err
-	}
-	defer f.Close()
-
-	return parseVx(f)
-}
+func Parse(srcfile string) ([]LeapSecond, error) { _ = "STUB: not implemented"; return nil, nil }
 
 // Latest returns the latest leap second from srcfile. Pass "" to use default file
-func Latest(srcfile string) (*LeapSecond, error) {
-	res := LeapSecond{}
-	leapSeconds, err := Parse(srcfile)
-	if err != nil {
-		return nil, err
-	}
+func Latest(srcfile string) (*LeapSecond, error) { _ = "STUB: not implemented"; return nil, nil }
 
-	for _, leapSecond := range leapSeconds {
-		if leapSecond.Time().After(res.Time()) && leapSecond.Time().Before(time.Now()) {
-			res = leapSecond
-		}
-	}
+func parseVx(r io.Reader) ([]LeapSecond, error) { _ = "STUB: not implemented"; return nil, nil }
 
-	return &res, nil
-}
+// 4-byte magic "TZif"
 
-func parseVx(r io.Reader) ([]LeapSecond, error) {
-	var ret []LeapSecond
-	var v byte
-	for v = 0; v < 2; v++ {
-		// 4-byte magic "TZif"
-		magic := make([]byte, 4)
-		if _, _ = r.Read(magic); string(magic) != "TZif" {
-			return nil, errBadData
-		}
+// 1-byte version, then 15 bytes of padding
 
-		// 1-byte version, then 15 bytes of padding
-		var version byte
-		p := make([]byte, 16)
-		if n, _ := r.Read(p); n != 16 {
-			return nil, errBadData
-		}
+// skip uninteresting data:
+//  tzh_timecnt (char [4] or char [8] for ver 2)s  coded transition times a la time(2)
+//  tzh_timecnt (unsigned char)s types of local time starting at above
+//  tzh_typecnt repetitions of
+//   one (char [4])  coded UT offset in seconds
+//   one (unsigned char) used to set tm_isdst
+//   one (unsigned char) that's an abbreviation list index
+//  tzh_charcnt (char)s  '\0'-terminated zone abbreviations
 
-		version = p[0]
-		if version != 0 && version != '2' && version != '3' {
-			return nil, errUnsupportedVersion
-		}
+// if it's first part of two parts file (version 2 or 3)
+// then skip it completely
 
-		if v > version {
-			return nil, errBadData
-		}
+// calculate the amount of bytes to skip after reading leap seconds array
 
-		var hdr Header
-		err := binary.Read(r, binary.BigEndian, &hdr)
-		if err != nil {
-			return nil, err
-		}
+// we need to skip the rest of the data
 
-		// skip uninteresting data:
-		//  tzh_timecnt (char [4] or char [8] for ver 2)s  coded transition times a la time(2)
-		//  tzh_timecnt (unsigned char)s types of local time starting at above
-		//  tzh_typecnt repetitions of
-		//   one (char [4])  coded UT offset in seconds
-		//   one (unsigned char) used to set tm_isdst
-		//   one (unsigned char) that's an abbreviation list index
-		//  tzh_charcnt (char)s  '\0'-terminated zone abbreviations
-		var skip int
-		if v == 0 {
-			skip = int(hdr.TimeCnt)*5 + int(hdr.TypeCnt)*6 + int(hdr.CharCnt)
-		} else {
-			skip = int(hdr.TimeCnt)*9 + int(hdr.TypeCnt)*6 + int(hdr.CharCnt)
-		}
+func prepareHeader(ver byte, lsCnt int, name string) []byte { _ = "STUB: not implemented"; return nil }
 
-		// if it's first part of two parts file (version 2 or 3)
-		// then skip it completely
-		if v == 0 && version > 0 {
-			skip += int(hdr.LeapCnt)*8 + int(hdr.IsUtcCnt) + int(hdr.IsStdCnt)
-		}
-
-		if n, _ := io.CopyN(io.Discard, r, int64(skip)); n != int64(skip) {
-			return nil, errBadData
-		}
-
-		if v == 0 && version > 0 {
-			continue
-		}
-
-		// calculate the amount of bytes to skip after reading leap seconds array
-		skip = int(hdr.IsUtcCnt) + int(hdr.IsStdCnt)
-
-		for range int(hdr.LeapCnt) {
-			var l LeapSecond
-			if version == 0 {
-				lsv0 := []uint32{0, 0}
-				err := binary.Read(r, binary.BigEndian, &lsv0)
-				if err != nil {
-					return nil, err
-				}
-				l.Tleap = uint64(lsv0[0])
-				l.Nleap = int32(lsv0[1])
-			} else {
-				err := binary.Read(r, binary.BigEndian, &l)
-				if err != nil {
-					return nil, err
-				}
-			}
-			ret = append(ret, l)
-		}
-		// we need to skip the rest of the data
-		_, _ = io.CopyN(io.Discard, r, int64(skip))
-		break
-	}
-	if len(ret) == 0 {
-		return nil, errNoLeapSeconds
-	}
-
-	return ret, nil
-}
-
-func prepareHeader(ver byte, lsCnt int, name string) []byte {
-	const magicHeader = "TZif"
-
-	h := new(bytes.Buffer)
-
-	hdr := Header{
-		IsUtcCnt: 1,
-		IsStdCnt: 1,
-		LeapCnt:  uint32(lsCnt),
-		TimeCnt:  0,
-		TypeCnt:  1, //mandatory >0
-		CharCnt:  uint32(len(name)),
-	}
-
-	h.WriteString(magicHeader)
-	h.WriteByte(ver)
-	padding := make([]byte, 15)
-	h.Write(padding)
-	_ = binary.Write(h, binary.BigEndian, hdr)
-	return h.Bytes()
-}
+//mandatory >0
 
 func writePreData(f io.Writer, name string) error {
+	_ = "STUB: not implemented"
 	// we have zero-sized transition times array - skip it
-
-	// one mandatory "local time type Record"
-	var sixZeros = []byte{0, 0, 0, 0, 0, 0}
-	if _, err := f.Write(sixZeros); err != nil {
-		return err
-	}
-
-	// null terminated string of time zone
-	if _, err := io.WriteString(f, name); err != nil {
-		return err
-	}
 	return nil
 }
 
-func writePostData(f io.Writer) error {
-	var twoZeros = []byte{0, 0}
-	if _, err := f.Write(twoZeros); err != nil {
-		return err
-	}
-	return nil
-}
+// one mandatory "local time type Record"
+
+// null terminated string of time zone
+
+func writePostData(f io.Writer) error { _ = "STUB: not implemented"; return nil }
 
 // Write dumps arrays of leap seconds into file with newly created header
 func Write(f io.Writer, ver byte, ls []LeapSecond, name string) error {
-	if ver != 0 && ver != '2' {
-		return errUnsupportedVersion
-	}
-
-	var nameFormatted string
-	if name == "" {
-		nameFormatted = "UTC\x00"
-	} else {
-		nameFormatted = name + "\x00"
-	}
-
-	// prepare header which will be reused in case of version 2
-	hdr := prepareHeader(ver, len(ls), nameFormatted)
-
-	// Write prepared header
-	if _, err := f.Write(hdr); err != nil {
-		return err
-	}
-
-	// data before array of leap seconds
-	if err := writePreData(f, nameFormatted); err != nil {
-		return err
-	}
-
-	// array of leap seconds
-	for i := range len(ls) {
-		l := []uint32{uint32(ls[i].Tleap), uint32(ls[i].Nleap)}
-		if err := binary.Write(f, binary.BigEndian, &l); err != nil {
-			return err
-		}
-	}
-
-	// write data after leap seconds array
-	if err := writePostData(f); err != nil {
-		return err
-	}
-
-	if ver != '2' {
-		return nil
-	}
-
-	// now we have to write version 2 part of file
-	// prepared header could be reused
-	if _, err := f.Write(hdr); err != nil {
-		return err
-	}
-
-	// data before array of leap seconds
-	if err := writePreData(f, nameFormatted); err != nil {
-		return err
-	}
-
-	// array of leap seconds version 2
-	for i := range len(ls) {
-		l := ls[i]
-		if err := binary.Write(f, binary.BigEndian, &l); err != nil {
-			return err
-		}
-	}
-
-	// write data after leap seconds array
-	if err := writePostData(f); err != nil {
-		return err
-	}
-
-	// and now we have to write POSIZ TZ string along with new line separators
-	// usually it's the same string as in the header
-	posixTz := "\n" + name + "\n"
-	if _, err := io.WriteString(f, posixTz); err != nil {
-		return err
-	}
-
+	_ = "STUB: not implemented"
 	return nil
 }
+
+// prepare header which will be reused in case of version 2
+
+// Write prepared header
+
+// data before array of leap seconds
+
+// array of leap seconds
+
+// write data after leap seconds array
+
+// now we have to write version 2 part of file
+// prepared header could be reused
+
+// data before array of leap seconds
+
+// array of leap seconds version 2
+
+// write data after leap seconds array
+
+// and now we have to write POSIZ TZ string along with new line separators
+// usually it's the same string as in the header

@@ -17,12 +17,6 @@ limitations under the License.
 package cmd
 
 import (
-	"encoding/json"
-	"fmt"
-
-	"github.com/facebook/time/cmd/ptpcheck/checker"
-	"github.com/facebook/time/ptp/sptp/stats"
-
 	log "github.com/sirupsen/logrus"
 	"github.com/spf13/cobra"
 )
@@ -33,47 +27,15 @@ func init() {
 }
 
 func serviceStatsRunPTP4l(address string, domainNumber uint8) error {
-	c, cleanup, err := checker.PrepareMgmtClient(address)
-	defer cleanup()
-	if err != nil {
-		return fmt.Errorf("preparing connection: %w", err)
-	}
-	c.SetDomainNumber(domainNumber)
-	tlv, err := c.PortServiceStatsNP()
-	if err != nil {
-		return fmt.Errorf("talking to ptp4l: %w", err)
-	}
-	str, err := json.Marshal(tlv.PortServiceStats)
-	if err != nil {
-		return fmt.Errorf("marshaling json: %w", err)
-	}
-	fmt.Printf("%s\n", string(str))
+	_ = "STUB: not implemented"
 	return nil
 }
 
-func serviceStatsRunSPTP(address string) error {
-	sysStats, err := stats.FetchSysStats(address)
-	if err != nil {
-		return err
-	}
-	str, err := json.Marshal(sysStats)
-	if err != nil {
-		return fmt.Errorf("marshaling json: %w", err)
-	}
-	fmt.Printf("%s\n", string(str))
-	return nil
-}
+func serviceStatsRunSPTP(address string) error { _ = "STUB: not implemented"; return nil }
 
 func serviceStatsRun(address string, domainNumber uint8) error {
-	f := checker.GetFlavour()
-	address = checker.GetServerAddress(address, f)
-	switch f {
-	case checker.FlavourPTP4L:
-		return serviceStatsRunPTP4l(address, domainNumber)
-	case checker.FlavourSPTP:
-		return serviceStatsRunSPTP(address)
-	}
-	return fmt.Errorf("uknown PTP client flavour %v", f)
+	_ = "STUB: not implemented"
+	return nil
 }
 
 var serviceStatsCmd = &cobra.Command{

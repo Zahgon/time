@@ -17,10 +17,6 @@ limitations under the License.
 package cmd
 
 import (
-	"fmt"
-	"os"
-
-	log "github.com/sirupsen/logrus"
 	"github.com/spf13/cobra"
 )
 
@@ -39,17 +35,7 @@ func init() {
 }
 
 // ConfigureVerbosity configures log verbosity based on parsed flags. Needs to be called by any subcommand.
-func ConfigureVerbosity() {
-	log.SetLevel(log.InfoLevel)
-	if verbose {
-		log.SetLevel(log.DebugLevel)
-	}
-}
+func ConfigureVerbosity() { _ = "STUB: not implemented"; return }
 
 // Execute is the main entry point for CLI interface
-func Execute() {
-	if err := RootCmd.Execute(); err != nil {
-		fmt.Println(err)
-		os.Exit(1)
-	}
-}
+func Execute() { _ = "STUB: not implemented"; return }

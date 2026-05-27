@@ -16,14 +16,4 @@ limitations under the License.
 
 package node
 
-import (
-	"net"
-)
-
-func getLookUpName(ip string) string {
-	addr, err := net.LookupAddr(ip)
-	if err != nil || len(addr) == 0 {
-		return ip
-	}
-	return addr[0]
-}
+func getLookUpName(ip string) string { _ = "STUB: not implemented"; return "" }

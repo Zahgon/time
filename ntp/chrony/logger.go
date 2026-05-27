@@ -23,14 +23,18 @@ type LoggerInterface interface {
 
 type noopLogger struct{}
 
-func (noopLogger) Printf(_ string, _ ...interface{}) {}
+func (noopLogger) Printf(_ string, _ ...interface{}) {
+	_ = "STUB: not implemented"
 
-// Logger is a default debug logger which simply discards all messages.
-// It can be overridden by setting the global variable to a different implementation, like std log
-//
-//	chrony.Logger = log.New(os.Stderr, "", 0)
-//
-// or logrus
-//
-//	chrony.Logger = logrus.StandardLogger()
+	// Logger is a default debug logger which simply discards all messages.
+	// It can be overridden by setting the global variable to a different implementation, like std log
+	//
+	//	chrony.Logger = log.New(os.Stderr, "", 0)
+	//
+	// or logrus
+	//
+	//	chrony.Logger = logrus.StandardLogger()
+	return
+}
+
 var Logger LoggerInterface = &noopLogger{}

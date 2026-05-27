@@ -17,11 +17,7 @@ limitations under the License.
 package stats
 
 import (
-	"encoding/json"
-	"fmt"
 	"net/http"
-
-	log "github.com/sirupsen/logrus"
 )
 
 // JSONStats is what we want to report as stats via http
@@ -30,31 +26,13 @@ type JSONStats struct {
 }
 
 // NewJSONStats returns a new JSONStats
-func NewJSONStats() *JSONStats {
-	return &JSONStats{Stats: *NewStats()}
-}
+func NewJSONStats() *JSONStats { _ = "STUB: not implemented"; return nil }
 
 // Start runs http server and initializes maps
-func (s *JSONStats) Start(monitoringport int) {
-	mux := http.NewServeMux()
-	mux.HandleFunc("/", s.handleRequest)
-	addr := fmt.Sprintf(":%d", monitoringport)
-	log.Infof("Starting http json server on %s", addr)
-	err := http.ListenAndServe(addr, mux)
-	if err != nil {
-		log.Fatalf("Failed to start listener: %v", err)
-	}
-}
+func (s *JSONStats) Start(monitoringport int) { _ = "STUB: not implemented"; return }
 
 // handleRequest is a handler used for all http monitoring requests
 func (s *JSONStats) handleRequest(w http.ResponseWriter, _ *http.Request) {
-	js, err := json.Marshal(s.counters)
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
-		return
-	}
-	w.Header().Set("Content-Type", "application/json")
-	if _, err = w.Write(js); err != nil {
-		log.Errorf("Failed to reply: %v", err)
-	}
+	_ = "STUB: not implemented"
+	return
 }

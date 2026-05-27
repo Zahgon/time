@@ -18,15 +18,12 @@ package client
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"net"
 	"net/netip"
-	"sync"
 	"time"
 
 	log "github.com/sirupsen/logrus"
-	"golang.org/x/sync/errgroup"
 	"golang.org/x/sys/unix"
 
 	"github.com/facebook/time/phc"
@@ -76,85 +73,17 @@ type SPTP struct {
 
 // NewSPTP creates SPTP client
 func NewSPTP(cfg *Config, stats StatsServer) (*SPTP, error) {
-	p := &SPTP{
-		cfg:   cfg,
-		stats: stats,
-	}
-	if err := p.init(); err != nil {
-		return nil, err
-	}
-	if err := p.initClients(); err != nil {
-		return nil, err
-	}
-	return p, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
-func (p *SPTP) initClients() error {
-	iface, err := net.InterfaceByName(p.cfg.Iface)
-	if err != nil {
-		return err
-	}
-	p.clients = map[netip.Addr]*Client{}
-	p.priorities = map[netip.Addr]int{}
-	p.backoff = map[netip.Addr]*backoff{}
-	if p.cfg.ParallelTX {
-		log.Info("Initialising clients with parallel TX feature")
-	}
-	for server, prio := range p.cfg.Servers {
-		// normalize the address
-		ip, err := LookupNetIP(server)
-		if err != nil {
-			return fmt.Errorf("parsing server address %q: %w", server, err)
-		}
-		var econn UDPConnWithTS
-		if p.cfg.ParallelTX {
-			econn, err = NewUDPConnTS(net.ParseIP(p.cfg.ListenAddress), ptp.PortEvent, p.cfg.Timestamping, iface, p.cfg.DSCP)
-			if err != nil {
-				return err
-			}
-			// keep track of the event connections
-			p.eventConns = append(p.eventConns, econn)
-		} else {
-			econn = p.eventConns[0]
-		}
-		c, err := NewClient(ip, ptp.PortEvent, p.clockID, econn, p.cfg, p.stats)
-		if err != nil {
-			return fmt.Errorf("initializing client %v: %w", ip, err)
-		}
-		p.clients[ip] = c
-		p.priorities[ip] = prio
-		p.backoff[ip] = newBackoff(p.cfg.Backoff)
-	}
+func (p *SPTP) initClients() error { _ = "STUB: not implemented"; return nil }
 
-	// Join multicast group(s) based on server address families
-	hasIPv4 := false
-	hasIPv6 := false
-	for addr := range p.clients {
-		if addr.Is4() || addr.Is4In6() {
-			hasIPv4 = true
-		} else {
-			hasIPv6 = true
-		}
-	}
-	if hasIPv4 {
-		if err := timestamp.JoinMulticast(p.eventConns[0].ConnFd(), iface, net.ParseIP(ptp.PDelayMulticastIPv4)); err != nil {
-			log.Warningf("failed to join IPv4 peer delay multicast group %s: %v", ptp.PDelayMulticastIPv4, err)
-		} else {
-			log.Debugf("joined PTP peer delay multicast group %s on interface %s", ptp.PDelayMulticastIPv4, iface.Name)
-		}
-	}
-	if hasIPv6 {
-		if err := timestamp.JoinMulticast(p.eventConns[0].ConnFd(), iface, net.ParseIP(ptp.PDelayMulticastIPv6)); err != nil {
-			log.Warningf("failed to join IPv6 peer delay multicast group %s: %v", ptp.PDelayMulticastIPv6, err)
-		} else {
-			log.Debugf("joined PTP peer delay multicast group %s on interface %s", ptp.PDelayMulticastIPv6, iface.Name)
-		}
-	}
-	if !hasIPv4 && !hasIPv6 {
-		log.Warningf("no servers configured, not joining any peer delay multicast group")
-	}
-	return nil
-}
+// normalize the address
+
+// keep track of the event connections
+
+// Join multicast group(s) based on server address families
 
 func (p *SPTP) init() error {
 	iface, err := net.InterfaceByName(p.cfg.Iface)
@@ -231,467 +160,96 @@ func (p *SPTP) init() error {
 // ptping probing if packet is ptping before discarding it
 // It's used for external pingers such as ptping and not required for sptp itself
 func (p *SPTP) ptping(sourceIP netip.Addr, sourcePort int, response []byte, rxtx time.Time) error {
+	_ = "STUB: not implemented"
 	// Has to be a delay request from ptping
-	b := &ptp.SyncDelayReq{}
-	if err := ptp.FromBytes(response, b); err != nil {
-		return fmt.Errorf("failed to read DELAY_REQ %w", err)
-	}
-	// use first event connection, doesn't really matter which one we use
-	c, err := NewClient(sourceIP, sourcePort, p.clockID, p.eventConns[0], p.cfg, p.stats)
-	if err != nil {
-		return fmt.Errorf("failed to respond to a DELAY_REQ %w", err)
-	}
-	if err := c.handleDelayReq(p.clockID, rxtx); err != nil {
-		return fmt.Errorf("failed to respond to a DELAY_REQ %w", err)
-	}
 	return nil
 }
+
+// use first event connection, doesn't really matter which one we use
 
 // handlePDelayReq responds to a Pdelay_Req message with Pdelay_Resp and Pdelay_Resp_Follow_Up
 // This implements the responder side of peer delay measurement for in-rack linearizability checks
 func (p *SPTP) handlePDelayReq(econn UDPConnWithTS, buf []byte, addr unix.Sockaddr, rxts time.Time) error {
-	if rxts.IsZero() {
-		return fmt.Errorf("no receive timestamp on Pdelay_Req")
-	}
-
-	req := &ptp.PDelayReq{}
-	if err := ptp.FromBytes(buf, req); err != nil {
-		return fmt.Errorf("parsing Pdelay_Req: %w", err)
-	}
-
-	seq := req.SequenceID
-	t2 := rxts
-
-	log.Debugf("[pdelay-responder] received Pdelay_Req seq=%d, T2=%v", seq, t2)
-
-	// Build and send Pdelay_Resp with T2 (request receipt timestamp)
-	resp := ptp.RespPDelay(p.clockID, 1, seq, ptp.NewTimestamp(t2), req.SourcePortIdentity)
-	respBytes, err := ptp.Bytes(resp)
-	if err != nil {
-		return fmt.Errorf("marshaling Pdelay_Resp: %w", err)
-	}
-
-	t3, err := econn.WriteToWithTS(respBytes, addr, seq)
-	if err != nil {
-		return fmt.Errorf("sending Pdelay_Resp: %w", err)
-	}
-
-	log.Debugf("[pdelay-responder] sent Pdelay_Resp seq=%d, T3=%v", seq, t3)
-
-	// Build and send Pdelay_Resp_Follow_Up with T3 (response origin timestamp)
-	followUp := ptp.RespFollowUpPDelay(p.clockID, 1, seq, ptp.NewTimestamp(t3), req.SourcePortIdentity)
-	followUpBytes, err := ptp.Bytes(followUp)
-	if err != nil {
-		return fmt.Errorf("marshaling Pdelay_Resp_Follow_Up: %w", err)
-	}
-
-	if _, err := econn.WriteToWithTS(followUpBytes, addr, seq); err != nil {
-		return fmt.Errorf("sending Pdelay_Resp_Follow_Up: %w", err)
-	}
-
-	log.Debugf("[pdelay-responder] sent Pdelay_Resp_Follow_Up seq=%d", seq)
-
+	_ = "STUB: not implemented"
 	return nil
 }
 
+// Build and send Pdelay_Resp with T2 (request receipt timestamp)
+
+// Build and send Pdelay_Resp_Follow_Up with T3 (response origin timestamp)
+
 // RunListener starts a listener, must be run before any client-server interactions happen
-func (p *SPTP) RunListener(ctx context.Context) error {
-	eg, ctx := errgroup.WithContext(ctx)
-	// get announce packets from general port
-	eg.Go(func() error {
-		// it's done in non-blocking way, so if context is cancelled we exit correctly
-		doneChan := make(chan error, 1)
-		go func() {
-			announce := &ptp.Announce{}
-			buf := make([]byte, timestamp.PayloadSizeBytes)
-			for {
-				bbuf, addr, err := p.genConn.ReadPacketBuf(buf)
-				if err != nil {
-					doneChan <- err
-					return
-				}
-				if !addr.IsValid() {
-					doneChan <- fmt.Errorf("received packet on port 320 with invalid source address")
-					return
-				}
-				addr = addr.Unmap()
-				log.Debugf("[%s] received packet on port 320, n = %v", addr, bbuf)
-				cc, found := p.clients[addr]
-				if !found {
-					log.Warningf("[%s] ignoring packets from unknown server", addr)
-					continue
-				}
+func (p *SPTP) RunListener(ctx context.Context) error { _ = "STUB: not implemented"; return nil }
 
-				if err = ptp.FromBytes(buf[:bbuf], announce); err != nil {
-					log.Warningf("[%s] reading ANNOUNCE: %v", addr, err)
-					continue
-				}
-				cc.stats.IncRXAnnounce()
-				cc.handleAnnounce(announce)
-				cc.inChan <- true
-			}
-		}()
-		select {
-		case <-ctx.Done():
-			log.Debug("cancelled general port receiver")
-			return ctx.Err()
-		case err := <-doneChan:
-			return err
-		}
-	})
-	// if we have parallel TX, we need to listen on all event ports since they all bind to same port with SO_REUSEPORT,
-	// and kernel will distribute incoming packets between them evenly
-	for _, econn := range p.eventConns {
-		// get packets from event port
-		eg.Go(func() error {
-			// it's done in non-blocking way, so if context is cancelled we exit correctly
-			doneChan := make(chan error, 1)
-			go func() {
-				sync := &ptp.SyncDelayReq{}
-				buf := make([]byte, timestamp.PayloadSizeBytes)
-				oob := make([]byte, timestamp.ControlSizeBytes)
-				for {
-					bbuf, addr, rxtx, err := econn.ReadPacketWithRXTimestampBuf(buf, oob)
-					if err != nil {
-						// If we received packet data but failed to get a timestamp,
-						// check if it's a PDelay_Req we can safely skip.
-						// PDelay is optional monitoring — don't crash the daemon for it.
-						if errors.Is(err, timestamp.ErrNoTimestamp) {
-							if msgType, probeErr := ptp.ProbeMsgType(buf[:bbuf]); probeErr == nil && msgType == ptp.MessagePDelayReq {
-								ip := timestamp.SockaddrToAddr(addr)
-								log.Warningf("[%s] received Pdelay_Req without timestamp, skipping: %v", ip, err)
-								continue
-							}
-						}
-						doneChan <- err
-						return
-					}
-					ip := timestamp.SockaddrToAddr(addr)
-					log.Debugf("[%s] received packet on port 319, n = %v", ip, bbuf)
+// get announce packets from general port
 
-					// Probe message type first
-					msgType, err := ptp.ProbeMsgType(buf[:bbuf])
-					if err != nil {
-						log.Warningf("probing message type: %v", err)
-						continue
-					}
+// it's done in non-blocking way, so if context is cancelled we exit correctly
 
-					// Handle Pdelay_Req messages for in-rack linearizability checks
-					if msgType == ptp.MessagePDelayReq {
-						if err := p.handlePDelayReq(econn, buf[:bbuf], addr, rxtx); err != nil {
-							log.Warningf("[%s] handling Pdelay_Req: %v", ip, err)
-						}
-						continue
-					}
+// if we have parallel TX, we need to listen on all event ports since they all bind to same port with SO_REUSEPORT,
+// and kernel will distribute incoming packets between them evenly
 
-					cc, found := p.clients[ip]
-					if !found {
-						log.Warningf("[%s] ignoring packets from unknown server, trying ptping", ip)
-						// Try ptping
-						if err = p.ptping(ip, timestamp.SockaddrToPort(addr), buf, rxtx); err != nil {
-							log.Warningf("[%s] ptping error: %v", ip, err)
-						}
-						continue
-					}
-					if err = ptp.FromBytes(buf[:bbuf], sync); err != nil {
-						log.Warningf("[%s] reading SYNC: %v", ip, err)
-						continue
-					}
-					cc.stats.IncRXSync()
-					cc.handleSync(sync, rxtx)
-					cc.inChan <- true
-				}
-			}()
-			select {
-			case <-ctx.Done():
-				log.Debug("cancelled event port receiver")
-				return ctx.Err()
-			case err := <-doneChan:
-				return err
-			}
-		})
-	}
+// get packets from event port
 
-	return eg.Wait()
-}
+// it's done in non-blocking way, so if context is cancelled we exit correctly
+
+// If we received packet data but failed to get a timestamp,
+// check if it's a PDelay_Req we can safely skip.
+// PDelay is optional monitoring — don't crash the daemon for it.
+
+// Probe message type first
+
+// Handle Pdelay_Req messages for in-rack linearizability checks
+
+// Try ptping
 
 func (p *SPTP) handleExchangeError(addr netip.Addr, err error, tickDuration time.Duration) {
-	if errors.Is(err, errBackoff) {
-		b := p.backoff[addr].dec(tickDuration)
-		log.Debugf("[%s] backoff %s", addr, b)
-	} else {
-		log.Errorf("[%s] error: %+v", addr, err)
-		b := p.backoff[addr].inc()
-		if b != 0 {
-			log.Warningf("[%s] backoff extended by %s", addr, b)
-		}
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
 // checkInterfaceDown checks if the network interface is down or has no carrier.
 // It queries the current interface state using net.InterfaceByName which returns
 // a fresh snapshot of the interface status from the kernel.
-func checkInterfaceDown(ifaceName string) error {
-	iface, err := net.InterfaceByName(ifaceName)
-	if err != nil {
-		return fmt.Errorf("interface not found: %w", err)
-	}
+func checkInterfaceDown(ifaceName string) error { _ = "STUB: not implemented"; return nil }
 
-	// Check IFF_UP flag (administratively up)
-	if iface.Flags&net.FlagUp == 0 {
-		return fmt.Errorf("administratively down (no UP flag)")
-	}
+// Check IFF_UP flag (administratively up)
 
-	// Check IFF_RUNNING flag (has carrier/link)
-	// Running flag support: https://go-review.googlesource.com/c/go/+/413454
-	if iface.Flags&net.FlagRunning == 0 {
-		return fmt.Errorf("no carrier (NO-CARRIER, no RUNNING flag)")
-	}
+// Check IFF_RUNNING flag (has carrier/link)
+// Running flag support: https://go-review.googlesource.com/c/go/+/413454
 
-	// Interface appears healthy based on flags
-	return nil
-}
+// Interface appears healthy based on flags
 
-func (p *SPTP) setMeanFreq() (float64, error) {
-	freqAdj := p.pi.MeanFreq()
-	p.pi.SetLastFreq(freqAdj)
-	if err := p.clock.AdjFreqPPB(-1 * freqAdj); err != nil {
-		log.Errorf("failed to adjust freq to %v: %v", -freqAdj, err)
-		return freqAdj, err
-	}
-	return freqAdj, nil
-}
+func (p *SPTP) setMeanFreq() (float64, error) { _ = "STUB: not implemented"; return 0, nil }
 
 // reprioritize is pushing former "best gm" to the back of the list
 func (p *SPTP) reprioritize(bestAddr netip.Addr) {
+	_ = "STUB: not implemented"
 	// by how much we should shift the list
-	k := p.priorities[bestAddr] - 1
-	for addr, prio := range p.priorities {
-		p.priorities[addr] = prio - k
-		if p.priorities[addr] < 1 {
-			// 0 -> 4, -1 -> 3...
-			p.priorities[addr] = p.priorities[addr] + len(p.priorities)
-		}
-	}
+	return
 }
 
+// 0 -> 4, -1 -> 3...
+
 func (p *SPTP) processResults(results map[netip.Addr]*RunResult) error {
-	var state servo.State
-	defer func() {
-		for addr, res := range results {
-			s := runResultToGMStats(addr, res, p.priorities[addr], addr == p.bestGM, int(state))
-			p.stats.SetGMStats(s)
-		}
-	}()
-
-	isBadTick := false
-	now := time.Now()
-	var tickDuration time.Duration
-	if !p.lastTick.IsZero() {
-		tickDuration = now.Sub(p.lastTick)
-		log.Debugf("tick took %vms sys time", tickDuration.Milliseconds())
-		// +-10% of interval
-		p.stats.SetTickDuration(tickDuration)
-		if tickDuration.Seconds() > 60 {
-			log.Warningf("tick took %vs, the app seems to be stalled", tickDuration.Seconds())
-			p.isStalled = true
-		} else if 100*tickDuration > 110*p.cfg.Interval || 100*tickDuration < 90*p.cfg.Interval {
-			log.Warningf("tick took %vms, which is outside of expected +-10%% from the interval %vms", tickDuration.Milliseconds(), p.cfg.Interval.Milliseconds())
-			isBadTick = true
-		}
-	}
-	p.lastTick = now
-	gmsTotal := len(results)
-	gmsAvailable := 0
-	idsToClients := map[ptp.ClockIdentity]netip.Addr{}
-	localPrioMap := map[ptp.ClockIdentity]int{}
-	for addr, res := range results {
-		if res.Error != nil {
-			p.handleExchangeError(addr, res.Error, tickDuration)
-			continue
-		}
-		p.backoff[addr].reset()
-		if res.Measurement == nil {
-			log.Errorf("[%s] RunResult is missing MeasurementResult", addr)
-			continue
-		}
-		log.Debugf("[%s gmid:%s] offset %v delay %v badDelay %v", addr, res.Measurement.Announce.GrandmasterIdentity, res.Measurement.Offset, res.Measurement.Delay, res.Measurement.BadDelay)
-		if res.Measurement.BadDelay {
-			p.stats.IncFiltered()
-		}
-
-		gmsAvailable++
-		idsToClients[res.Measurement.Announce.GrandmasterIdentity] = addr
-		localPrioMap[res.Measurement.Announce.GrandmasterIdentity] = p.priorities[addr]
-	}
-	p.stats.SetGmsTotal(gmsTotal)
-	if gmsTotal != 0 {
-		if gmsAvailable == 0 {
-			// If no GMs are available, check the interface status
-			log.Debugf("No GMs are available, checking interface %s status", p.cfg.Iface)
-			if ifaceErr := checkInterfaceDown(p.cfg.Iface); ifaceErr != nil {
-				log.Warningf("Interface %s is down: %v, entering holdover", p.cfg.Iface, ifaceErr)
-			} else {
-				log.Debugf("Interface %s is healthy, errors are due to other issues", p.cfg.Iface)
-			}
-		}
-		p.stats.SetGmsAvailable(int((float64(gmsAvailable) / float64(gmsTotal)) * 100))
-	} else {
-		p.stats.SetGmsAvailable(0)
-	}
-	best := bmca(results, localPrioMap, p.cfg)
-	if best == nil {
-		log.Warning("no Best Master selected")
-		p.bestGM = netip.Addr{}
-		freqAdj, err := p.setMeanFreq()
-		log.Infof("[no GM] offset Unknown s%d freq %+7.0f path delay Unknown", servo.StateHoldover, -freqAdj)
-		return err
-	}
-	bestAddr := idsToClients[best.GrandmasterIdentity]
-	bm := results[bestAddr].Measurement
-	if p.bestGM != bestAddr {
-		p.reprioritize(bestAddr)
-		log.Warningf("[%s gmid:%s] new best master selected", bestAddr, bm.Announce.GrandmasterIdentity)
-		p.bestGM = bestAddr
-	}
-	bmOffset := int64(bm.Offset)
-	bmDelay := bm.Delay.Nanoseconds()
-	log.Debugf("[%s gmid:%s] best master", bestAddr, bm.Announce.GrandmasterIdentity)
-	isSpike := p.pi.IsSpike(bmOffset)
-
-	if isSpike && bm.Offset < -77*time.Hour {
-		// mitigate Broadcom 48bit overflow
-		p.isStalled = true
-	}
-	var freqAdj float64
-	if p.isStalled {
-		var err error
-		if freqAdj, err = p.setMeanFreq(); err != nil {
-			return err
-		}
-		// if we are in the stalled state, we can step the clock, but only once
-		p.isStalled = false
-		// if calculated offset is far away from the range - step it after stall
-		if isSpike {
-			state = servo.StateJump
-		} else {
-			state = servo.StateHoldover
-		}
-	} else if isSpike {
-		p.stats.IncFiltered()
-		var err error
-		if freqAdj, err = p.setMeanFreq(); err != nil {
-			return err
-		}
-		if p.pi.GetState() == servo.StateLocked {
-			state = servo.StateFilter
-		} else {
-			state = servo.StateInit
-		}
-		results[bestAddr].Measurement = nil
-	} else if isBadTick {
-		var err error
-		if freqAdj, err = p.setMeanFreq(); err != nil {
-			return err
-		}
-		state = servo.StateHoldover
-	} else {
-		freqAdj, state = p.pi.Sample(bmOffset, uint64(bm.Timestamp.UnixNano()))
-	}
-	p.stats.SetServoState(int(state))
-	log.Infof("[%s gmid:%s] offset %10d servo %s freq %+7.0f path delay %10d (%6d:%6d)", bestAddr, bm.Announce.GrandmasterIdentity, bmOffset, state.String(), -freqAdj, bmDelay, bm.C2SDelay, bm.S2CDelay)
-	switch state {
-	case servo.StateJump:
-		log.Infof("stepping clock by %v", -bm.Offset)
-		if err := p.clock.Step(-bm.Offset); err != nil {
-			log.Errorf("failed to step freq by %v: %v", -bm.Offset, err)
-			return err
-		}
-	case servo.StateLocked:
-		if err := p.clock.AdjFreqPPB(-freqAdj); err != nil {
-			log.Errorf("failed to adjust freq to %v: %v", -freqAdj, err)
-			return err
-		}
-		if err := p.clock.SetSync(); err != nil {
-			log.Error("failed to set clock sync state")
-		}
-		// make sure we don't step after we get into the locked state
-		p.pi.UnsetFirstUpdate()
-	}
-	if p.cfg.Asymmetry.AsymmetryCorrectionEnabled {
-		if !isSpike && !isBadTick && p.pi.IsStable(bmOffset) {
-			var portChangeCount int
-			if p.cfg.Asymmetry.Simple {
-				portChangeCount = correctAsymmetrySimple(p.clients, results, bestAddr, p.cfg.Asymmetry)
-			} else {
-				portChangeCount = correctAsymmetry(p.clients, results, bestAddr, p.cfg.Asymmetry)
-			}
-			p.stats.IncPortChangeCount(portChangeCount)
-		}
-	}
+	_ = "STUB: not implemented"
 	return nil
 }
 
-func (p *SPTP) runInternal(ctx context.Context) error {
-	p.pi.SyncInterval(p.cfg.Interval.Seconds())
-	var lock sync.Mutex
+// +-10% of interval
 
-	tick := func() error {
-		eg, ictx := errgroup.WithContext(ctx)
-		results := map[netip.Addr]*RunResult{}
-		for addr, c := range p.clients {
-			if p.backoff[addr].active() {
-				// skip talking to this GM, we are in backoff mode
-				lock.Lock()
-				results[addr] = &RunResult{
-					Server: addr,
-					Error:  errBackoff,
-				}
-				lock.Unlock()
-				continue
-			}
-			eg.Go(func() error {
-				res := c.RunOnce(ictx, p.cfg)
-				lock.Lock()
-				defer lock.Unlock()
-				results[addr] = res
-				return nil
-			})
-		}
-		err := eg.Wait()
-		if err != nil {
-			log.Errorf("run failed: %v", err)
-		}
-		return p.processResults(results)
-	}
+// If no GMs are available, check the interface status
 
-	timer := time.NewTimer(0)
-	for {
-		select {
-		case <-ctx.Done():
-			log.Debug("cancelled main loop")
-			freqAdj := p.pi.MeanFreq()
-			log.Infof("Existing, setting freq to: %v", -freqAdj)
-			if err := p.clock.AdjFreqPPB(-1 * freqAdj); err != nil {
-				log.Errorf("failed to adjust freq to %v: %v", -freqAdj, err)
-			}
-			return ctx.Err()
-		case <-timer.C:
-			timer.Reset(p.cfg.Interval)
-			if err := tick(); err != nil {
-				return fmt.Errorf("got unrecoverable error %w", err)
-			}
-		}
-	}
-}
+// mitigate Broadcom 48bit overflow
+
+// if we are in the stalled state, we can step the clock, but only once
+
+// if calculated offset is far away from the range - step it after stall
+
+// make sure we don't step after we get into the locked state
+
+func (p *SPTP) runInternal(ctx context.Context) error { _ = "STUB: not implemented"; return nil }
+
+// skip talking to this GM, we are in backoff mode
 
 // Run makes things run, continuously
-func (p *SPTP) Run(ctx context.Context) error {
-	go func() {
-		log.Debug("starting listener")
-		if err := p.RunListener(ctx); err != nil {
-			log.Fatal(err)
-		}
-	}()
-	return p.runInternal(ctx)
-}
+func (p *SPTP) Run(ctx context.Context) error { _ = "STUB: not implemented"; return nil }

@@ -17,7 +17,6 @@ limitations under the License.
 package main
 
 import (
-	"context"
 	"flag"
 	"net/http"
 	"time"
@@ -29,19 +28,7 @@ import (
 	_ "net/http/pprof"
 )
 
-func doWork(cfg *client.Config) error {
-	stats, err := client.NewJSONStats()
-	if err != nil {
-		return err
-	}
-	go stats.Start(cfg.MonitoringPort, cfg.MetricsAggregationWindow)
-	p, err := client.NewSPTP(cfg, *stats)
-	if err != nil {
-		return err
-	}
-	ctx := context.Background()
-	return p.Run(ctx)
-}
+func doWork(cfg *client.Config) error { _ = "STUB: not implemented"; return nil }
 
 func main() {
 	var (

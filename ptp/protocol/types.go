@@ -17,10 +17,6 @@ limitations under the License.
 package protocol
 
 import (
-	"bytes"
-	"encoding/binary"
-	"fmt"
-	"math"
 	"net"
 	"time"
 )
@@ -59,29 +55,29 @@ var MessageTypeToString = map[MessageType]string{
 	MessageManagement:         "MANAGEMENT",
 }
 
-func (m MessageType) String() string {
-	return MessageTypeToString[m]
-}
+func (m MessageType) String() string { _ = "STUB: not implemented"; return "" }
 
 // SdoIDAndMsgType is a uint8 where first 4 bites contain SdoID and last 4 bits MessageType
 type SdoIDAndMsgType uint8
 
 // MsgType extracts MessageType from SdoIDAndMsgType
 func (m SdoIDAndMsgType) MsgType() MessageType {
-	return MessageType(m & 0xf) // last 4 bits
+	_ = "STUB: not implemented"
+	return *
+	// last 4 bits
+	new(MessageType)
 }
 
 // NewSdoIDAndMsgType builds new SdoIDAndMsgType from MessageType and flags
 func NewSdoIDAndMsgType(msgType MessageType, sdoID uint8) SdoIDAndMsgType {
-	return SdoIDAndMsgType(sdoID<<4 | uint8(msgType))
+	_ = "STUB: not implemented"
+	return *new(SdoIDAndMsgType)
 }
 
 // ProbeMsgType reads first 8 bits of data and tries to decode it to SdoIDAndMsgType, then return MessageType
 func ProbeMsgType(data []byte) (msg MessageType, err error) {
-	if len(data) < 1 {
-		return 0, fmt.Errorf("not enough data to probe MsgType")
-	}
-	return SdoIDAndMsgType(data[0]).MsgType(), nil
+	_ = "STUB: not implemented"
+	return *new(MessageType), nil
 }
 
 // TLVType is type for TLV types
@@ -116,17 +112,13 @@ var TLVTypeToString = map[TLVType]string{
 	TLVAlternateResponsePort:                "ALTERNATE_RESPONSE_PORT",
 }
 
-func (t TLVType) String() string {
-	return TLVTypeToString[t]
-}
+func (t TLVType) String() string { _ = "STUB: not implemented"; return "" }
 
 // IntFloat is a float64 stored in int64
 type IntFloat int64
 
 // Value decodes IntFloat to float64
-func (t IntFloat) Value() float64 {
-	return float64(t) / twoPow16
-}
+func (t IntFloat) Value() float64 { _ = "STUB: not implemented"; return 0 }
 
 /*
 TimeInterval is the time interval expressed in nanoseconds, multiplied by 2**16.
@@ -137,18 +129,12 @@ For example, 2.5 ns is expressed as 0000 0000 0002 8000 base 16
 type TimeInterval IntFloat
 
 // Nanoseconds decodes TimeInterval to human-understandable nanoseconds
-func (t TimeInterval) Nanoseconds() float64 {
-	return IntFloat(t).Value()
-}
+func (t TimeInterval) Nanoseconds() float64 { _ = "STUB: not implemented"; return 0 }
 
-func (t TimeInterval) String() string {
-	return fmt.Sprintf("TimeInterval(%.3fns)", t.Nanoseconds())
-}
+func (t TimeInterval) String() string { _ = "STUB: not implemented"; return "" }
 
 // NewTimeInterval returns TimeInterval built from Nanoseconds
-func NewTimeInterval(ns float64) TimeInterval {
-	return TimeInterval(ns * twoPow16)
-}
+func NewTimeInterval(ns float64) TimeInterval { _ = "STUB: not implemented"; return *new(TimeInterval) }
 
 /*
 Correction is the value of the correction measured in nanoseconds and multiplied by 2**16.
@@ -158,89 +144,43 @@ A value of one in all bits, except the most significant, of the field shall indi
 type Correction IntFloat
 
 // Nanoseconds decodes Correction to human-understandable nanoseconds
-func (t Correction) Nanoseconds() float64 {
-	if t.TooBig() {
-		return math.Inf(1)
-	}
-	return IntFloat(t).Value()
-}
+func (t Correction) Nanoseconds() float64 { _ = "STUB: not implemented"; return 0 }
 
 // Duration converts PTP CorrectionField to time.Duration, ignoring
 // case where correction is too big, and dropping fractions of nanoseconds
-func (t Correction) Duration() time.Duration {
-	if !t.TooBig() {
-		return time.Duration(t.Nanoseconds())
-	}
-	return 0
-}
+func (t Correction) Duration() time.Duration { _ = "STUB: not implemented"; return *new(time.Duration) }
 
-func (t Correction) String() string {
-	if t.TooBig() {
-		return "Correction(Too big)"
-	}
-	return fmt.Sprintf("Correction(%.3fns)", t.Nanoseconds())
-}
+func (t Correction) String() string { _ = "STUB: not implemented"; return "" }
 
 // TooBig means correction is too big to be represented.
-func (t Correction) TooBig() bool {
-	return t == 0x7fffffffffffffff // one in all bits, except the most significant
-}
+func (t Correction) TooBig() bool { _ = "STUB: not implemented"; return false }
+
+// one in all bits, except the most significant
 
 // NewCorrection returns Correction built from Nanoseconds
-func NewCorrection(ns float64) Correction {
-	t := ns * twoPow16
-	if t > 0x7fffffffffffffff {
-		return Correction(0x7fffffffffffffff)
-	}
-	return Correction(ns * twoPow16)
-}
+func NewCorrection(ns float64) Correction { _ = "STUB: not implemented"; return *new(Correction) }
 
 // The ClockIdentity type identifies unique entities within a PTP Network, e.g. a PTP Instance or an entity of a common service.
 type ClockIdentity uint64
 
 // String formats ClockIdentity same way ptp4l pmc client does
-func (c ClockIdentity) String() string {
-	ptr := make([]byte, 8)
-	binary.BigEndian.PutUint64(ptr, uint64(c))
-	return fmt.Sprintf("%02x%02x%02x.%02x%02x.%02x%02x%02x",
-		ptr[0], ptr[1], ptr[2], ptr[3],
-		ptr[4], ptr[5], ptr[6], ptr[7],
-	)
-}
+func (c ClockIdentity) String() string { _ = "STUB: not implemented"; return "" }
 
 // MAC turns ClockIdentity into the MAC address it was based upon. EUI-48 is assumed.
 func (c ClockIdentity) MAC() net.HardwareAddr {
-	mac := make(net.HardwareAddr, 6)
-	mac[0] = byte(c >> 56)
-	mac[1] = byte(c >> 48)
-	mac[2] = byte(c >> 40)
-	mac[3] = byte(c >> 16)
-	mac[4] = byte(c >> 8)
-	mac[5] = byte(c)
-	return mac
+	_ = "STUB: not implemented"
+	return *new(net.HardwareAddr)
 }
 
 // NewClockIdentity creates new ClockIdentity from MAC address
 func NewClockIdentity(mac net.HardwareAddr) (ClockIdentity, error) {
-	b := [8]byte{}
-	macLen := len(mac)
-	switch macLen {
-	case 6: // EUI-48
-		b[0] = mac[0]
-		b[1] = mac[1]
-		b[2] = mac[2]
-		b[3] = 0xFF
-		b[4] = 0xFE
-		b[5] = mac[3]
-		b[6] = mac[4]
-		b[7] = mac[5]
-	case 8: // EUI-64
-		copy(b[:], mac)
-	default:
-		return 0, fmt.Errorf("unsupported MAC %v, must be either EUI48 or EUI64", mac)
-	}
-	return ClockIdentity(binary.BigEndian.Uint64(b[:])), nil
+	_ = "STUB: not implemented"
+	return *new(ClockIdentity), nil
 }
+
+// EUI-48
+
+// EUI-64
 
 // The PortIdentity type identifies a PTP Port or a Link Port
 type PortIdentity struct {
@@ -249,80 +189,36 @@ type PortIdentity struct {
 }
 
 // String formats PortIdentity same way ptp4l pmc client does
-func (p PortIdentity) String() string {
-	return fmt.Sprintf("%s-%d", p.ClockIdentity, p.PortNumber)
-}
+func (p PortIdentity) String() string { _ = "STUB: not implemented"; return "" }
 
 // Compare returns an integer comparing two port identities. The result will be 0 if p == q, -1 if p < q, and +1 if p > q.
 // The definition of "less than" is the same as the Less method.
-func (p PortIdentity) Compare(q PortIdentity) int {
-	cl1, cl2 := p.ClockIdentity, q.ClockIdentity
-	switch {
-	case cl1 < cl2:
-		return -1
-	case cl1 > cl2:
-		return 1
-	}
-	// cl1 == cl2
-	pn1, pn2 := p.PortNumber, q.PortNumber
-	switch {
-	case pn1 < pn2:
-		return -1
-	case pn1 > pn2:
-		return 1
-	}
-	// pn1 == pn2
-	return 0
-}
+func (p PortIdentity) Compare(q PortIdentity) int { _ = "STUB: not implemented"; return 0 }
+
+// cl1 == cl2
+
+// pn1 == pn2
 
 // Less reports whether p sorts before q. Port identities sort first by clock identity, then their port numbers.
-func (p PortIdentity) Less(q PortIdentity) bool { return p.Compare(q) == -1 }
+func (p PortIdentity) Less(q PortIdentity) bool { _ = "STUB: not implemented"; return false }
 
 // PTPSeconds type representing seconds
 type PTPSeconds [6]uint8 // uint48
 
 // Empty returns 0 seconds
-func (s PTPSeconds) Empty() bool {
-	return s == [6]uint8{0, 0, 0, 0, 0, 0}
-}
+func (s PTPSeconds) Empty() bool { _ = "STUB: not implemented"; return false }
 
 // Seconds returns number of seconds as uint64
-func (s PTPSeconds) Seconds() uint64 {
-	return uint64(s[5]) | uint64(s[4])<<8 | uint64(s[3])<<16 | uint64(s[2])<<24 |
-		uint64(s[1])<<32 | uint64(s[0])<<40
-}
+func (s PTPSeconds) Seconds() uint64 { _ = "STUB: not implemented"; return 0 }
 
 // Time returns number of seconds in as Time
-func (s PTPSeconds) Time() time.Time {
-	if s.Empty() {
-		return time.Time{}
-	}
-	return time.Unix(int64(s.Seconds()), 0)
-}
+func (s PTPSeconds) Time() time.Time { _ = "STUB: not implemented"; return *new(time.Time) }
 
 // String returns number of seconds in as String
-func (s PTPSeconds) String() string {
-	if s.Empty() {
-		return "PTPSeconds(empty)"
-	}
-	return fmt.Sprintf("PTPSeconds(%s)", s.Time())
-}
+func (s PTPSeconds) String() string { _ = "STUB: not implemented"; return "" }
 
 // NewPTPSeconds creates a new instance of PTPSeconds
-func NewPTPSeconds(t time.Time) PTPSeconds {
-	if t.IsZero() {
-		return PTPSeconds{}
-	}
-	v := uint64(t.Unix())
-	s := PTPSeconds{}
-	s[0] = byte(v >> 40)
-	s[1] = byte(v >> 32)
-	s[2] = byte(v >> 24)
-	s[3] = byte(v >> 16)
-	s[4] = byte(v >> 8)
-	s[5] = byte(v)
-	return s
-}
+func NewPTPSeconds(t time.Time) PTPSeconds { _ = "STUB: not implemented"; return *new(PTPSeconds) }
 
 /*
 Timestamp type represents a positive time with respect to the epoch.
@@ -338,43 +234,16 @@ type Timestamp struct {
 }
 
 // Time turns Timestamp into normal Go time.Time
-func (t Timestamp) Time() time.Time {
-	if t.Empty() {
-		return time.Time{}
-	}
-	return time.Unix(int64(t.Seconds.Seconds()), int64(t.Nanoseconds))
-}
+func (t Timestamp) Time() time.Time { _ = "STUB: not implemented"; return *new(time.Time) }
 
 // Empty timestamp
-func (t Timestamp) Empty() bool {
-	return t.Nanoseconds == 0 && t.Seconds.Empty()
-}
+func (t Timestamp) Empty() bool { _ = "STUB: not implemented"; return false }
 
 // String representation of the timestamp
-func (t Timestamp) String() string {
-	if t.Empty() {
-		return "Timestamp(empty)"
-	}
-	return fmt.Sprintf("Timestamp(%s)", t.Time())
-}
+func (t Timestamp) String() string { _ = "STUB: not implemented"; return "" }
 
 // NewTimestamp allows to create Timestamp from time.Time
-func NewTimestamp(t time.Time) Timestamp {
-	if t.IsZero() {
-		return Timestamp{}
-	}
-	ts := Timestamp{
-		Nanoseconds: uint32(t.Nanosecond()),
-	}
-	v := uint64(t.Unix())
-	ts.Seconds[0] = byte(v >> 40)
-	ts.Seconds[1] = byte(v >> 32)
-	ts.Seconds[2] = byte(v >> 24)
-	ts.Seconds[3] = byte(v >> 16)
-	ts.Seconds[4] = byte(v >> 8)
-	ts.Seconds[5] = byte(v)
-	return ts
-}
+func NewTimestamp(t time.Time) Timestamp { _ = "STUB: not implemented"; return *new(Timestamp) }
 
 // ClockClass represents a PTP clock class
 type ClockClass uint8
@@ -420,89 +289,16 @@ const (
 
 // ClockAccuracyFromOffset returns PTP Clock Accuracy covering the time.Duration
 func ClockAccuracyFromOffset(offset time.Duration) ClockAccuracy {
-	if offset < 0 {
-		offset *= -1
-	}
-
-	// https://datatracker.ietf.org/doc/html/rfc8173#section-7.6.2.4
-	if offset <= 25*time.Nanosecond {
-		return ClockAccuracyNanosecond25
-	} else if offset <= 100*time.Nanosecond {
-		return ClockAccuracyNanosecond100
-	} else if offset <= 250*time.Nanosecond {
-		return ClockAccuracyNanosecond250
-	} else if offset <= time.Microsecond {
-		return ClockAccuracyMicrosecond1
-	} else if offset <= 2500*time.Nanosecond {
-		return ClockAccuracyMicrosecond2point5
-	} else if offset <= 10*time.Microsecond {
-		return ClockAccuracyMicrosecond10
-	} else if offset <= 25*time.Microsecond {
-		return ClockAccuracyMicrosecond25
-	} else if offset <= 100*time.Microsecond {
-		return ClockAccuracyMicrosecond100
-	} else if offset <= 250*time.Microsecond {
-		return ClockAccuracyMicrosecond250
-	} else if offset <= time.Millisecond {
-		return ClockAccuracyMillisecond1
-	} else if offset <= 2500*time.Microsecond {
-		return ClockAccuracyMillisecond2point5
-	} else if offset <= 10*time.Millisecond {
-		return ClockAccuracyMillisecond10
-	} else if offset <= 25*time.Millisecond {
-		return ClockAccuracyMillisecond25
-	} else if offset <= 100*time.Millisecond {
-		return ClockAccuracyMillisecond100
-	} else if offset <= 250*time.Millisecond {
-		return ClockAccuracyMillisecond250
-	} else if offset <= time.Second {
-		return ClockAccuracySecond1
-	} else if offset <= 10*time.Second {
-		return ClockAccuracySecond10
-	}
-
-	return ClockAccuracySecondGreater10
+	_ = "STUB: not implemented"
+	return *new(ClockAccuracy)
 }
+
+// https://datatracker.ietf.org/doc/html/rfc8173#section-7.6.2.4
 
 // Duration returns matching time.Duration of PTP Clock Accuracy
 func (c ClockAccuracy) Duration() time.Duration {
-	switch c {
-	case ClockAccuracyNanosecond25:
-		return 25 * time.Nanosecond
-	case ClockAccuracyNanosecond100:
-		return 100 * time.Nanosecond
-	case ClockAccuracyNanosecond250:
-		return 250 * time.Nanosecond
-	case ClockAccuracyMicrosecond1:
-		return 1000 * time.Nanosecond
-	case ClockAccuracyMicrosecond2point5:
-		return 2500 * time.Nanosecond
-	case ClockAccuracyMicrosecond10:
-		return 10 * time.Microsecond
-	case ClockAccuracyMicrosecond25:
-		return 25 * time.Microsecond
-	case ClockAccuracyMicrosecond100:
-		return 100 * time.Microsecond
-	case ClockAccuracyMicrosecond250:
-		return 250 * time.Microsecond
-	case ClockAccuracyMillisecond1:
-		return 1 * time.Millisecond
-	case ClockAccuracyMillisecond2point5:
-		return 2500 * time.Microsecond
-	case ClockAccuracyMillisecond10:
-		return 10 * time.Millisecond
-	case ClockAccuracyMillisecond25:
-		return 25 * time.Millisecond
-	case ClockAccuracyMillisecond100:
-		return 100 * time.Millisecond
-	case ClockAccuracyMillisecond250:
-		return 250 * time.Millisecond
-	case ClockAccuracySecond1:
-		return 1 * time.Second
-	case ClockAccuracySecond10:
-		return 10 * time.Second
-	}
-	return 25 * time.Second
+	_ = "STUB: not implemented"
+	return *new(time.Duration)
 }
 
 // ClockQuality represents the quality of a clock.
@@ -541,9 +337,7 @@ var TimeSourceToString = map[TimeSource]string{
 	TimeSourceInternalOscillator: "INTERNAL_OSCILLATOR",
 }
 
-func (t TimeSource) String() string {
-	return TimeSourceToString[t]
-}
+func (t TimeSource) String() string { _ = "STUB: not implemented"; return "" }
 
 // LogInterval shall be the logarithm, to base 2, of the requested period in seconds.
 // In layman's terms, it's specified as a power of two in seconds.
@@ -551,22 +345,16 @@ type LogInterval int8
 
 // Duration returns LogInterval as time.Duration
 func (i LogInterval) Duration() time.Duration {
-	secs := math.Pow(2, float64(i))
-	return time.Duration(secs * float64(time.Second))
+	_ = "STUB: not implemented"
+	return *new(time.Duration)
 }
 
 // NewLogInterval returns new LogInterval from time.Duration.
 // The values of these logarithmic attributes shall be selected from integers in the range -128 to 127 subject to
 // further limits established in the applicable PTP Profile.
 func NewLogInterval(d time.Duration) (LogInterval, error) {
-	li := int(math.Log2(d.Seconds()))
-	if li > 127 {
-		return 0, fmt.Errorf("logInterval %d is too big", li)
-	}
-	if li < -128 {
-		return 0, fmt.Errorf("logInterval %d is too small", li)
-	}
-	return LogInterval(li), nil
+	_ = "STUB: not implemented"
+	return *new(LogInterval), nil
 }
 
 /*
@@ -583,50 +371,14 @@ UTF-8 encoding has variable length, thus LengthField can be larger than number o
 type PTPText string
 
 // UnmarshalBinary populates ptptext from bytes
-func (p *PTPText) UnmarshalBinary(rawBytes []byte) error {
-	var length uint8
-	reader := bytes.NewReader(rawBytes)
-	if err := binary.Read(reader, binary.BigEndian, &length); err != nil {
-		return fmt.Errorf("reading PTPText LengthField: %w", err)
-	}
-	if length == 0 {
-		// can be zero len, just empty string
-		return nil
-	}
+func (p *PTPText) UnmarshalBinary(rawBytes []byte) error { _ = "STUB: not implemented"; return nil }
 
-	if len(rawBytes) < int(length+1) {
-		return fmt.Errorf("text field is too short, need %d got %d", len(rawBytes), length+1)
-	}
-	text := make([]byte, length)
-	if err := binary.Read(reader, binary.BigEndian, text); err != nil {
-		return fmt.Errorf("reading PTPText TextField of len=%d: %w", length, err)
-	}
-	*p = PTPText(text)
-	return nil
-}
+// can be zero len, just empty string
 
 // MarshalBinary converts ptptext to []bytes
-func (p *PTPText) MarshalBinary() ([]byte, error) {
-	rawText := []byte(*p)
-	if len(rawText) > 255 {
-		return nil, fmt.Errorf("text is too long")
-	}
-	length := uint8(len(rawText))
-	var bytes bytes.Buffer
-	if err := binary.Write(&bytes, binary.BigEndian, length); err != nil {
-		return nil, err
-	}
-	if err := binary.Write(&bytes, binary.BigEndian, rawText); err != nil {
-		return nil, err
-	}
-	// padding to make sure packet length is even
-	if length%2 != 0 {
-		if err := bytes.WriteByte(0); err != nil {
-			return nil, err
-		}
-	}
-	return bytes.Bytes(), nil
-}
+func (p *PTPText) MarshalBinary() ([]byte, error) { _ = "STUB: not implemented"; return nil, nil }
+
+// padding to make sure packet length is even
 
 // PortState is a enum describing one of possible states of port state machines
 type PortState uint8
@@ -659,9 +411,7 @@ var PortStateToString = map[PortState]string{
 	PortStateGrandMaster:  "GRAND_MASTER",
 }
 
-func (ps PortState) String() string {
-	return PortStateToString[ps]
-}
+func (ps PortState) String() string { _ = "STUB: not implemented"; return "" }
 
 // TransportType is a enum describing network transport protocol types
 type TransportType uint16
@@ -689,9 +439,7 @@ var TransportTypeToString = map[TransportType]string{
 	TransportTypePROFINET:   "PROFINET",
 }
 
-func (t TransportType) String() string {
-	return TransportTypeToString[t]
-}
+func (t TransportType) String() string { _ = "STUB: not implemented"; return "" }
 
 // PortAddress see 5.3.6 PortAddress
 type PortAddress struct {
@@ -701,46 +449,10 @@ type PortAddress struct {
 }
 
 // UnmarshalBinary converts bytes to PortAddress
-func (p *PortAddress) UnmarshalBinary(b []byte) error {
-	if len(b) < 8 {
-		return fmt.Errorf("not enough data to decode PortAddress")
-	}
-	p.NetworkProtocol = TransportType(binary.BigEndian.Uint16(b[0:]))
-	p.AddressLength = binary.BigEndian.Uint16(b[2:])
-	addrLen := int(p.AddressLength)
-	if len(b) < 4+addrLen {
-		return fmt.Errorf("not enough data to decode PortAddress address")
-	}
-	p.AddressField = make([]byte, addrLen)
-	copy(p.AddressField, b[4:4+addrLen])
-	return nil
-}
+func (p *PortAddress) UnmarshalBinary(b []byte) error { _ = "STUB: not implemented"; return nil }
 
 // IP converts PortAddress to IP
-func (p *PortAddress) IP() (net.IP, error) {
-	if p.NetworkProtocol != TransportTypeUDPIPV4 && p.NetworkProtocol != TransportTypeUDPIPV6 {
-		return nil, fmt.Errorf("unsupported network protocol %s (%d)", p.NetworkProtocol, p.NetworkProtocol)
-	}
-	if p.NetworkProtocol == TransportTypeUDPIPV4 && (p.AddressLength != 4 || len(p.AddressField) != 4) {
-		return nil, fmt.Errorf("unexpected length of IPv4: %d", len(p.AddressField))
-	}
-	if p.NetworkProtocol == TransportTypeUDPIPV6 && (p.AddressLength != 16 || len(p.AddressField) != 16) {
-		return nil, fmt.Errorf("unexpected length of IPv6: %d", len(p.AddressField))
-	}
-	return net.IP(p.AddressField), nil
-}
+func (p *PortAddress) IP() (net.IP, error) { _ = "STUB: not implemented"; return *new(net.IP), nil }
 
 // MarshalBinary converts PortAddress to []bytes
-func (p *PortAddress) MarshalBinary() ([]byte, error) {
-	var bytes bytes.Buffer
-	if err := binary.Write(&bytes, binary.BigEndian, p.NetworkProtocol); err != nil {
-		return nil, err
-	}
-	if err := binary.Write(&bytes, binary.BigEndian, p.AddressLength); err != nil {
-		return nil, err
-	}
-	if err := binary.Write(&bytes, binary.BigEndian, p.AddressField); err != nil {
-		return nil, err
-	}
-	return bytes.Bytes(), nil
-}
+func (p *PortAddress) MarshalBinary() ([]byte, error) { _ = "STUB: not implemented"; return nil, nil }

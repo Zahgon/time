@@ -17,7 +17,6 @@ limitations under the License.
 package simpleclient
 
 import (
-	"encoding/binary"
 	"time"
 
 	ptp "github.com/facebook/time/ptp/protocol"
@@ -25,84 +24,24 @@ import (
 
 // reqUnicast is a helper to build ptp.RequestUnicastTransmission
 func reqUnicast(clockID ptp.ClockIdentity, duration time.Duration, what ptp.MessageType) *ptp.Signaling {
-	l := binary.Size(ptp.Header{}) + binary.Size(ptp.PortIdentity{}) + binary.Size(ptp.RequestUnicastTransmissionTLV{})
-	return &ptp.Signaling{
-		Header: ptp.Header{
-			SdoIDAndMsgType: ptp.NewSdoIDAndMsgType(ptp.MessageSignaling, 0),
-			Version:         ptp.Version,
-			SequenceID:      0, // will be populated on sending
-			MessageLength:   uint16(l),
-			FlagField:       ptp.FlagUnicast,
-			SourcePortIdentity: ptp.PortIdentity{
-				PortNumber:    1,
-				ClockIdentity: clockID,
-			},
-			LogMessageInterval: 0x7f,
-		},
-		TargetPortIdentity: ptp.PortIdentity{
-			PortNumber:    0xffff,
-			ClockIdentity: 0xffffffffffffffff,
-		},
-		TLVs: []ptp.TLV{
-			&ptp.RequestUnicastTransmissionTLV{
-				TLVHead: ptp.TLVHead{
-					TLVType:     ptp.TLVRequestUnicastTransmission,
-					LengthField: uint16(binary.Size(ptp.RequestUnicastTransmissionTLV{}) - binary.Size(ptp.TLVHead{})),
-				},
-				MsgTypeAndReserved:    ptp.NewUnicastMsgTypeAndFlags(what, 0),
-				LogInterMessagePeriod: 1,
-				DurationField:         uint32(duration.Seconds()), // seconds
-			},
-		},
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
+
+// will be populated on sending
+
+// seconds
 
 // reqAckCancelUnicast is a helper to build ptp.AcknowledgeCancelUnicastTransmission
 func reqAckCancelUnicast(clockID ptp.ClockIdentity, what ptp.MessageType) *ptp.Signaling {
-	l := binary.Size(ptp.Header{}) + binary.Size(ptp.PortIdentity{}) + binary.Size(ptp.AcknowledgeCancelUnicastTransmissionTLV{})
-	return &ptp.Signaling{
-		Header: ptp.Header{
-			SdoIDAndMsgType: ptp.NewSdoIDAndMsgType(ptp.MessageSignaling, 0),
-			Version:         ptp.Version,
-			SequenceID:      0, // will be populated on sending
-			MessageLength:   uint16(l),
-			FlagField:       ptp.FlagUnicast,
-			SourcePortIdentity: ptp.PortIdentity{
-				PortNumber:    1,
-				ClockIdentity: clockID,
-			},
-			LogMessageInterval: 0x7f,
-		},
-		TargetPortIdentity: ptp.PortIdentity{
-			PortNumber:    0xffff,
-			ClockIdentity: 0xffffffffffffffff,
-		},
-		TLVs: []ptp.TLV{
-			&ptp.AcknowledgeCancelUnicastTransmissionTLV{
-				TLVHead: ptp.TLVHead{
-					TLVType:     ptp.TLVCancelUnicastTransmission,
-					LengthField: uint16(binary.Size(ptp.AcknowledgeCancelUnicastTransmissionTLV{}) - binary.Size(ptp.TLVHead{})),
-				},
-				MsgTypeAndFlags: ptp.NewUnicastMsgTypeAndFlags(what, 0),
-			},
-		},
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
+// will be populated on sending
+
 // reqDelay is a helper to build ptp.SyncDelayReq
-func reqDelay(clockID ptp.ClockIdentity) *ptp.SyncDelayReq {
-	return &ptp.SyncDelayReq{
-		Header: ptp.Header{
-			SdoIDAndMsgType: ptp.NewSdoIDAndMsgType(ptp.MessageDelayReq, 0),
-			Version:         ptp.Version,
-			SequenceID:      0,                                                                       // will be populated on sending
-			MessageLength:   uint16(binary.Size(ptp.Header{}) + binary.Size(ptp.SyncDelayReqBody{})), //#nosec G115
-			FlagField:       ptp.FlagUnicast,
-			SourcePortIdentity: ptp.PortIdentity{
-				PortNumber:    1,
-				ClockIdentity: clockID,
-			},
-			LogMessageInterval: 0x7f,
-		},
-	}
-}
+func reqDelay(clockID ptp.ClockIdentity) *ptp.SyncDelayReq { _ = "STUB: not implemented"; return nil }
+
+// will be populated on sending
+//#nosec G115

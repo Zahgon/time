@@ -18,10 +18,6 @@ package checks
 
 import (
 	"context"
-	"fmt"
-	"time"
-
-	"github.com/facebook/time/calnex/api"
 )
 
 const (
@@ -37,30 +33,18 @@ type Module struct {
 
 // Name returns the name of the check
 func (m *Module) Name() string {
-	return "Module"
+	_ = "STUB: not implemented"
+
+	// Run executes the check
+	return ""
 }
 
-// Run executes the check
-func (m *Module) Run(target string, insecureTLS bool) error {
-	api := api.NewAPI(target, insecureTLS, 10*time.Second)
-
-	ms, err := api.FetchInstrumentStatus()
-	if err != nil {
-		return err
-	}
-
-	for channel, module := range ms.Modules {
-		if module.State != measuring && module.State != ready && module.State != readyForMeasurement {
-			return fmt.Errorf("module: failed module %s: state: %s", channel, module.State)
-		}
-	}
-
-	return nil
-}
+func (m *Module) Run(target string, insecureTLS bool) error { _ = "STUB: not implemented"; return nil }
 
 // Remediate the check
 func (m *Module) Remediate(ctx context.Context) (string, error) {
-	return m.Remediation.Remediate(ctx)
+	_ = "STUB: not implemented"
+	return "", nil
 }
 
 // ModuleRemediation is an open source remediation for Module check
@@ -68,5 +52,6 @@ type ModuleRemediation struct{}
 
 // Remediate remediates the Module check failure
 func (a ModuleRemediation) Remediate(_ context.Context) (string, error) {
-	return "Restart the device", nil
+	_ = "STUB: not implemented"
+	return "", nil
 }

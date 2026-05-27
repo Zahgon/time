@@ -17,80 +17,29 @@ limitations under the License.
 package cmd
 
 import (
-	"context"
-	"crypto/md5"
-	"encoding/binary"
-	"errors"
 	"fmt"
-	"math"
-	"net"
 	"os"
 	"strconv"
-	"strings"
 	"time"
 
-	"github.com/facebook/time/leaphash"
-	"github.com/facebook/time/leapsectz"
-	"github.com/facebook/time/ntp/chrony"
 	ntp "github.com/facebook/time/ntp/protocol"
-	"github.com/facebook/time/timestamp"
-	log "github.com/sirupsen/logrus"
 	"github.com/spf13/cobra"
-	"golang.org/x/sys/unix"
 )
 
 // refID converts ip into ReFID format and prints it on stdout
-func refID(ipStr string) error {
-	if ipStr == "" {
-		return fmt.Errorf("no IP provided")
-	}
+func refID(ipStr string) error { _ = "STUB: not implemented"; return nil }
 
-	ip := net.ParseIP(ipStr)
-	if ip == nil {
-		return fmt.Errorf("%q is not a valid IP address", ipStr)
-	}
-
-	// output IPv4 as-is
-	ipv4 := ip.To4()
-	if ipv4 != nil {
-		fmt.Println(ipv4)
-		return nil
-	}
-
-	hashed := md5.Sum(ip)
-	fmt.Println(net.IPv4(hashed[0], hashed[1], hashed[2], hashed[3]).String())
-	return nil
-}
+// output IPv4 as-is
 
 // fakeSeconds displays N fake leap seconds on stdout
-func fakeSeconds(secondsCount int) {
-	ntpEpoch := time.Date(1900, time.January, 1, 0, 0, 0, 0, time.UTC)
-	now := time.Now()
-	firstOfThisMonth := time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, time.UTC)
+func fakeSeconds(secondsCount int) { _ = "STUB: not implemented"; return }
 
-	// the timestamp in this format is number of seconds from NTP Epoch
-	fmt.Printf("# Generating %d fake leap seconds:\n", secondsCount)
-	for i := 0; i < secondsCount; i++ {
-		firstOfFakeMonth := firstOfThisMonth.AddDate(0, i+1, 0)
-		delta := int((firstOfFakeMonth.Sub(ntpEpoch)).Seconds())
-		fmt.Printf("%d  XX  # %s\n", delta, firstOfFakeMonth.Format(time.RFC3339))
-	}
-}
+// the timestamp in this format is number of seconds from NTP Epoch
 
 // signFile generates hash for leap Second hashfile and prints is on stdout
-func signFile(fileName string) {
-	data, err := os.ReadFile(fileName)
-	if err != nil {
-		fmt.Printf("Error opening %q: %s\n", fileName, err)
-	}
+func signFile(fileName string) { _ = "STUB: not implemented"; return }
 
-	fmt.Printf("#h %s\n", leaphash.Compute(string(data)))
-}
-
-func stripZeroes(num float64) string {
-	s := fmt.Sprintf("%.2f", num)
-	return strings.TrimRight(strings.TrimRight(s, "0"), ".")
-}
+func stripZeroes(num float64) string { _ = "STUB: not implemented"; return "" }
 
 // receiveNTPPacketWithRetries receives NTP packet from the socket and returns it.
 // In the perfect world we simply set socket to blocking mode and read from it, which blocks until we have a packet.
@@ -98,202 +47,39 @@ func stripZeroes(num float64) string {
 // which then can block forever.
 // To work around this, we are using socket-level timeouts and retrying to read packet.
 func receiveNTPPacketWithRetries(connFd int, buf, oob []byte, tries int) (*ntp.Packet, time.Time, error) {
-	var err error
-	var n int
-	var clientReceiveTime time.Time
-	for try := 0; try < tries; try++ {
-		n, _, clientReceiveTime, err = timestamp.ReadPacketWithRXTimestampBuf(connFd, buf, oob)
-		if errors.Is(err, unix.EINTR) || errors.Is(err, unix.EAGAIN) {
-			log.Debug("got timeout reading response packet, retrying")
-			continue
-		}
-		if err == nil {
-			break
-		}
-	}
-	if err != nil {
-		return nil, clientReceiveTime, err
-	}
-	response, err := ntp.BytesToPacket(buf[:n])
-	if err != nil {
-		return nil, clientReceiveTime, err
-	}
-	return response, clientReceiveTime, nil
+	_ = "STUB: not implemented"
+	return nil, *new(time.Time), nil
 }
 
 // ntpDate prints data similar to 'ntptime' command output
 func ntpDate(remoteServerAddr string, remoteServerPort string, requests int, ntpdateLocalAddr string) (err error) {
-	timeout := 5 * time.Second
-	singleAttemptTimeout := 100 * time.Millisecond
-	tries := int(timeout / singleAttemptTimeout)
-	addr := net.JoinHostPort(remoteServerAddr, remoteServerPort)
-
-	dialer := &net.Dialer{
-		LocalAddr: &net.UDPAddr{
-			// nil IP is same as default
-			IP: net.ParseIP(ntpdateLocalAddr),
-		},
-	}
-
-	ctx, cancel := context.WithTimeout(context.Background(), timeout)
-	defer cancel()
-
-	conn, err := dialer.DialContext(ctx, "udp", addr)
-	if err != nil {
-		return fmt.Errorf("failed to connect to %s: %w", addr, err)
-	}
-	defer conn.Close()
-
-	// get connection file descriptor
-	connFd, err := timestamp.ConnFd(conn.(*net.UDPConn))
-	if err != nil {
-		return err
-	}
-
-	// Allow reading of kernel timestamps via socket
-	if err := timestamp.EnableSWTimestampsRx(connFd); err != nil {
-		return err
-	}
-	err = unix.SetNonblock(connFd, false)
-	if err != nil {
-		return err
-	}
-
-	var sumDelay int64
-	var sumOffset int64
-	var i int
-	var skipped int
-	// report how many packets were skipped, and how many processed if we encounter an error
-	defer func() {
-		if err != nil {
-			log.Warningf("Processed %d requests before error", i)
-		}
-		if skipped > 0 {
-			log.Warningf("total %d packets skipped", skipped)
-		}
-	}()
-	// set socket level timeout to work around a kernel bug when recvmsg blocks forever.
-	// see receiveNTPPacketWithRetries for details
-	err = setSocketTimeout(connFd, singleAttemptTimeout)
-	if err != nil {
-		return err
-	}
-
-	// buffers
-	buf := make([]byte, 1024)
-	oob := make([]byte, 1024)
-
-	for i = 0; i < requests; i++ {
-		clientTransmitTime := time.Now()
-		sec, frac := ntp.Time(clientTransmitTime)
-		clientWireTransmitTime := ntp.Unix(sec, frac)
-		log.Debugf("Client TX timestamp (ntp): %v\n", clientWireTransmitTime)
-
-		request := &ntp.Packet{
-			Settings:   0x1B,
-			TxTimeSec:  sec,
-			TxTimeFrac: frac,
-		}
-
-		if err := binary.Write(conn, binary.BigEndian, request); err != nil {
-			return fmt.Errorf("failed to send request, %w", err)
-		}
-		response, clientReceiveTime, err := receiveNTPPacketWithRetries(connFd, buf, oob, tries)
-		if err != nil {
-			log.Errorf("Error reading response to %d after %d tries, err = %v", i, tries, err)
-			continue
-		}
-
-		serverReceiveTime := ntp.Unix(response.RxTimeSec, response.RxTimeFrac)
-		serverTransmitTime := ntp.Unix(response.TxTimeSec, response.TxTimeFrac)
-		originTime := ntp.Unix(response.OrigTimeSec, response.OrigTimeFrac)
-
-		log.Debugf("Origin TX timestamp (T1): %v", originTime)
-		log.Debugf("Server RX timestamp (T2): %v", serverReceiveTime)
-		log.Debugf("Server TX timestamp (T3): %v", serverTransmitTime)
-		log.Debugf("Client RX timestamp (T4): %v", clientReceiveTime)
-
-		// sanity check: origin time must be same as client transmit time
-		// if it is not so, we probably have extra packet in the kernel queue which we need to read and discard
-		if response.OrigTimeSec != sec || response.OrigTimeFrac != frac {
-			response, clientReceiveTime, err = receiveNTPPacketWithRetries(connFd, buf, oob, tries)
-			if err != nil {
-				log.Errorf("Client TX timestamp %v not equal to Origin TX timestamp %v", clientTransmitTime, originTime)
-				return err
-			}
-			log.Debug("skipped one packet from the receive queue")
-			skipped++
-			serverReceiveTime = ntp.Unix(response.RxTimeSec, response.RxTimeFrac)
-			serverTransmitTime = ntp.Unix(response.TxTimeSec, response.TxTimeFrac)
-			originTime = ntp.Unix(response.OrigTimeSec, response.OrigTimeFrac)
-		}
-
-		delay := ntp.RoundTripDelay(originTime, serverReceiveTime, serverTransmitTime, clientReceiveTime)
-		offset := ntp.Offset(originTime, serverReceiveTime, serverTransmitTime, clientReceiveTime)
-		correctTime := ntp.CorrectTime(clientReceiveTime, offset)
-
-		sumDelay += delay
-		sumOffset += offset
-
-		if i == requests-1 {
-			fmt.Printf("\nServer: %s, Stratum: %d, Reference ID: %s, Requests %d\n", addr, response.Stratum, chrony.RefidToString(response.ReferenceID), requests)
-			fmt.Print("Last Request:")
-			fmt.Printf("Offset: %fs (%sus) | Delay: %fs (%sus)\n",
-				float64(offset)/float64(time.Second.Nanoseconds()),
-				stripZeroes(math.Round(float64(offset)/float64(time.Microsecond.Nanoseconds()))),
-				float64(delay)/float64(time.Second.Nanoseconds()),
-				stripZeroes(math.Round(float64(delay)/float64(time.Microsecond.Nanoseconds()))))
-			fmt.Printf("Correct Time is %s\n\n", correctTime)
-		}
-	}
-	avgDelay := float64(sumDelay) / float64(requests)
-	avgOffset := float64(sumOffset) / float64(requests)
-	fmt.Printf("Average (%d requests):\n", requests)
-	fmt.Printf("Offset: %fs (%sus) | Delay: %fs (%sus)\n",
-		avgOffset/float64(time.Second.Nanoseconds()),
-		stripZeroes(math.Round(avgOffset/float64(time.Microsecond.Nanoseconds()))),
-		avgDelay/float64(time.Second.Nanoseconds()),
-		stripZeroes(math.Round(avgDelay/float64(time.Microsecond.Nanoseconds()))))
-
+	_ = "STUB: not implemented"
 	return nil
 }
+
+// nil IP is same as default
+
+// get connection file descriptor
+
+// Allow reading of kernel timestamps via socket
+
+// report how many packets were skipped, and how many processed if we encounter an error
+
+// set socket level timeout to work around a kernel bug when recvmsg blocks forever.
+// see receiveNTPPacketWithRetries for details
+
+// buffers
+
+// sanity check: origin time must be same as client transmit time
+// if it is not so, we probably have extra packet in the kernel queue which we need to read and discard
 
 // printLeap prints leap second information from the system timezone database
-func printLeap(srcfile string) error {
-	ls, err := leapsectz.Parse(srcfile)
-	if err != nil {
-		return err
-	}
-	for _, l := range ls {
-		fmt.Println(l.Time().UTC())
-	}
-	return nil
-}
+func printLeap(srcfile string) error { _ = "STUB: not implemented"; return nil }
 
 // addFakeSecondZoneInfo reads current zoneinfo db leap seconds and add one in the end of month or year
 func addFakeSecondZoneInfo(srcfile, dstfile string, offsetMonth int) error {
-	ls, err := leapsectz.Parse(srcfile)
-	if err != nil {
-		return err
-	}
-
-	ntpEpoch := time.Date(1970, time.January, 1, 0, 0, 0, 0, time.UTC)
-	now := time.Now()
-	fakeLeap := time.Date(now.Year(), now.Month()+time.Month(offsetMonth), 1, 0, 0, 0, 0, time.UTC)
-	fmt.Printf("Fake second added on %s\n", fakeLeap.Format(time.RFC3339))
-	ls = append(ls, leapsectz.LeapSecond{
-		Tleap: uint64(fakeLeap.Sub(ntpEpoch).Seconds()) + uint64(len(ls)),
-		Nleap: int32(len(ls) + 1),
-	})
-
-	o, err := os.Create(dstfile)
-	if err != nil {
-		return err
-	}
-
-	defer o.Close()
-
-	return leapsectz.Write(o, '2', ls, "")
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // cli vars

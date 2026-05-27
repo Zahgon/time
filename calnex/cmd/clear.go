@@ -17,9 +17,6 @@ limitations under the License.
 package cmd
 
 import (
-	"time"
-
-	"github.com/facebook/time/calnex/api"
 	log "github.com/sirupsen/logrus"
 	"github.com/spf13/cobra"
 )
@@ -34,21 +31,7 @@ func init() {
 	}
 }
 
-func clearDevice() error {
-	if !apply {
-		log.Info("dry run. Exiting")
-		return nil
-	}
-
-	api := api.NewAPI(target, insecureTLS, time.Minute)
-	if err := api.ClearDevice(); err != nil {
-		return err
-	}
-
-	log.Info("Device data cleared. The device will now reboot.")
-
-	return nil
-}
+func clearDevice() error { _ = "STUB: not implemented"; return nil }
 
 var clearCmd = &cobra.Command{
 	Use:   "clear",

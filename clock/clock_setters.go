@@ -24,15 +24,8 @@ import (
 
 type timexInt interface{ ~int32 | ~int64 }
 
-func setTimexField[T timexInt](field *T, val float64) {
-	*field = T(val)
-}
+func setTimexField[T timexInt](field *T, val float64) { _ = "STUB: not implemented"; return }
 
-func setFreq(tx *unix.Timex, freqPPB float64) {
-	setTimexField(&tx.Freq, freqPPB*PPBToTimexPPM)
-}
+func setFreq(tx *unix.Timex, freqPPB float64) { _ = "STUB: not implemented"; return }
 
-func setTime(tx *unix.Timex, sec, usec time.Duration) {
-	setTimexField(&tx.Time.Sec, float64(sec))
-	setTimexField(&tx.Time.Usec, float64(usec))
-}
+func setTime(tx *unix.Timex, sec, usec time.Duration) { _ = "STUB: not implemented"; return }

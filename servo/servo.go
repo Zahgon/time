@@ -39,31 +39,7 @@ const (
 	StateHoldover State = 4
 )
 
-func (s State) String() string {
-	switch s {
-	case StateInit:
-		return "INIT"
-	case StateJump:
-		return "JUMP"
-	case StateLocked:
-		return "LOCKED"
-	case StateFilter:
-		return "FILTER"
-	case StateHoldover:
-		return "HOLDOVER"
-	}
-	return "UNSUPPORTED"
-}
+func (s State) String() string { _ = "STUB: not implemented"; return "" }
 
 // DefaultServoConfig generates default servo struct
-func DefaultServoConfig() Servo {
-	return Servo{
-		maxFreq:            900000000,
-		StepThreshold:      0,
-		FirstStepThreshold: 20000,
-		FirstUpdate:        false,
-		OffsetThreshold:    0,
-		numOffsetValues:    0,
-		currOffsetValues:   0,
-	}
-}
+func DefaultServoConfig() Servo { _ = "STUB: not implemented"; return *new(Servo) }

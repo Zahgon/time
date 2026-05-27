@@ -17,11 +17,7 @@ limitations under the License.
 package phc
 
 import (
-	"fmt"
 	"time"
-
-	"github.com/facebook/time/clock"
-	"github.com/facebook/time/phc/unix" // a temporary shim for "golang.org/x/sys/unix" until v0.27.0 is cut
 )
 
 // errorClockState is an error type returned in a situation when the clock is found in bad state
@@ -31,41 +27,18 @@ type errorClockState struct {
 }
 
 // Error implements the error interface
-func (e *errorClockState) Error() string {
-	return fmt.Sprintf("clock %q state %d is not TIME_OK", e.path, e.st)
-}
+func (e *errorClockState) Error() string { _ = "STUB: not implemented"; return "" }
 
 // freqPPBFromDevice reads PHC device frequency in PPB
 func freqPPBFromDevice(dev *Device) (freqPPB float64, err error) {
-	freqPPB, state, err := clock.FrequencyPPB(dev.ClockID())
-	if err == nil && state != unix.TIME_OK {
-		return freqPPB, &errorClockState{path: dev.File().Name(), st: state}
-	}
-	return freqPPB, err
+	_ = "STUB: not implemented"
+	return 0, nil
 }
 
 // clockAdjFreq adjusts PHC clock frequency in PPB
-func clockAdjFreq(dev *Device, freqPPB float64) error {
-	state, err := clock.AdjFreqPPB(dev.ClockID(), freqPPB)
-	if err == nil && state != unix.TIME_OK {
-		return &errorClockState{path: dev.File().Name(), st: state}
-	}
-	return err
-}
+func clockAdjFreq(dev *Device, freqPPB float64) error { _ = "STUB: not implemented"; return nil }
 
 // clockStep steps PHC clock by given step
-func clockStep(dev *Device, step time.Duration) error {
-	state, err := clock.Step(dev.ClockID(), step)
-	if err == nil && state != unix.TIME_OK {
-		return &errorClockState{path: dev.File().Name(), st: state}
-	}
-	return err
-}
+func clockStep(dev *Device, step time.Duration) error { _ = "STUB: not implemented"; return nil }
 
-func clockSetTime(dev *Device, t time.Time) error {
-	ts, err := unix.TimeToTimespec(t)
-	if err != nil {
-		return err
-	}
-	return unix.ClockSettime(dev.ClockID(), &ts)
-}
+func clockSetTime(dev *Device, t time.Time) error { _ = "STUB: not implemented"; return nil }

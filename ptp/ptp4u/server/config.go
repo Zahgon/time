@@ -21,18 +21,12 @@ package server
 
 import (
 	"errors"
-	"fmt"
 	"net"
-	"os"
-	"strconv"
-	"strings"
 	"sync"
 	"time"
 
 	ptp "github.com/facebook/time/ptp/protocol"
 	"github.com/facebook/time/timestamp"
-	"golang.org/x/sys/unix"
-	yaml "gopkg.in/yaml.v2"
 )
 
 var errInsaneUTCoffset = errors.New("UTC offset is outside of sane range")
@@ -87,98 +81,28 @@ type Config struct {
 
 // UTCOffsetSanity checks if UTC offset value has an adequate value
 // As of Apr 2022 TAI UTC offset is 37 seconds
-func (dc *DynamicConfig) UTCOffsetSanity() error {
-	if dc.UTCOffset < 30*time.Second || dc.UTCOffset > 50*time.Second {
-		return errInsaneUTCoffset
-	}
-	return nil
-}
+func (dc *DynamicConfig) UTCOffsetSanity() error { _ = "STUB: not implemented"; return nil }
 
 // ReadDynamicConfig reads dynamic config from the file
 func ReadDynamicConfig(path string) (*DynamicConfig, error) {
-	dc := &DynamicConfig{}
-	cData, err := os.ReadFile(path)
-	if err != nil {
-		return nil, err
-	}
-
-	err = yaml.Unmarshal(cData, &dc)
-	if err != nil {
-		return nil, err
-	}
-
-	if err := dc.UTCOffsetSanity(); err != nil {
-		return nil, err
-	}
-
-	return dc, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // Write dynamic config to a file
-func (dc *DynamicConfig) Write(path string) error {
-	d, err := yaml.Marshal(&dc)
-	if err != nil {
-		return err
-	}
-
-	return os.WriteFile(path, d, 0644)
-}
+func (dc *DynamicConfig) Write(path string) error { _ = "STUB: not implemented"; return nil }
 
 // IfaceHasIP checks if selected IP is on interface
-func (c *Config) IfaceHasIP() (bool, error) {
-	ips, err := ifaceIPs(c.Interface)
-	if err != nil {
-		return false, err
-	}
-
-	for _, ip := range ips {
-		if c.IP.Equal(ip) {
-			return true, nil
-		}
-	}
-
-	return false, nil
-}
+func (c *Config) IfaceHasIP() (bool, error) { _ = "STUB: not implemented"; return false, nil }
 
 // CreatePidFile creates a pid file in a defined location
-func (c *Config) CreatePidFile() error {
-	return os.WriteFile(c.PidFile, []byte(fmt.Sprintf("%d\n", unix.Getpid())), 0644)
-}
+func (c *Config) CreatePidFile() error { _ = "STUB: not implemented"; return nil }
 
 // DeletePidFile deletes a pid file from a defined location
-func (c *Config) DeletePidFile() error {
-	return os.Remove(c.PidFile)
-}
+func (c *Config) DeletePidFile() error { _ = "STUB: not implemented"; return nil }
 
 // ReadPidFile read a pid file from a path location and returns a pid
-func ReadPidFile(path string) (int, error) {
-	content, err := os.ReadFile(path)
-	if err != nil {
-		return 0, err
-	}
-
-	return strconv.Atoi(strings.ReplaceAll(string(content), "\n", ""))
-}
+func ReadPidFile(path string) (int, error) { _ = "STUB: not implemented"; return 0, nil }
 
 // ifaceIPs gets all IPs on the specified interface
-func ifaceIPs(iface string) ([]net.IP, error) {
-	i, err := net.InterfaceByName(iface)
-	if err != nil {
-		return nil, err
-	}
-
-	addrs, err := i.Addrs()
-	if err != nil {
-		return nil, err
-	}
-
-	res := []net.IP{}
-	for _, addr := range addrs {
-		ip := addr.(*net.IPNet).IP
-		res = append(res, ip)
-	}
-	res = append(res, net.IPv6zero)
-	res = append(res, net.IPv4zero)
-
-	return res, nil
-}
+func ifaceIPs(iface string) ([]net.IP, error) { _ = "STUB: not implemented"; return nil, nil }

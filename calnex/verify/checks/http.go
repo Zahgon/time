@@ -18,10 +18,6 @@ package checks
 
 import (
 	"context"
-	"fmt"
-	"time"
-
-	"github.com/facebook/time/calnex/api"
 )
 
 // HTTP check
@@ -31,23 +27,18 @@ type HTTP struct {
 
 // Name returns the name of the check
 func (p *HTTP) Name() string {
-	return "HTTP"
+	_ = "STUB: not implemented"
+
+	// Run executes the check
+	return ""
 }
 
-// Run executes the check
-func (p *HTTP) Run(target string, insecureTLS bool) error {
-	api := api.NewAPI(target, insecureTLS, 10*time.Second)
-
-	_, err := api.FetchStatus()
-	if err != nil {
-		return fmt.Errorf("https: %w", err)
-	}
-	return nil
-}
+func (p *HTTP) Run(target string, insecureTLS bool) error { _ = "STUB: not implemented"; return nil }
 
 // Remediate the check
 func (p *HTTP) Remediate(ctx context.Context) (string, error) {
-	return p.Remediation.Remediate(ctx)
+	_ = "STUB: not implemented"
+	return "", nil
 }
 
 // HTTPRemediation is an open source remediation for HTTP check
@@ -55,5 +46,6 @@ type HTTPRemediation struct{}
 
 // Remediate remediates the HTTP check failure
 func (a HTTPRemediation) Remediate(_ context.Context) (string, error) {
-	return "Restart the device", nil
+	_ = "STUB: not implemented"
+	return "", nil
 }

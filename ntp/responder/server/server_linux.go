@@ -17,12 +17,8 @@ limitations under the License.
 package server
 
 import (
-	"fmt"
 	"net"
 	"time"
-
-	"github.com/facebook/time/phc"
-	"github.com/jsimonetti/rtnetlink/rtnl"
 )
 
 // bitsInBytes is a number of bits in byte
@@ -35,76 +31,19 @@ const ipv4Len = net.IPv4len * bitsInBytes
 const ipv6Len = net.IPv6len * bitsInBytes
 
 func addIfaceIP(iface *net.Interface, addr *net.IP) error {
+	_ = "STUB: not implemented"
 	// Check if IP is assigned:
-	assigned, err := checkIP(iface, addr)
-	if err != nil {
-		return err
-	}
-	if assigned {
-		return nil
-	}
-
-	conn, err := rtnl.Dial(nil)
-	if err != nil {
-		return fmt.Errorf("can't establish netlink connection: %w", err)
-	}
-	defer conn.Close()
-
-	var mask net.IPMask
-	if v4 := addr.To4(); v4 == nil {
-		mask = net.CIDRMask(ipv6Mask, ipv6Len)
-	} else {
-		mask = net.CIDRMask(ipv4Mask, ipv4Len)
-	}
-
-	err = conn.AddrAdd(iface, &net.IPNet{IP: *addr, Mask: mask})
-	if err != nil {
-		return fmt.Errorf("can't add address: %w", err)
-	}
 	return nil
 }
 
 func deleteIfaceIP(iface *net.Interface, addr *net.IP) error {
+	_ = "STUB: not implemented"
 	// Check if IP is assigned:
-	assigned, err := checkIP(iface, addr)
-	if err != nil {
-		return err
-	}
-	if !assigned {
-		return nil
-	}
-
-	conn, err := rtnl.Dial(nil)
-	if err != nil {
-		return fmt.Errorf("can't establish netlink connection: %w", err)
-	}
-	defer conn.Close()
-
-	var mask net.IPMask
-	if v4 := addr.To4(); v4 == nil {
-		mask = net.CIDRMask(ipv6Mask, ipv6Len)
-	} else {
-		mask = net.CIDRMask(ipv4Mask, ipv4Len)
-	}
-
-	err = conn.AddrDel(iface, &net.IPNet{IP: *addr, Mask: mask})
-	if err != nil {
-		return fmt.Errorf("can't remove address: %w", err)
-	}
-
 	return nil
 }
 
 // PHCOffset periodically checks for PHC-SYS offset and updates it in the config
 func phcOffset(iface string) (time.Duration, error) {
-	device, err := phc.IfaceToPHCDevice(iface)
-	if err != nil {
-		return 0, err
-	}
-
-	res, err := phc.TimeAndOffsetFromDevice(device, phc.MethodSyscallClockGettime)
-	if err != nil {
-		return 0, err
-	}
-	return res.Offset, nil
+	_ = "STUB: not implemented"
+	return *new(time.Duration), nil
 }

@@ -18,12 +18,9 @@ package client
 
 import (
 	"fmt"
-	"math"
 	"net/netip"
 	"sync"
 	"time"
-
-	log "github.com/sirupsen/logrus"
 
 	ptp "github.com/facebook/time/ptp/protocol"
 )
@@ -52,9 +49,7 @@ type mData struct {
 	announce ptp.Announce
 }
 
-func (d *mData) Complete() bool {
-	return !d.t1.IsZero() && !d.t2.IsZero() && !d.t3.IsZero() && !d.t4.IsZero() && d.announce.GrandmasterIdentity != 0
-}
+func (d *mData) Complete() bool { _ = "STUB: not implemented"; return false }
 
 // MeasurementResult is a single measured datapoint
 type MeasurementResult struct {
@@ -85,170 +80,59 @@ type measurements struct {
 	pathDelay        time.Duration
 }
 
-func (m *measurements) addAnnounce(announce ptp.Announce) {
-	m.Lock()
-	defer m.Unlock()
-	if v, found := m.data[announce.SequenceID]; found {
-		v.announce = announce
-	} else {
-		m.data[announce.SequenceID] = &mData{announce: announce}
-	}
-}
+func (m *measurements) addAnnounce(announce ptp.Announce) { _ = "STUB: not implemented"; return }
 
 func (m *measurements) addT2andCF1(seq uint16, ts time.Time, correction time.Duration) {
-	m.Lock()
-	defer m.Unlock()
-	v, found := m.data[seq]
-	if found {
-		v.t2 = ts
-		v.c1 = correction
-	} else {
-		m.data[seq] = &mData{t2: ts, c1: correction}
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
-func (m *measurements) addT1(seq uint16, ts time.Time) {
-	m.Lock()
-	defer m.Unlock()
-	v, found := m.data[seq]
-	if found {
-		v.t1 = ts
-	} else {
-		m.data[seq] = &mData{t1: ts}
-	}
-}
+func (m *measurements) addT1(seq uint16, ts time.Time) { _ = "STUB: not implemented"; return }
+
 func (m *measurements) addCF2(seq uint16, correction time.Duration) {
-	m.Lock()
-	defer m.Unlock()
-	v, found := m.data[seq]
-	if found {
-		v.c2 = correction
-	} else {
-		m.data[seq] = &mData{c2: correction}
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
-func (m *measurements) addT3(seq uint16, ts time.Time) {
-	m.Lock()
-	defer m.Unlock()
-	v, found := m.data[seq]
-	if found {
-		v.t3 = ts
-	} else {
-		m.data[seq] = &mData{t3: ts}
-	}
-}
+func (m *measurements) addT3(seq uint16, ts time.Time) { _ = "STUB: not implemented"; return }
 
 // addDelayResp stores ts and seq of DELAY_RESP packet and updates history with latest measurements
-func (m *measurements) addT4(seq uint16, ts time.Time) {
-	m.Lock()
-	defer m.Unlock()
-	v, found := m.data[seq]
-	if found {
-		v.t4 = ts
-	} else {
-		m.data[seq] = &mData{t4: ts}
-	}
-}
+func (m *measurements) addT4(seq uint16, ts time.Time) { _ = "STUB: not implemented"; return }
 
 // delay evaluates the latest path delay and applies filter logic
 // It returns false if delay is bad and wasn't used
-func (m *measurements) delay(newDelay time.Duration) bool {
-	lastDelay := m.delaysWindow.lastSample()
-	maxPathDelay := time.Duration(m.cfg.PathDelayDiscardMultiplier) * m.pathDelay
-	// we want to have at least one sample recorded, even if it doesn't meet the filter, otherwise we'll never sync
-	if math.IsNaN(lastDelay) || !m.cfg.PathDelayDiscardFilterEnabled {
-		m.applyDelay(newDelay)
-		return true
-	}
+func (m *measurements) delay(newDelay time.Duration) bool { _ = "STUB: not implemented"; return false }
 
-	// Filter territory
-	if newDelay < m.cfg.PathDelayDiscardBelow {
-		// Discard below min from the beginning
-		log.Warningf("[%s gmid:%s] low path delay %v not in range (%v, %v) - filtering out", m.server, m.lastData.announce.GrandmasterIdentity, newDelay, m.cfg.PathDelayDiscardBelow, maxPathDelay)
-		return false
-		// TODO: look at this logic again
-	} else if newDelay > m.cfg.PathDelayDiscardFrom && newDelay > maxPathDelay && maxPathDelay > m.cfg.PathDelayDiscardBelow && m.delaysWindow.Full() {
-		// Ignore spikes above maxPathDelay starting from m.cfg.PathDelayDiscardFrom
-		log.Warningf("[%s gmid:%s] path delay %v not in range (%v, %v) - filtering out", m.server, m.lastData.announce.GrandmasterIdentity, newDelay, m.cfg.PathDelayDiscardBelow, maxPathDelay)
-		return false
-	} else if m.lastData.c1 < 0 || m.lastData.c2 < 0 || m.lastData.c1 > maxCorrectionField || m.lastData.c2 > maxCorrectionField {
-		// Ignore negative or excessively large CF — indicates malfunctioning TC
-		log.Warningf("[%s gmid:%s] bad CF value(s) - filtering out: CF1: %v, CF2: %v", m.server, m.lastData.announce.GrandmasterIdentity, m.lastData.c1, m.lastData.c2)
-		return false
-	}
+// we want to have at least one sample recorded, even if it doesn't meet the filter, otherwise we'll never sync
 
-	m.applyDelay(newDelay)
-	return true
-}
+// Filter territory
 
-func (m *measurements) applyDelay(newDelay time.Duration) {
-	m.delaysWindow.add(float64(newDelay))
+// Discard below min from the beginning
 
-	switch m.cfg.PathDelayFilter {
-	case FilterMedian:
-		m.pathDelay = time.Duration(m.delaysWindow.median())
-	case FilterMean:
-		m.pathDelay = time.Duration(m.delaysWindow.mean())
-	default:
-		m.pathDelay = newDelay
-	}
-}
+// TODO: look at this logic again
+
+// Ignore spikes above maxPathDelay starting from m.cfg.PathDelayDiscardFrom
+
+// Ignore negative or excessively large CF — indicates malfunctioning TC
+
+func (m *measurements) applyDelay(newDelay time.Duration) { _ = "STUB: not implemented"; return }
 
 // we take last complete sample of sync/followup data and last complete sample of delay req/resp data
 // to calculate delay and offset
 func (m *measurements) latest() (*MeasurementResult, error) {
-	m.Lock()
-	defer m.Unlock()
-	m.lastData = nil
-	for _, v := range m.data {
-		if !v.Complete() {
-			continue
-		}
-		if m.lastData == nil || v.t2.After(m.lastData.t2) {
-			m.lastData = v
-		}
-	}
-	if m.lastData == nil {
-		return nil, errNotEnoughData
-	}
-	// offset = ((t2 − t1 − c1) − (t4 − t3 − c2))/2
-	// delay = ((t2 − t1 − c1) + (t4 − t3 − c2))/2
-	C2SDelay := m.lastData.t4.Sub(m.lastData.t3) - m.lastData.c2
-	S2CDelay := m.lastData.t2.Sub(m.lastData.t1) - m.lastData.c1
-	newDelay := (C2SDelay + S2CDelay) / 2
-	badDelay := !m.delay(newDelay)
-	offset := S2CDelay - m.pathDelay
-	// or this expression of same formula
-	// offset := (S2CDelay - C2SDelay)/2
-	return &MeasurementResult{
-		Delay:             m.pathDelay,
-		Offset:            offset,
-		S2CDelay:          S2CDelay,
-		C2SDelay:          C2SDelay,
-		CorrectionFieldRX: m.lastData.c1,
-		CorrectionFieldTX: m.lastData.c2,
-		Timestamp:         m.lastData.t2,
-		T1:                m.lastData.t1,
-		T2:                m.lastData.t2,
-		T3:                m.lastData.t3,
-		T4:                m.lastData.t4,
-		Announce:          m.lastData.announce,
-		BadDelay:          badDelay,
-	}, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
-func (m *measurements) cleanup() {
-	m.Lock()
-	defer m.Unlock()
-	clear(m.data)
-}
+// offset = ((t2 − t1 − c1) − (t4 − t3 − c2))/2
+// delay = ((t2 − t1 − c1) + (t4 − t3 − c2))/2
+
+// or this expression of same formula
+// offset := (S2CDelay - C2SDelay)/2
+
+func (m *measurements) cleanup() { _ = "STUB: not implemented"; return }
 
 func newMeasurements(server netip.Addr, cfg *MeasurementConfig) *measurements {
-	return &measurements{
-		server:       server,
-		cfg:          cfg,
-		data:         map[uint16]*mData{},
-		delaysWindow: newSlidingWindow(cfg.PathDelayFilterLength),
-	}
+	_ = "STUB: not implemented"
+	return nil
 }

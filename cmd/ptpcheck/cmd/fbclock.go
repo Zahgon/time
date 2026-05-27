@@ -17,12 +17,8 @@ limitations under the License.
 package cmd
 
 import (
-	"encoding/json"
-	"fmt"
-	"os"
 	"time"
 
-	"github.com/facebook/time/fbclock"
 	log "github.com/sirupsen/logrus"
 	"github.com/spf13/cobra"
 )
@@ -41,80 +37,19 @@ func init() {
 }
 
 func fbclockRun(requests int64, duration time.Duration, utc bool) error {
-	prefix := "ptp.fbclock_synthetic.api."
-	suffix := fmt.Sprintf(".%d", int(duration.Seconds()))
-
-	clock, err := fbclock.NewFBClockV2()
-	if err != nil {
-		return err
-	}
-	defer clock.Close()
-	type res struct {
-		tt  *fbclock.TrueTime
-		err error
-	}
-
-	sleepTime := duration / time.Duration(requests)
-	c := make(chan *res, requests)
-	for i := range int(requests) {
-		// we want to spread all 'requests' over 'duration'
-		if i != 0 && sleepTime != 0 {
-			time.Sleep(sleepTime)
-		}
-		go func() {
-			var tt *fbclock.TrueTime
-			var err error
-			if utc {
-				tt, err = clock.GetTimeUTC()
-			} else {
-				tt, err = clock.GetTime()
-			}
-			c <- &res{
-				tt,
-				err,
-			}
-		}()
-	}
-
-	sc := &fbclock.StatsCollector{}
-	out := map[string]int64{}
-	for range int(requests) {
-		r := <-c
-		sc.Update(r.tt, r.err)
-		if r.err != nil {
-			continue
-		}
-		resWOU := r.tt.Latest.Sub(r.tt.Earliest).Nanoseconds()
-		// what we got (latest sample)
-		out[prefix+"wou_ns"] = resWOU
-		out[prefix+"latest_ns"] = r.tt.Latest.UnixNano()
-		out[prefix+"earliest_ns"] = r.tt.Earliest.UnixNano()
-	}
-
-	s := sc.Stats()
-	// WOU aggregates
-	out[prefix+"wou_ns.avg"+suffix] = s.WOUAvg
-	out[prefix+"wou_ns.max"+suffix] = s.WOUMax
-	// WOU buckets
-	out[prefix+"wou_lt_10us.sum"+suffix] = s.WOUlt10us
-	out[prefix+"wou_lt_100us.sum"+suffix] = s.WOUlt100us
-	out[prefix+"wou_lt_1000us.sum"+suffix] = s.WOUlt1000us
-	out[prefix+"wou_ge_1000us.sum"+suffix] = s.WOUge1000us
-	// counters
-	out[prefix+"errors.sum"+suffix] = s.Errors
-	out[prefix+"requests.sum"+suffix] = s.Requests
-
-	toPrint, err := json.Marshal(out)
-	if err != nil {
-		return err
-	}
-	fmt.Println(string(toPrint))
-
-	if requests > 1 {
-		fmt.Fprintf(os.Stderr, "Running clock.GetTime %d times over %v. Average WOU size is: %d\n", requests, duration, s.WOUAvg)
-	}
+	_ = "STUB: not implemented"
 	return nil
 }
+
+// we want to spread all 'requests' over 'duration'
+
+// what we got (latest sample)
+
+// WOU aggregates
+
+// WOU buckets
+
+// counters
 
 var fbclockCmd = &cobra.Command{
 	Use:   "fbclock",
